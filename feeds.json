@@ -1,0 +1,148 @@
+{
+  "feeds": [
+    {
+      "id": "vn-vnexpress-kinhdoanh",
+      "name": "VnExpress Kinh Doanh",
+      "country": "VN",
+      "language": "vi",
+      "category": "Business",
+      "url": "https://vnexpress.net/rss/kinh-doanh.rss",
+      "enabled": true
+    },
+    {
+      "name": "Tuoi Tre Kinh Doanh",
+      "id": "vn-tuoitre-kinhdoanh",
+      "country": "VN",
+      "language": "vi",
+      "category": "Business",
+      "url": "https://tuoitre.vn/rss/kinh-doanh.rss",
+      "enabled": true
+    },
+    {
+      "id": "vn-thanhnien-kinhte",
+      "name": "Thanh Nien Kinh Te",
+      "country": "VN",
+      "language": "vi",
+      "category": "Business",
+      "url": "https://thanhnien.vn/rss/kinh-te.rss",
+      "enabled": true
+    },
+    {
+      "id": "vn-cafef-thitruong",
+      "name": "CafeF Thi Truong",
+      "country": "VN",
+      "language": "vi",
+      "category": "Finance & Markets",
+      "url": "https://cafef.vn/thi-truong-chung-khoan.rss",
+      "enabled": true
+    },
+    {
+      "id": "vn-dantri-kinhdoanh",
+      "name": "Dan Tri Kinh Doanh",
+      "country": "VN",
+      "language": "vi",
+      "category": "Business",
+      "url": "https://dantri.com.vn/rss/kinh-doanh.rss",
+      "enabled": true
+    },
+    {
+      "id": "my-malaysiakini-ms",
+      "name": "Malaysiakini (Bahasa Malaysia)",
+      "country": "MY",
+      "language": "ms",
+      "category": "News & Business",
+      "url": "https://www.malaysiakini.com/rss/my/news.rss",
+      "enabled": true
+    },
+    {
+      "id": "my-astroawani-bisnes",
+      "name": "Astro Awani Bisnes (Bahasa Malaysia)",
+      "country": "MY",
+      "language": "ms",
+      "category": "Business",
+      "url": "https://news.google.com/rss/search?q=site:astroawani.com+bisnes+OR+ekonomi&hl=ms&gl=MY&ceid=MY:ms",
+      "enabled": true
+    },
+    {
+      "id": "my-bharian-bisnes",
+      "name": "Berita Harian Bisnes",
+      "country": "MY",
+      "language": "ms",
+      "category": "Business",
+      "url": "https://www.bharian.com.my/bisnes.xml",
+      "enabled": true
+    },
+    {
+      "id": "my-utusan-ekonomi",
+      "name": "Utusan Malaysia Ekonomi (Bahasa Malaysia)",
+      "country": "MY",
+      "language": "ms",
+      "category": "Economy & Business",
+      "url": "https://news.google.com/rss/search?q=site:utusan.com.my+ekonomi+OR+bisnes&hl=ms&gl=MY&ceid=MY:ms",
+      "enabled": true
+    },
+    {
+      "id": "my-theedgemalaysia",
+      "name": "The Edge Malaysia (Google News RSS)",
+      "country": "MY",
+      "language": "en",
+      "category": "Business & Markets",
+      "url": "https://news.google.com/rss/search?q=site:theedgemalaysia.com&hl=en-MY&gl=MY&ceid=MY:en",
+      "enabled": true
+    },
+    {
+      "id": "id-antara-ekonomi",
+      "name": "ANTARA News Ekonomi",
+      "country": "ID",
+      "language": "id",
+      "category": "Economy & Business",
+      "url": "https://www.antaranews.com/rss/ekonomi.xml",
+      "enabled": true
+    },
+    {
+      "id": "id-cnbcindonesia-market",
+      "name": "CNBC Indonesia Market",
+      "country": "ID",
+      "language": "id",
+      "category": "Markets & Finance",
+      "url": "https://www.cnbcindonesia.com/market/rss",
+      "enabled": true
+    },
+    {
+      "id": "id-republika-ekonomi",
+      "name": "Republika Ekonomi",
+      "country": "ID",
+      "language": "id",
+      "category": "Economy",
+      "url": "https://www.republika.co.id/rss/ekonomi",
+      "enabled": true
+    },
+    {
+      "id": "id-bisnis-indonesia",
+      "name": "Bisnis Indonesia (Bahasa Indonesia)",
+      "country": "ID",
+      "language": "id",
+      "category": "Business & Economy",
+      "url": "https://news.google.com/rss/search?q=site:bisnis.com+ekonomi+OR+investasi&hl=id&gl=ID&ceid=ID:id",
+      "enabled": true
+    },
+    {
+      "id": "id-kontan-investasi",
+      "name": "Kontan Investasi",
+      "country": "ID",
+      "language": "id",
+      "category": "Investment & Business",
+      "url": "https://investasi.kontan.co.id/rss",
+      "enabled": true
+    },
+    {
+      "id": "sg-businesstimes-coverage",
+      "name": "The Business Times (Prior Coverage Check)",
+      "country": "SG",
+      "language": "en",
+      "category": "BT Coverage Benchmark",
+      "url": "https://news.google.com/rss/search?q=site:businesstimes.com.sg&hl=en-SG&gl=SG&ceid=SG:en",
+      "enabled": true
+    }
+  ]
+}

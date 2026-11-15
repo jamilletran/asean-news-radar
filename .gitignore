@@ -1,0 +1,18 @@
+# Environment variables and API keys (NEVER commit real keys)
+.env
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local SQLite database and ChromaDB vector store
+data/*.db
+data/*.db-journal
+data/chroma/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/

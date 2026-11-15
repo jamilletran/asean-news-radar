@@ -1,0 +1,436 @@
+"""
+Phase 1: ASEAN Cross-Border News Radar — RSS Collector & Deduplicator
+=====================================================================
+Collects articles from RSS/Atom feeds across Vietnam (VN), Malaysia (MY),
+Indonesia (ID), and The Business Times (SG benchmark), cleans the text,
+performs preliminary keyword signal matching, and stores deduplicated records
+in a persistent SQLite database (data/articles.db).
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sqlite3
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import feedparser
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+
+# Honest User-Agent header (JournalismAI Week 7 best practice)
+USER_AGENT = (
+    "ASEANNewsRadar/1.0 (+https://github.com/jamilletran/asean-news-radar; "
+    "JournalismAI Editorial Research Prototype)"
+)
+
+BASE_DIR = Path(__file__).resolve().parent
+FEEDS_FILE = BASE_DIR / "feeds.json"
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "articles.db"
+
+# Multilingual keyword dictionaries for preliminary topic & cross-border signal tagging
+# (JournalismAI Week 7: Topic Mapping & Keyword Matching across EN / VI / MS / ID)
+TOPIC_DICTIONARIES: Dict[str, List[str]] = {
+    "Trade & Supply Chain": [
+        # English
+        "tariff", "export", "import", "fta", "rcep", "supply chain", "customs", "shipping", "port",
+        # Vietnamese
+        "xuất khẩu", "nhập khẩu", "thuế quan", "chuỗi cung ứng", "cảng biển", "thương mại",
+        # Malay / Indonesian
+        "ekspor", "eksport", "impor", "import", "tarif", "rantai pasok", "pelabuhan", "perdagangan",
+    ],
+    "Banking & Finance": [
+        # English
+        "central bank", "interest rate", "credit growth", "bond", "liquidity", "lending", "fintech", "currency",
+        # Vietnamese
+        "ngân hàng", "lãi suất", "tín dụng", "trái phiếu", "thanh khoản", "tỷ giá", "nhnn",
+        # Malay / Indonesian
+        "bank sentral", "bank negara", "suku bunga", "kadar faedah", "kredit", "obligasi", "likuiditas", "rupiah", "ringgit",
+    ],
+    "Investment & M&A": [
+        # English
+        "fdi", "foreign investment", "acquisition", "merger", "joint venture", "ipo", "private equity", "sovereign wealth",
+        # Vietnamese
+        "vốn fdi", "đầu tư nước ngoài", "mua bán sáp nhập", "cổ phần", "liên doanh", "niêm yết",
+        # Malay / Indonesian
+        "investasi asing", "pelaburan asing", "akuisisi", "pengambilalihan", "ventura bersama", "saham",
+    ],
+    "Energy & Commodities": [
+        # English
+        "palm oil", "rubber", "rice", "lng", "coal", "renewable", "solar", "ev battery", "nickel", "grid",
+        # Vietnamese
+        "điện khí", "năng lượng tái tạo", "xuất khẩu gạo", "than đá", "điện mặt trời", "quy hoạch điện", "dầu khí",
+        # Malay / Indonesian
+        "kelapa sawit", "minyak sawit", "beras", "batu bara", "nikel", "energi terbarukan", "tenaga suria", "baterai ev",
+    ],
+    "Tech & Digital Economy": [
+        # English
+        "data center", "data centre", "semiconductor", "ai", "digital economy", "e-commerce", "cloud", "cyber",
+        # Vietnamese
+        "trung tâm dữ liệu", "bán dẫn", "trí tuệ nhân tạo", "kinh tế số", "thương mại điện tử",
+        # Malay / Indonesian
+        "pusat data", "semikonduktor", "ekonomi digital", "e-dagang",
+    ],
+    "Regional & ASEAN Policy": [
+        # English
+        "asean", "bilateral", "mou", "cross-border", "singapore", "vietnam", "malaysia", "indonesia",
+        # Vietnamese
+        "đông nam á", "song phương", "xuyên biên giới", "singapore", "malaysia", "indonesia",
+        # Malay / Indonesian
+        "Asia Tenggara", "dua hala", "lintas batas", "rentas sempadan", "singapura", "vietnam", "malaysia", "indonesia",
+    ],
+}
+
+
+def clean_html_text(raw_text: Optional[str]) -> str:
+    """Strip HTML tags and normalize whitespace (Week 5 Data Cleaning)."""
+    if not raw_text:
+        return ""
+    soup = BeautifulSoup(raw_text, "html.parser")
+    text = soup.get_text(separator=" ")
+    # Collapse multiple spaces/newlines into single space
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+def make_article_id(link: str, title: str) -> str:
+    """Create a deterministic SHA-256 hash ID for deduplication."""
+    basis = (link.strip() or title.strip()).encode("utf-8", errors="ignore")
+    return hashlib.sha256(basis).hexdigest()[:24]
+
+
+def parse_pub_date(entry: dict) -> str:
+    """Extract and normalize publication timestamp to ISO 8601 UTC."""
+    for field in ("published", "updated", "pubDate"):
+        raw = entry.get(field)
+        if raw:
+            try:
+                dt = parsedate_to_datetime(raw)
+                return dt.astimezone(timezone.utc).isoformat()
+            except Exception:
+                pass
+    # Fallback to feedparser's parsed struct_time
+    for parsed_field in ("published_parsed", "updated_parsed"):
+        st = entry.get(parsed_field)
+        if st:
+            try:
+                dt = datetime(*st[:6], tzinfo=timezone.utc)
+                return dt.isoformat()
+            except Exception:
+                pass
+    return datetime.now(timezone.utc).isoformat()
+
+
+def match_preliminary_topics(title: str, summary: str) -> List[str]:
+    """
+    Match article text against multilingual keyword dictionaries using Unicode word boundaries
+    (\\w regex from JournalismAI Week 7) so short tokens like 'ai' do not match inside 'khai'.
+    """
+    combined = f"{title} {summary}".lower()
+    matched = []
+    for topic, keywords in TOPIC_DICTIONARIES.items():
+        for kw in keywords:
+            pattern = rf"(?<!\w){re.escape(kw.lower())}(?!\w)"
+            if re.search(pattern, combined):
+                matched.append(topic)
+                break
+    return matched
+
+
+def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
+    """Initialize SQLite database tables for articles and feed collection logs."""
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS articles (
+            id TEXT PRIMARY KEY,
+            feed_id TEXT NOT NULL,
+            source_name TEXT NOT NULL,
+            country TEXT NOT NULL,
+            language TEXT NOT NULL,
+            title TEXT NOT NULL,
+            summary TEXT,
+            link TEXT UNIQUE NOT NULL,
+            pub_date TEXT,
+            collected_at TEXT NOT NULL,
+            keyword_topics TEXT,
+            -- Phase 2 fields (Translation & Embeddings)
+            title_en TEXT,
+            summary_en TEXT,
+            translated_at TEXT,
+            embedded INTEGER DEFAULT 0,
+            -- Phase 3 fields (Cross-Border AI Scoring)
+            cross_border_score REAL,
+            bt_relevance_score REAL,
+            affected_countries TEXT,
+            ai_topic_category TEXT,
+            why_it_matters TEXT,
+            cluster_id TEXT
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS feed_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            feed_id TEXT NOT NULL,
+            checked_at TEXT NOT NULL,
+            http_status INTEGER,
+            entries_found INTEGER DEFAULT 0,
+            new_articles_saved INTEGER DEFAULT 0,
+            error_message TEXT
+        )
+        """
+    )
+    conn.commit()
+    return conn
+
+
+def load_feeds(feeds_file: Path = FEEDS_FILE) -> List[dict]:
+    """Load configured RSS feeds from feeds.json."""
+    with open(feeds_file, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return [feed for feed in data.get("feeds", []) if feed.get("enabled", True)]
+
+
+def add_feed_to_config(
+    name: str,
+    url: str,
+    country: str,
+    language: str,
+    category: str = "Business",
+    feeds_file: Path = FEEDS_FILE,
+) -> dict:
+    """Allow editors/correspondents to add a new RSS feed to feeds.json."""
+    with open(feeds_file, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    feed_id = f"{country.lower()}-{slug}"
+    new_feed = {
+        "id": feed_id,
+        "name": name.strip(),
+        "country": country.strip().upper(),
+        "language": language.strip().lower(),
+        "category": category.strip(),
+        "url": url.strip(),
+        "enabled": True,
+    }
+    data.setdefault("feeds", []).append(new_feed)
+    with open(feeds_file, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    return new_feed
+
+
+def fetch_single_feed(feed_cfg: dict, timeout: int = 15) -> Tuple[Optional[feedparser.FeedParserDict], int, Optional[str]]:
+    """Fetch a single RSS feed with honest User-Agent and return parsed feed, HTTP status, error."""
+    url = feed_cfg["url"]
+    try:
+        resp = requests.get(
+            url,
+            headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml, */*"},
+            timeout=timeout,
+        )
+        status_code = resp.status_code
+        if status_code != 200:
+            return None, status_code, f"HTTP {status_code}"
+        parsed = feedparser.parse(resp.content)
+        return parsed, status_code, None
+    except Exception as exc:
+        return None, 0, str(exc)
+
+
+def collect_all_feeds(limit_per_feed: int = 25) -> Dict[str, int]:
+    """Fetch all enabled RSS feeds, clean entries, deduplicate, and store in SQLite."""
+    conn = init_db()
+    feeds = load_feeds()
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    total_found = 0
+    total_new = 0
+    successful_feeds = 0
+
+    print(f"[*] Starting RSS collection across {len(feeds)} feeds...")
+    print("-" * 72)
+
+    for feed_cfg in feeds:
+        feed_id = feed_cfg["id"]
+        name = feed_cfg["name"]
+        country = feed_cfg["country"]
+        language = feed_cfg["language"]
+
+        parsed, status_code, error_msg = fetch_single_feed(feed_cfg)
+        if error_msg or parsed is None:
+            print(f"[!] {country} | {name:<38} -> ERROR ({error_msg})")
+            conn.execute(
+                """
+                INSERT INTO feed_logs (feed_id, checked_at, http_status, entries_found, new_articles_saved, error_message)
+                VALUES (?, ?, ?, 0, 0, ?)
+                """,
+                (feed_id, now_iso, status_code, error_msg),
+            )
+            conn.commit()
+            continue
+
+        entries = parsed.entries[:limit_per_feed]
+        entries_count = len(entries)
+        new_saved = 0
+
+        for entry in entries:
+            title = clean_html_text(entry.get("title", ""))
+            link = (entry.get("link") or "").strip()
+            if not title or not link:
+                continue
+
+            raw_summary = entry.get("summary") or entry.get("description") or ""
+            summary = clean_html_text(raw_summary)
+            # Remove redundant title repetition in Google News summaries
+            if summary == title:
+                summary = ""
+
+            article_id = make_article_id(link, title)
+            pub_date = parse_pub_date(entry)
+            matched_topics = match_preliminary_topics(title, summary)
+            topics_json = json.dumps(matched_topics, ensure_ascii=False)
+
+            # If already in English, pre-populate title_en / summary_en
+            title_en = title if language == "en" else None
+            summary_en = summary if language == "en" else None
+
+            cursor = conn.execute(
+                """
+                INSERT OR IGNORE INTO articles (
+                    id, feed_id, source_name, country, language,
+                    title, summary, link, pub_date, collected_at,
+                    keyword_topics, title_en, summary_en
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    article_id,
+                    feed_id,
+                    name,
+                    country,
+                    language,
+                    title,
+                    summary,
+                    link,
+                    pub_date,
+                    now_iso,
+                    topics_json,
+                    title_en,
+                    summary_en,
+                ),
+            )
+            if cursor.rowcount > 0:
+                new_saved += 1
+
+        conn.execute(
+            """
+            INSERT INTO feed_logs (feed_id, checked_at, http_status, entries_found, new_articles_saved, error_message)
+            VALUES (?, ?, ?, ?, ?, NULL)
+            """,
+            (feed_id, now_iso, status_code, entries_count, new_saved),
+        )
+        conn.commit()
+
+        successful_feeds += 1
+        total_found += entries_count
+        total_new += new_saved
+        print(
+            f"[+] {country} ({language}) | {name:<35} -> {entries_count:>2} fetched, {new_saved:>2} new saved"
+        )
+
+    print("-" * 72)
+    print(
+        f"[✓] Collection complete: {successful_feeds}/{len(feeds)} feeds succeeded | "
+        f"{total_found} entries scanned | {total_new} new articles stored in {DB_PATH.name}"
+    )
+    conn.close()
+    return {
+        "feeds_total": len(feeds),
+        "feeds_succeeded": successful_feeds,
+        "entries_scanned": total_found,
+        "new_articles_saved": total_new,
+    }
+
+
+def print_database_stats() -> None:
+    """Display summary statistics of collected articles by country and language."""
+    conn = init_db()
+    df = pd.read_sql_query(
+        """
+        SELECT country, language, source_name, COUNT(*) as article_count
+        FROM articles
+        GROUP BY country, language, source_name
+        ORDER BY country, article_count DESC
+        """,
+        conn,
+    )
+    total = pd.read_sql_query("SELECT COUNT(*) as total FROM articles", conn)["total"].iloc[0]
+    print(f"\n=== ASEAN News Radar Database Summary (Total Articles: {total}) ===")
+    if df.empty:
+        print("No articles in database yet. Run `python collect.py` first.")
+    else:
+        print(df.to_string(index=False))
+
+        # Show sample of recent articles with preliminary keyword topics
+        sample_df = pd.read_sql_query(
+            """
+            SELECT country, language, source_name, substr(title, 1, 65) as headline, keyword_topics
+            FROM articles
+            WHERE keyword_topics != '[]'
+            ORDER BY collected_at DESC
+            LIMIT 10
+            """,
+            conn,
+        )
+        if not sample_df.empty:
+            print("\n=== Recent Articles Matching Cross-Border / Business Signal Keywords ===")
+            print(sample_df.to_string(index=False))
+    conn.close()
+
+
+def export_reproducible_sample(sample_size: int = 50, random_state: int = 42, out_csv: Path = DATA_DIR / "sample_articles.csv") -> Path:
+    """
+    Export a reproducible random sample of collected articles using random_state=42
+    (JournalismAI Week 5 best practice for benchmarking prompts before full automation).
+    """
+    conn = init_db()
+    df = pd.read_sql_query("SELECT * FROM articles WHERE country IN ('VN', 'MY', 'ID')", conn)
+    conn.close()
+    if df.empty:
+        raise ValueError("No articles available to sample.")
+    n = min(sample_size, len(df))
+    sampled = df.sample(n=n, random_state=random_state)
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    sampled.to_csv(out_csv, index=False, encoding="utf-8-sig")
+    print(f"[✓] Exported reproducible sample (n={n}, random_state={random_state}) to {out_csv}")
+    return out_csv
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="ASEAN Cross-Border News Radar — Phase 1 Collector")
+    parser.add_argument("--limit", type=int, default=25, help="Max entries to fetch per feed (default: 25)")
+    parser.add_argument("--stats", action="store_true", help="Print database summary statistics")
+    parser.add_argument("--sample", type=int, metavar="N", help="Export reproducible sample of N articles (random_state=42)")
+    parser.add_argument("--add-feed", nargs=4, metavar=("NAME", "URL", "COUNTRY", "LANG"), help="Add a new RSS feed to feeds.json")
+
+    args = parser.parse_args()
+
+    if args.add_feed:
+        name, url, country, lang = args.add_feed
+        added = add_feed_to_config(name, url, country, lang)
+        print(f"[✓] Added new feed: {added['id']} ({added['name']})")
+    elif args.stats:
+        print_database_stats()
+    elif args.sample:
+        export_reproducible_sample(sample_size=args.sample)
+    else:
+        collect_all_feeds(limit_per_feed=args.limit)
+        print_database_stats()
