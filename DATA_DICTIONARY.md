@@ -45,3 +45,26 @@ Tracks every RSS fetch attempt for diagnostics, rate-limit monitoring (`429`), a
 | `entries_found` | `INTEGER` | Number of RSS entries parsed from the feed response. |
 | `new_articles_saved` | `INTEGER` | Number of unseen articles inserted into `articles`. |
 | `error_message` | `TEXT` | Error details if the fetch failed (`NULL` when successful). |
+
+---
+
+## Table 3: `story_clusters` (SQLite: `data/articles.db`)
+
+Stores multi-country story clusters generated in Phase 3 (`score.py`) by combining ChromaDB vector cosine similarity across `VN`, `MY`, and `ID` with *Business Times* (`SG`) prior coverage checks.
+
+| Column | Type | Description |
+|---|---|---|
+| `cluster_id` | `TEXT` (PK) | Deterministic cluster identifier (e.g., `cluster-a1b2c3d4e5`). |
+| `cluster_title` | `TEXT` | Human-readable cluster headline prefixed with connected markets (e.g., `[ID/MY/VN] ...`). |
+| `topic_category` | `TEXT` | Primary business category of the cluster. |
+| `countries_involved` | `TEXT` (JSON) | JSON array of countries with articles in this cluster (e.g., `["MY", "VN"]`). |
+| `article_ids` | `TEXT` (JSON) | JSON array of `articles.id` members belonging to this cluster. |
+| `article_count` | `INTEGER` | Number of cross-border articles grouped in the cluster. |
+| `avg_cross_border_score` | `REAL` | Mean `cross_border_score` of member articles (`0.0` – `10.0`). |
+| `avg_bt_relevance_score` | `REAL` | Mean `bt_relevance_score` of member articles (`0.0` – `10.0`). |
+| `combined_rank_score` | `REAL` | Composite ranking score used to order clusters on the dashboard. |
+| `max_pair_similarity` | `REAL` | Cosine similarity between the closest cross-country article pair in the cluster. |
+| `why_cluster_matters` | `TEXT` | Editorial summary of why the cluster matters across borders. |
+| `bt_prior_coverage` | `TEXT` | Closest matching *Business Times* (`SG`) article headline, similarity score, and URL (or notice if uncovered). |
+| `created_at` | `TEXT` | ISO 8601 UTC timestamp when the cluster was computed. |
+
