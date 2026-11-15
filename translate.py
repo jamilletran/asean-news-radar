@@ -86,8 +86,12 @@ def translate_batch_gemini(items: List[dict], api_key: str) -> Dict[str, Dict[st
     }
 
     resp = requests.post(
-        f"{GEMINI_ENDPOINT}?key={api_key}",
-        headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
+        GEMINI_ENDPOINT,
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+            "User-Agent": USER_AGENT,
+        },
         json=body,
         timeout=45,
     )

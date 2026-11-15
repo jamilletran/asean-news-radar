@@ -169,8 +169,12 @@ def score_batch_gemini(batch_items: List[dict], api_key: str) -> Dict[str, dict]
         },
     }
     resp = requests.post(
-        f"{GEMINI_ENDPOINT}?key={api_key}",
-        headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
+        GEMINI_ENDPOINT,
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+            "User-Agent": USER_AGENT,
+        },
         json=body,
         timeout=45,
     )
