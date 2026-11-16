@@ -82,6 +82,7 @@ def translate_batch_gemini(items: List[dict], api_key: str) -> Dict[str, Dict[st
         "generationConfig": {
             "temperature": 0.0,
             "responseMimeType": "application/json",
+            "thinkingConfig": {"thinkingBudget": 0},
         },
     }
 
@@ -93,7 +94,7 @@ def translate_batch_gemini(items: List[dict], api_key: str) -> Dict[str, Dict[st
             "User-Agent": USER_AGENT,
         },
         json=body,
-        timeout=45,
+        timeout=25,
     )
     resp.raise_for_status()
     data = resp.json()

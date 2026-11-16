@@ -181,6 +181,7 @@ def score_batch_gemini(batch_items: List[dict], api_key: str) -> Dict[str, dict]
         "generationConfig": {
             "temperature": 0.0,
             "responseMimeType": "application/json",
+            "thinkingConfig": {"thinkingBudget": 0},
         },
     }
     resp = requests.post(
@@ -191,7 +192,7 @@ def score_batch_gemini(batch_items: List[dict], api_key: str) -> Dict[str, dict]
             "User-Agent": USER_AGENT,
         },
         json=body,
-        timeout=60,
+        timeout=25,
     )
     resp.raise_for_status()
     raw_text = (
