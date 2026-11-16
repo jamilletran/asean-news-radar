@@ -260,10 +260,12 @@ def load_radar_data(
             reverse=True,
         )
 
-        clusters = snap.get("clusters", [])
-        for c in clusters:
+        clusters = []
+        for c in snap.get("clusters", []):
             mids = json.loads(c.get("article_ids") or "[]")
             members = [article_by_id[m] for m in mids if m in article_by_id]
+            if len(members) < 2:
+                continue
             members.sort(key=lambda m: (m.get("pub_date") or ""), reverse=True)
             c["members"] = members
             c["latest_pub_date"] = max((m.get("pub_date") or "" for m in members), default=c.get("created_at") or "")
@@ -271,6 +273,7 @@ def load_radar_data(
                 c["countries_list"] = json.loads(c.get("countries_involved") or "[]")
             except Exception:
                 c["countries_list"] = []
+            clusters.append(c)
 
         clusters.sort(
             key=lambda x: (x.get("latest_pub_date") or "", float(x.get("combined_rank_score") or 0.0)),

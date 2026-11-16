@@ -70,6 +70,33 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
         """
     ).fetchall()
 
+    # Ensure every single article belonging to any cluster is included in the snapshot
+    clustered_ids = set()
+    for c in clusters_rows:
+        for mid in json.loads(c["article_ids"] or "[]"):
+            clustered_ids.add(mid)
+
+    existing_ids = {r["id"] for r in articles_rows}
+    missing_cluster_ids = list(clustered_ids - existing_ids)
+    extra_cluster_rows = []
+    if missing_cluster_ids:
+        placeholders = ",".join("?" for _ in missing_cluster_ids)
+        extra_cluster_rows = conn.execute(
+            f"""
+            SELECT id, feed_id, source_name, country, language,
+                   title, summary, title_en, summary_en, full_text, full_text_en,
+                   link, pub_date, collected_at, keyword_topics,
+                   cross_border_score, bt_relevance_score,
+                   ROUND((COALESCE(cross_border_score, 0) * 0.55 + COALESCE(bt_relevance_score, 0) * 0.45), 2) AS combined_rank,
+                   affected_countries, ai_topic_category, why_it_matters, cluster_id
+            FROM articles
+            WHERE id IN ({placeholders})
+            """,
+            missing_cluster_ids,
+        ).fetchall()
+
+    all_exported_articles = [dict(r) for r in articles_rows] + [dict(r) for r in extra_cluster_rows]
+
     stats_row = conn.execute(
         """
         SELECT
@@ -90,7 +117,7 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "stats": dict(stats_row) if stats_row else {},
         "clusters": [dict(r) for r in clusters_rows],
-        "articles": [dict(r) for r in articles_rows],
+        "articles": all_exported_articles,
         "bt_articles": [dict(r) for r in bt_rows],
         "feeds": load_feeds(),
     }
