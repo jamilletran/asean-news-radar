@@ -199,6 +199,24 @@
       "enabled": true
     },
     {
+      "id": "sg-straitstimes-asia",
+      "name": "The Straits Times (Asia & SE Asia Regional)",
+      "country": "SG",
+      "language": "en",
+      "category": "SE Asia Regional & Policy",
+      "url": "https://www.straitstimes.com/news/asia/rss.xml",
+      "enabled": true
+    },
+    {
+      "id": "sg-nikkei-asia",
+      "name": "Nikkei Asia (ASEAN & Asian Business)",
+      "country": "SG",
+      "language": "en",
+      "category": "Regional Business, Tech & Policy",
+      "url": "http://asia.nikkei.com/rss/feed/nar",
+      "enabled": true
+    },
+    {
       "id": "sg-businesstimes-coverage",
       "name": "The Business Times (Prior Coverage Check)",
       "country": "SG",

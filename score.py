@@ -74,6 +74,8 @@ HIGH_STAKES_SIGNALS: Dict[str, Tuple[float, str]] = {
     "southeast asia": (2.6, "Explicit multi-country Southeast Asian regional development"),
     "local currencies": (2.6, "Cross-border ASEAN currency settlement and de-dollarisation trend"),
     "supply chain": (2.2, "Regional supply chain shift affecting ASEAN manufacturers"),
+    "export control": (2.5, "Cross-border export controls and technology trade compliance across ASEAN"),
+    "chip": (2.2, "Semiconductor and AI chip supply chain developments across Southeast Asia"),
     "gpu": (2.2, "Cross-border AI chip & data-centre export control impact across SEA"),
     "nvidia": (2.0, "Global AI hardware supply chain risk with regional tech implications"),
     "ftse russell": (2.2, "Global equity index reclassification affecting regional institutional capital flows"),
@@ -359,8 +361,17 @@ def compute_semantic_context_from_chroma() -> Dict[str, dict]:
     emb = np.array(stored["embeddings"], dtype=np.float32)
     metas = stored["metadatas"]
 
-    asean_indices = [i for i, m in enumerate(metas) if m.get("country") in ("VN", "MY", "ID", "PH")]
-    sg_indices = [i for i, m in enumerate(metas) if m.get("country") == "SG"]
+    asean_indices = [
+        i
+        for i, m in enumerate(metas)
+        if m.get("country") in ("VN", "MY", "ID", "PH", "SG")
+        and m.get("source_name") != "The Business Times (Prior Coverage Check)"
+    ]
+    sg_indices = [
+        i
+        for i, m in enumerate(metas)
+        if m.get("source_name") == "The Business Times (Prior Coverage Check)"
+    ]
 
     sim_matrix = np.matmul(emb, emb.T)
     context_map: Dict[str, dict] = {}
@@ -427,7 +438,7 @@ def score_articles(
         """
         SELECT id, country, language, source_name, title, title_en, summary_en, link, keyword_topics
         FROM articles
-        WHERE country IN ('VN', 'MY', 'ID', 'PH')
+        WHERE feed_id != 'sg-businesstimes-coverage'
           AND title_en IS NOT NULL AND title_en != ''
         ORDER BY collected_at DESC
         """,
@@ -539,16 +550,17 @@ GENERIC_CLUSTER_STOPWORDS = {
     "strengthens", "strengthening", "increase", "increases", "pushes", "urges", "eyes",
     "calls", "focus", "focused", "aims", "amid", "amidst", " Astro", "awani", "bisnis",
     "utusan", "inquirer", "philstar", "rappler", "edge", "republika", "antara", "kontan",
+    "huang", "straits", "times", "nikkei",
 }
 
 
 def extract_specific_subject_tokens(art: dict) -> set:
     """
     Extract specific topical subject tokens from an article's English headline
-    (excluding generic ASEAN/country/summit/agreement words) to verify that
+    (excluding generic ASEAN/country/summit/agreement/outlet words) to verify that
     clustered articles are genuinely about the same subject.
     """
-    title_clean = re.sub(r"\s+[-|]\s+[^-|]{2,40}$", "", (art.get("title_en") or "")).lower()
+    title_clean = (art.get("title_en") or "").lower()
     raw_tokens = re.findall(r"[a-z0-9]{3,}", title_clean)
     specific = set()
     for tok in raw_tokens:
@@ -608,6 +620,12 @@ def build_synthesized_cluster_header(
             f"Regional coverage across {', '.join(countries_list)} on ASEAN leaders' calls for an immediate ceasefire "
             f"and diplomatic engagement in Myanmar ({len(member_arts)} stories)."
         )
+    elif "megaspeed" in joined_lower or "speedmatrix" in joined_lower or "alice huang" in joined_lower:
+        topic_name = "Megaspeed & Speedmatrix Investigation: Cross-Border GPU & AI Hardware Scrutiny"
+        explanation = (
+            f"Reports across {', '.join(countries_list)} tracking investigations into Singapore-based Nvidia partner Megaspeed, "
+            f"former executive Alice Huang, and regional subsidiaries ({len(member_arts)} stories)."
+        )
     elif "nvidia" in joined_lower or ("ai" in joined_lower and ("chip" in joined_lower or "scrutiny" in joined_lower or "huang" in joined_lower)):
         topic_name = "Global AI Hardware Scrutiny, Nvidia Supply Chain & Regional Tech Impact"
         explanation = (
@@ -625,12 +643,6 @@ def build_synthesized_cluster_header(
         explanation = (
             f"Market reports across {', '.join(countries_list)} tracking revised institutional gold price projections "
             f"and regional safe-haven demand ({len(member_arts)} stories)."
-        )
-    elif "megaspeed" in joined_lower or "alice huang" in joined_lower:
-        topic_name = "Megaspeed Executive Departure & Cross-Border GPU Regulatory Scrutiny"
-        explanation = (
-            f"Reports across {', '.join(countries_list)} following executive changes and regulatory clearance questions "
-            f"surrounding tech firm Megaspeed ({len(member_arts)} stories)."
         )
     elif "priority infrastructure" in joined_lower or "strategic infrastructure" in joined_lower or "connectivity" in joined_lower:
         topic_name = "ASEAN Strategic Infrastructure & Cross-Border Connectivity Plan to 2040"
@@ -699,12 +711,18 @@ def build_cross_border_clusters(
                cross_border_score, bt_relevance_score, affected_countries,
                ai_topic_category, why_it_matters
         FROM articles
-        WHERE country IN ('VN', 'MY', 'ID', 'PH')
+        WHERE feed_id != 'sg-businesstimes-coverage'
           AND cross_border_score IS NOT NULL
         """
     ).fetchall()
     articles_by_id = {r["id"]: dict(r) for r in rows}
     subject_tokens_by_id = {aid: extract_specific_subject_tokens(art) for aid, art in articles_by_id.items()}
+
+    # Count how many articles each specific token appears in (rare tokens <= 12 docs are specific entities/events)
+    token_doc_freq: Dict[str, int] = {}
+    for toks in subject_tokens_by_id.values():
+        for t in toks:
+            token_doc_freq[t] = token_doc_freq.get(t, 0) + 1
 
     collection = get_chroma_collection()
     stored = collection.get(include=["embeddings", "metadatas"])
@@ -717,9 +735,15 @@ def build_cross_border_clusters(
     metas = stored["metadatas"]
 
     asean_pos = [
-        i for i, aid in enumerate(ids) if aid in articles_by_id and metas[i].get("country") in ("VN", "MY", "ID", "PH")
+        i
+        for i, aid in enumerate(ids)
+        if aid in articles_by_id and metas[i].get("source_name") != "The Business Times (Prior Coverage Check)"
     ]
-    sg_pos = [i for i, m in enumerate(metas) if m.get("country") == "SG"]
+    sg_pos = [
+        i
+        for i, m in enumerate(metas)
+        if m.get("source_name") == "The Business Times (Prior Coverage Check)"
+    ]
 
     sim_matrix = np.matmul(emb, emb.T)
 
@@ -783,31 +807,37 @@ def build_cross_border_clusters(
         # Absorb all other articles (across any ASEAN country) that strongly match BOTH i and j
         # (min_sim >= 0.56) AND share specific subject tokens with the core pair, so duplicate
         # clusters on the same event (e.g. 4 Critical Minerals articles across ID & PH) merge into ONE cluster.
-        extra_candidates: List[Tuple[float, int]] = []
+        extra_candidates: List[Tuple[int, float, int]] = []
         for k in asean_pos:
             id_k = ids[k]
             if id_k in assigned_articles or k in (i, j):
                 continue
-            min_sim_to_pair = min(float(sim_matrix[i, k]), float(sim_matrix[j, k]))
-            if min_sim_to_pair < max(min_pair_similarity, 0.56):
-                continue
             tokens_k = subject_tokens_by_id.get(id_k, set())
-            if pair_shared_tokens:
-                if not (tokens_k & pair_shared_tokens):
-                    continue
-            elif not (tokens_k & anchor_tokens):
+            matched_tokens = (tokens_k & pair_shared_tokens) if pair_shared_tokens else (tokens_k & anchor_tokens)
+            if not matched_tokens:
                 continue
-            extra_candidates.append((min_sim_to_pair, k))
+            min_sim_to_pair = min(float(sim_matrix[i, k]), float(sim_matrix[j, k]))
+            max_sim_to_pair = max(float(sim_matrix[i, k]), float(sim_matrix[j, k]))
+            has_rare_entity = any(
+                len(t) >= 6 and token_doc_freq.get(t, 999) <= 15 for t in matched_tokens
+            )
+            if has_rare_entity:
+                if max_sim_to_pair < 0.10:
+                    continue
+            else:
+                if min_sim_to_pair < 0.48 and max_sim_to_pair < min_pair_similarity:
+                    continue
+            is_new_country = 1 if metas[k].get("country") not in countries_in_cluster else 0
+            extra_candidates.append((is_new_country, max_sim_to_pair, k))
 
-        extra_candidates.sort(key=lambda x: x[0], reverse=True)
-        for _, k in extra_candidates:
+        # Prioritize adding articles from NEW countries first, then by similarity
+        extra_candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        for _, _, k in extra_candidates:
             ck = metas[k].get("country")
-            # Prioritize adding new countries first, or up to 5 total articles for the event
             if ck not in countries_in_cluster or len(member_indices) < 5:
                 member_indices.append(k)
                 countries_in_cluster.add(ck)
             else:
-                # Mark duplicate coverage of the same event as assigned so it doesn't spawn a redundant 2nd cluster
                 assigned_articles.add(ids[k])
 
         member_ids = [ids[idx] for idx in member_indices]

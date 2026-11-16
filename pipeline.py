@@ -46,9 +46,9 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
                ROUND((COALESCE(cross_border_score, 0) * 0.55 + COALESCE(bt_relevance_score, 0) * 0.45), 2) AS combined_rank,
                affected_countries, ai_topic_category, why_it_matters, cluster_id
         FROM articles
-        WHERE country IN ('VN', 'MY', 'ID', 'PH')
+        WHERE feed_id != 'sg-businesstimes-coverage'
           AND cross_border_score IS NOT NULL
-        ORDER BY combined_rank DESC, pub_date DESC
+        ORDER BY pub_date DESC, combined_rank DESC
         LIMIT 250
         """
     ).fetchall()
@@ -57,7 +57,7 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
         """
         SELECT id, source_name, title_en, link, pub_date
         FROM articles
-        WHERE country = 'SG'
+        WHERE feed_id = 'sg-businesstimes-coverage'
         ORDER BY pub_date DESC
         LIMIT 30
         """

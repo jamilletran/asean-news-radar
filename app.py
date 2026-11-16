@@ -83,7 +83,7 @@ def load_radar_data(
         ensure_full_text_columns(conn)
         conn.row_factory = sqlite3.Row
 
-        where_clauses = ["country IN ('VN', 'MY', 'ID', 'PH')", "cross_border_score IS NOT NULL"]
+        where_clauses = ["feed_id != 'sg-businesstimes-coverage'", "cross_border_score IS NOT NULL"]
         params: List[Any] = []
 
         if country_filter and country_filter != "ALL":
@@ -132,7 +132,7 @@ def load_radar_data(
                    affected_countries, ai_topic_category, why_it_matters, cluster_id
             FROM articles
             WHERE {where_sql}
-            ORDER BY combined_rank DESC, pub_date DESC
+            ORDER BY pub_date DESC, combined_rank DESC
             LIMIT 150
             """,
             params,
@@ -253,6 +253,12 @@ def load_radar_data(
                 if not any(t in blob for t in expanded_terms):
                     continue
             articles.append(a)
+
+        # Sort articles in reverse chronological order (latest first)
+        articles.sort(
+            key=lambda a: (a.get("pub_date") or "", float(a.get("combined_rank") or 0.0)),
+            reverse=True,
+        )
 
         clusters = snap.get("clusters", [])
         for c in clusters:

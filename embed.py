@@ -208,9 +208,18 @@ def find_cross_border_similar_pairs(
     embeddings = np.array(stored["embeddings"], dtype=np.float32)
     metadatas = stored["metadatas"]
 
-    # Separate ASEAN focus markets (VN, MY, ID, PH) and Business Times benchmark (SG)
-    asean_idx = [i for i, m in enumerate(metadatas) if m.get("country") in ("VN", "MY", "ID", "PH")]
-    sg_idx = [i for i, m in enumerate(metadatas) if m.get("country") == "SG"]
+    # Separate active ASEAN news feeds (including ST Asia) and Business Times benchmark (sg-businesstimes-coverage)
+    asean_idx = [
+        i
+        for i, m in enumerate(metadatas)
+        if m.get("country") in ("VN", "MY", "ID", "PH", "SG")
+        and m.get("source_name") != "The Business Times (Prior Coverage Check)"
+    ]
+    sg_idx = [
+        i
+        for i, m in enumerate(metadatas)
+        if m.get("source_name") == "The Business Times (Prior Coverage Check)"
+    ]
 
     if len(asean_idx) < 2:
         return []
