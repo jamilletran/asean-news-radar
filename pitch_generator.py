@@ -22,6 +22,7 @@ import requests
 from article_reader import get_or_fetch_full_article
 from collect import DB_PATH, USER_AGENT, clean_html_text, init_db
 from translate import GEMINI_ENDPOINT, get_gemini_api_key
+from usage_monitor import record_gemini_response
 
 CORRESPONDENT_DIRECTORY: Dict[str, str] = {
     "VN": "Vietnam Desk (vn-desk@businesstimes.com.sg)",
@@ -141,6 +142,7 @@ def generate_pitch_with_gemini(
         },
     }
 
+    resp = None
     try:
         resp = requests.post(
             GEMINI_ENDPOINT,
@@ -153,6 +155,7 @@ def generate_pitch_with_gemini(
             timeout=18,
         )
         resp.raise_for_status()
+        record_gemini_response("pitch", resp=resp)
         raw_text = (
             resp.json()
             .get("candidates", [{}])[0]
@@ -163,8 +166,8 @@ def generate_pitch_with_gemini(
         parsed = json.loads(raw_text)
         if parsed.get("email_body"):
             return parsed
-    except Exception:
-        pass
+    except Exception as exc:
+        record_gemini_response("pitch", resp=resp, error=exc)
     return None
 
 

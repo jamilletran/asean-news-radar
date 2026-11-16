@@ -51,12 +51,34 @@ from pitch_generator import (
     search_live_web_context,
 )
 from translate import get_gemini_api_key, translate_batch_gemini, translate_single_fallback
+from usage_monitor import get_usage_report, record_usage_event, save_limits
 
 SNAPSHOT_FILE = DATA_DIR / "dashboard_snapshot.json"
 LIVE_TMP_SNAPSHOT = Path(tempfile.gettempdir()) / "asean_radar_live_snapshot.json"
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
+
+
+@app.after_request
+def track_bandwidth_and_invocations(response):
+    """Log HTTP egress bytes & route invocations for Vercel bandwidth/limit alerts."""
+    try:
+        path = request.path or "/"
+        if not path.startswith("/api/usage") and path != "/favicon.ico":
+            bytes_out = response.calculate_content_length()
+            if bytes_out is None:
+                bytes_out = len(response.get_data() or b"")
+            record_usage_event(
+                service="vercel",
+                action=path,
+                status_code=response.status_code,
+                bytes_out=int(bytes_out or 0),
+                db_path=DB_PATH,
+            )
+    except Exception:
+        pass
+    return response
 
 
 def get_active_snapshot() -> Optional[dict]:
@@ -225,6 +247,7 @@ def load_radar_data(
                 SUM(CASE WHEN country = 'MY' THEN 1 ELSE 0 END) as my_count,
                 SUM(CASE WHEN country = 'ID' THEN 1 ELSE 0 END) as id_count,
                 SUM(CASE WHEN country = 'PH' THEN 1 ELSE 0 END) as ph_count,
+                SUM(CASE WHEN country = 'TH' THEN 1 ELSE 0 END) as th_count,
                 SUM(CASE WHEN country = 'SG' THEN 1 ELSE 0 END) as sg_count,
                 MAX(collected_at) as latest_collected_at
             FROM articles
@@ -542,6 +565,7 @@ LIGHTWEIGHT_COUNTRIES = {
     "MY": ["malaysia", "malaysian", "kuala lumpur", "ringgit", "bursa"],
     "ID": ["indonesia", "indonesian", "jakarta", "rupiah", "ihsg"],
     "PH": ["philippines", "philippine", "manila", "pesos"],
+    "TH": ["thailand", "thai", "bangkok", "baht"],
     "SG": ["singapore", "singaporean", "mas", "sgx"],
 }
 
@@ -559,7 +583,7 @@ def score_article_lightweight(art: dict) -> dict:
         if code != art["country"] and any(t in text for t in terms):
             affected.append(code)
     if "asean" in text or "southeast asia" in text:
-        for c in ("VN", "MY", "ID", "PH", "SG"):
+        for c in ("VN", "MY", "ID", "PH", "TH", "SG"):
             if c not in affected:
                 affected.append(c)
 
@@ -731,6 +755,28 @@ def api_refresh():
         return jsonify({"ok": True, "summary": summary})
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route("/api/usage", methods=["GET"])
+def api_usage():
+    """Return Gemini API & Vercel bandwidth usage metrics and active budget/limit alerts."""
+    try:
+        report = get_usage_report(db_path=DB_PATH, trigger_webhook=True)
+        return jsonify({"ok": True, **report})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route("/api/usage/limits", methods=["POST"])
+def api_update_usage_limits():
+    """Update configurable budget/limit alert thresholds."""
+    payload = request.get_json(force=True, silent=True) or {}
+    try:
+        save_limits(payload)
+        report = get_usage_report(db_path=DB_PATH, trigger_webhook=False)
+        return jsonify({"ok": True, **report})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
 
 
 if __name__ == "__main__":

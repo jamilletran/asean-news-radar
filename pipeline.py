@@ -106,6 +106,7 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
             SUM(CASE WHEN country = 'MY' THEN 1 ELSE 0 END) as my_count,
             SUM(CASE WHEN country = 'ID' THEN 1 ELSE 0 END) as id_count,
             SUM(CASE WHEN country = 'PH' THEN 1 ELSE 0 END) as ph_count,
+            SUM(CASE WHEN country = 'TH' THEN 1 ELSE 0 END) as th_count,
             SUM(CASE WHEN country = 'SG' THEN 1 ELSE 0 END) as sg_count
         FROM articles
         """

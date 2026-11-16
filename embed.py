@@ -212,7 +212,7 @@ def find_cross_border_similar_pairs(
     asean_idx = [
         i
         for i, m in enumerate(metadatas)
-        if m.get("country") in ("VN", "MY", "ID", "PH", "SG")
+        if m.get("country") in ("VN", "MY", "ID", "PH", "TH", "SG")
         and m.get("source_name") != "The Business Times (Prior Coverage Check)"
     ]
     sg_idx = [

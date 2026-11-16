@@ -478,7 +478,7 @@
   <header>
     <div>
       <div class="brand-title">🛰️ ASEAN Cross-Border News Radar</div>
-      <div class="brand-sub">The Business Times Regional Desk • Vietnam 🇻🇳 Malaysia 🇲🇾 Indonesia 🇮🇩 Philippines 🇵🇭</div>
+      <div class="brand-sub">The Business Times Regional Desk • Vietnam 🇻🇳 Malaysia 🇲🇾 Indonesia 🇮🇩 Philippines 🇵🇭 Thailand 🇹🇭</div>
     </div>
     <div class="header-actions">
       <button class="btn btn-gold" id="refreshBtn" onclick="refreshRadar()">🔄 Check for Latest Stories</button>
@@ -493,28 +493,38 @@
     <div class="stat-pill">🇲🇾 Malaysia: <strong id="statMY">—</strong></div>
     <div class="stat-pill">🇮🇩 Indonesia: <strong id="statID">—</strong></div>
     <div class="stat-pill">🇵🇭 Philippines: <strong id="statPH">—</strong></div>
+    <div class="stat-pill">🇹🇭 Thailand: <strong id="statTH">—</strong></div>
     <div class="stat-pill">🇸🇬 Business Times Archive: <strong id="statSG">—</strong></div>
+    <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; margin-left:auto; font-family:inherit;">
+      📊 Limits: <strong id="usageStatusBadge" style="color:var(--green);">OK</strong>
+    </button>
+  </div>
+
+  <div id="budgetAlertBanner" class="hidden" style="background:#fef2f2; border-bottom:1px solid #fecaca; color:#991b1b; padding:10px 28px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:0.88rem;">
+    <div id="budgetAlertBannerText"></div>
+    <button class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem; border-color:#f87171; color:#991b1b;" onclick="openUsageModal()">View Usage & Limits</button>
   </div>
 
   <div class="container">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('clusters', this)">🌏 Cross-Border Story Topics (Pitch Hub)</button>
-      <button class="tab-btn" onclick="switchTab('feed', this)">📰 All Regional Stories</button>
+      <button class="tab-btn active" onclick="switchTab('feed', this)">📰 All Regional Stories</button>
+      <button class="tab-btn" onclick="switchTab('clusters', this)">🌏 Cross-Border Story Topics</button>
       <button class="tab-btn" onclick="switchTab('feeds-admin', this)">⚙️ Manage News Sources</button>
     </div>
 
-    <!-- TAB 1: MULTI-COUNTRY CLUSTERS -->
-    <div id="tab-clusters">
+    <!-- TAB 1: CROSS-BORDER STORY TOPICS -->
+    <div id="tab-clusters" class="hidden">
       <p style="margin-bottom:14px; color:var(--muted); font-size:0.92rem;">
         Stories being covered across two or more ASEAN countries at the same time. Click any headline to view an <strong>English summary of key points</strong>, click <strong>Read Full Original Story</strong> to visit the publisher's webpage, or click <strong>Draft Cross-Border Pitch Email</strong> to prepare a concise (&le;200 words) story pitch for the regional team.
       </p>
       <div class="filter-bar">
         <select id="clusterFilterCountry" onchange="applyClusterFilters()">
-          <option value="ALL">All ASEAN Markets (VN / MY / ID / PH)</option>
+          <option value="ALL">All ASEAN Markets (VN / MY / ID / PH / TH)</option>
           <option value="VN">🇻🇳 Involves Vietnam</option>
           <option value="MY">🇲🇾 Involves Malaysia</option>
           <option value="ID">🇮🇩 Involves Indonesia</option>
           <option value="PH">🇵🇭 Involves Philippines</option>
+          <option value="TH">🇹🇭 Involves Thailand</option>
         </select>
         <select id="clusterFilterCategory" onchange="applyClusterFilters()">
           <option value="ALL">All Beats & Topics</option>
@@ -536,14 +546,15 @@
     </div>
 
     <!-- TAB 2: RANKED INDIVIDUAL STORIES -->
-    <div id="tab-feed" class="hidden">
+    <div id="tab-feed">
       <div class="filter-bar">
         <select id="filterCountry" onchange="loadRadar()">
-          <option value="ALL">All ASEAN Markets (VN / MY / ID / PH)</option>
+          <option value="ALL">All ASEAN Markets (VN / MY / ID / PH / TH)</option>
           <option value="VN">🇻🇳 Vietnam</option>
           <option value="MY">🇲🇾 Malaysia</option>
           <option value="ID">🇮🇩 Indonesia</option>
           <option value="PH">🇵🇭 Philippines</option>
+          <option value="TH">🇹🇭 Thailand</option>
           <option value="SG">🇸🇬 Connected to Singapore</option>
         </select>
         <select id="filterCategory" onchange="loadRadar()">
@@ -585,6 +596,7 @@
             <option value="vi">Vietnamese</option>
             <option value="ms">Bahasa Malaysia</option>
             <option value="id">Bahasa Indonesia</option>
+            <option value="th">Thai</option>
             <option value="en">English</option>
           </select>
           <button class="btn btn-gold" onclick="submitNewFeed()">Add News Source</button>
@@ -632,6 +644,19 @@
       </div>
       <div class="modal-body" id="pitchBody">
         Preparing pitch email...
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BUDGET & USAGE LIMIT ALERTS -->
+  <div class="modal-backdrop" id="usageModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📊 Budget & Usage Limit Alerts (Gemini API & Vercel)</h3>
+        <button class="close-btn" onclick="closeModal('usageModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="usageModalBody">
+        Loading usage & limit telemetry...
       </div>
     </div>
   </div>
@@ -724,6 +749,7 @@
       document.getElementById('statMY').textContent = s.my_count || 0;
       document.getElementById('statID').textContent = s.id_count || 0;
       document.getElementById('statPH').textContent = s.ph_count || 0;
+      document.getElementById('statTH').textContent = s.th_count || 0;
       document.getElementById('statSG').textContent = s.sg_count || 0;
 
       allClustersCache = data.clusters || [];
@@ -841,7 +867,7 @@
             <div class="card-actions">
               <button class="btn btn-outline" onclick="openFullStory('${escapeHtml(a.id)}')">📋 View Key Points Summary</button>
               <a class="btn btn-navy" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">🔗 Read Full Story on ${escapeHtml(a.source_name)}</a>
-              ${a.cluster_id ? `<button class="btn btn-gold" onclick="openPitchComposer('${escapeHtml(a.cluster_id)}')">✉️ Draft Pitch Email from Topic Cluster</button>` : ''}
+              ${(Number(a.cross_border_score || 0) >= 6.0 || Number(a.bt_relevance_score || 0) >= 6.0 || a.cluster_id) ? `<button class="btn btn-gold" onclick="openPitchComposer('${escapeHtml(a.cluster_id || '')}', '${escapeHtml(a.id)}')">✉️ Draft Pitch Email from Topic</button>` : ''}
             </div>
           </div>
         `;
@@ -983,8 +1009,8 @@
       `;
     }
 
-    async function openPitchComposer(clusterId) {
-      if (!clusterId) return;
+    async function openPitchComposer(clusterId, articleId = '') {
+      if (!clusterId && !articleId) return;
       const modal = document.getElementById('pitchModal');
       const body = document.getElementById('pitchBody');
       modal.classList.add('open');
@@ -992,7 +1018,7 @@
         <div style="padding:20px 0;">
           <p><strong>⏳ Preparing Cross-Border Story Pitch Email...</strong></p>
           <ul style="margin-top:8px; margin-left:20px; color:var(--muted); font-size:0.9rem;">
-            <li>Reading the full articles across all connected countries in this topic cluster...</li>
+            <li>Reading the full story and any connected regional coverage...</li>
             <li>Checking what <em>The Business Times</em> has covered recently...</li>
             <li>Searching the web for broader regional background and industry context...</li>
           </ul>
@@ -1002,7 +1028,10 @@
       const resp = await fetch('/api/pitch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cluster_id: clusterId })
+        body: JSON.stringify({
+          cluster_id: clusterId || null,
+          article_id: articleId || null,
+        })
       });
       const data = await resp.json();
       if (!data.ok || !data.pitch) {
@@ -1106,6 +1135,7 @@
         const resp = await fetch('/api/refresh', { method: 'POST' });
         const result = await resp.json();
         await loadRadar();
+        loadUsageAlerts();
         const s = result.summary || {};
         const added = (typeof s.new_articles === 'number')
           ? s.new_articles
@@ -1124,7 +1154,156 @@
       }
     }
 
+    async function loadUsageAlerts() {
+      try {
+        const resp = await fetch('/api/usage');
+        const d = await resp.json();
+        if (!d.ok) return d;
+
+        const badge = document.getElementById('usageStatusBadge');
+        const banner = document.getElementById('budgetAlertBanner');
+        const bannerText = document.getElementById('budgetAlertBannerText');
+        const alerts = d.alerts || [];
+
+        if (d.overall_status === 'critical') {
+          badge.textContent = `ALERT (${alerts.length})`;
+          badge.style.color = 'var(--bt-red)';
+          banner.classList.remove('hidden');
+          banner.style.display = 'flex';
+          banner.style.background = '#fef2f2';
+          banner.style.borderColor = '#fecaca';
+          banner.style.color = '#991b1b';
+          bannerText.innerHTML = `<strong>🚨 Limit Alert:</strong> ${escapeHtml(alerts[0].title)} — ${escapeHtml(alerts[0].message)}`;
+        } else if (d.overall_status === 'warning') {
+          badge.textContent = `WARN (${alerts.length})`;
+          badge.style.color = '#b45309';
+          banner.classList.remove('hidden');
+          banner.style.display = 'flex';
+          banner.style.background = '#fffbeb';
+          banner.style.borderColor = '#fde68a';
+          banner.style.color = '#92400e';
+          bannerText.innerHTML = `<strong>⚠️ Usage Warning:</strong> ${escapeHtml(alerts[0].title)} — ${escapeHtml(alerts[0].message)}`;
+        } else {
+          badge.textContent = 'OK';
+          badge.style.color = 'var(--green)';
+          banner.classList.add('hidden');
+          banner.style.display = 'none';
+        }
+        return d;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderProgressMeter(pct, isCrit, isWarn) {
+      const clamped = Math.min(100, Math.max(0, Number(pct || 0)));
+      const color = isCrit ? '#dc2626' : (isWarn ? '#d97706' : '#059669');
+      return `<div style="width:100%; height:8px; background:#e5e7eb; border-radius:999px; overflow:hidden; margin:6px 0 4px;">
+        <div style="width:${clamped}%; height:100%; background:${color}; transition:width 0.3s;"></div>
+      </div>`;
+    }
+
+    async function openUsageModal() {
+      document.getElementById('usageModal').classList.add('open');
+      const body = document.getElementById('usageModalBody');
+      body.innerHTML = 'Loading usage & limit telemetry...';
+      const d = await loadUsageAlerts();
+      if (!d) {
+        body.innerHTML = '<div style="color:var(--bt-red);">Failed to load usage telemetry.</div>';
+        return;
+      }
+      const g = d.gemini || {};
+      const v = d.vercel || {};
+      const lim = d.limits || {};
+      const p = d.percentages || {};
+      const alerts = d.alerts || [];
+
+      const alertsHtml = alerts.length
+        ? alerts.map(a => {
+            const bg = a.severity === 'critical' ? '#fef2f2' : '#fffbeb';
+            const bd = a.severity === 'critical' ? '#fecaca' : '#fde68a';
+            const fg = a.severity === 'critical' ? '#991b1b' : '#92400e';
+            return `<div style="background:${bg}; border:1px solid ${bd}; color:${fg}; padding:10px 12px; border-radius:8px; margin-bottom:8px;">
+              <strong>${a.severity === 'critical' ? '🚨' : '⚠️'} ${escapeHtml(a.title)}</strong>
+              <div style="font-size:0.86rem; margin-top:3px;">${escapeHtml(a.message)}</div>
+            </div>`;
+          }).join('')
+        : `<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:10px 12px; border-radius:8px; margin-bottom:14px;">
+            ✅ <strong>All Clear:</strong> Gemini API usage and Vercel bandwidth are within configured budget limits.
+          </div>`;
+
+      const actionBreakdown = Object.entries(g.by_action_today || {})
+        .map(([k, val]) => `<span class="badge badge-topic" style="margin-right:6px;">${escapeHtml(k)}: ${val}</span>`)
+        .join('') || '<span style="color:var(--muted);">No Gemini calls recorded today</span>';
+
+      body.innerHTML = `
+        <div style="margin-bottom:14px;">${alertsHtml}</div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:16px;">
+          <div style="border:1px solid var(--border); border-radius:8px; padding:12px; background:#fafafa;">
+            <div style="font-weight:700; margin-bottom:8px;">🤖 Gemini API Usage (Today)</div>
+            <div style="font-size:0.86rem;">Requests: <strong>${g.requests_today || 0}</strong> / ${lim.gemini_daily_requests_limit} (${p.gemini_requests_pct || 0}%)</div>
+            ${renderProgressMeter(p.gemini_requests_pct, p.gemini_requests_pct >= 100, p.gemini_requests_pct >= lim.gemini_warn_pct)}
+            <div style="font-size:0.86rem; margin-top:8px;">Tokens: <strong>${(g.tokens_today || 0).toLocaleString()}</strong> / ${Number(lim.gemini_daily_tokens_limit).toLocaleString()} (${p.gemini_tokens_pct || 0}%)</div>
+            ${renderProgressMeter(p.gemini_tokens_pct, p.gemini_tokens_pct >= 100, p.gemini_tokens_pct >= lim.gemini_warn_pct)}
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:8px;">429 Rate Limits Today: <strong style="color:${g.rate_limit_429_today ? '#dc2626' : 'inherit'};">${g.rate_limit_429_today || 0}</strong> • Month Requests: ${g.requests_month || 0}</div>
+            <div style="margin-top:8px;">${actionBreakdown}</div>
+          </div>
+
+          <div style="border:1px solid var(--border); border-radius:8px; padding:12px; background:#fafafa;">
+            <div style="font-weight:700; margin-bottom:8px;">☁️ Vercel Bandwidth & App Traffic</div>
+            <div style="font-size:0.86rem;">Monthly Egress: <strong>${(v.bandwidth_gb_month || 0).toFixed(4)} GB</strong> / ${lim.vercel_monthly_bandwidth_gb} GB (${p.vercel_bandwidth_pct || 0}%)</div>
+            ${renderProgressMeter(p.vercel_bandwidth_pct, p.vercel_bandwidth_pct >= 100, p.vercel_bandwidth_pct >= lim.vercel_warn_pct)}
+            <div style="font-size:0.86rem; margin-top:8px;">Invocations Today: <strong>${v.invocations_today || 0}</strong> / ${lim.vercel_daily_invocations_limit} (${p.vercel_invocations_pct || 0}%)</div>
+            ${renderProgressMeter(p.vercel_invocations_pct, p.vercel_invocations_pct >= 100, p.vercel_invocations_pct >= lim.vercel_warn_pct)}
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:8px;">Today's Transfer: ${v.bandwidth_mb_today || 0} MB • Snapshot Size: ${v.snapshot_size_mb || 0} MB</div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <div style="font-weight:700; margin-bottom:8px;">⚙️ Alert Thresholds</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; font-size:0.82rem;">
+            <label>Gemini Max Requests/Day<br/><input id="limGemReq" type="number" value="${lim.gemini_daily_requests_limit}" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;" /></label>
+            <label>Gemini Max Tokens/Day<br/><input id="limGemTok" type="number" value="${lim.gemini_daily_tokens_limit}" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;" /></label>
+            <label>Gemini Warn at (%)<br/><input id="limGemWarn" type="number" value="${lim.gemini_warn_pct}" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;" /></label>
+            <label>Vercel Max GB/Month<br/><input id="limVerGb" type="number" step="1" value="${lim.vercel_monthly_bandwidth_gb}" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;" /></label>
+            <label>Vercel Max Calls/Day<br/><input id="limVerInv" type="number" value="${lim.vercel_daily_invocations_limit}" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;" /></label>
+            <label>Vercel Warn at (%)<br/><input id="limVerWarn" type="number" value="${lim.vercel_warn_pct}" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;" /></label>
+          </div>
+          <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
+            <button class="btn btn-gold" onclick="saveUsageLimits()">Save Alert Thresholds</button>
+            <span id="limSaveStatus" style="font-size:0.84rem; color:var(--green);"></span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+            Optional webhook: set <code>ALERT_WEBHOOK_URL</code> in <code>.env</code> / Vercel Environment Variables for Slack/Discord alerts. ${d.webhook_configured ? '(Webhook active ✓)' : '(Webhook not set)'}
+          </div>
+        </div>
+      `;
+    }
+
+    async function saveUsageLimits() {
+      const payload = {
+        gemini_daily_requests_limit: Number(document.getElementById('limGemReq').value),
+        gemini_daily_tokens_limit: Number(document.getElementById('limGemTok').value),
+        gemini_warn_pct: Number(document.getElementById('limGemWarn').value),
+        vercel_monthly_bandwidth_gb: Number(document.getElementById('limVerGb').value),
+        vercel_daily_invocations_limit: Number(document.getElementById('limVerInv').value),
+        vercel_warn_pct: Number(document.getElementById('limVerWarn').value),
+      };
+      const resp = await fetch('/api/usage/limits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const d = await resp.json();
+      if (d.ok) {
+        await openUsageModal();
+        document.getElementById('limSaveStatus').textContent = '✓ Thresholds saved!';
+      }
+    }
+
     loadRadar();
+    loadUsageAlerts();
   </script>
 </body>
 </html>

@@ -36,6 +36,7 @@ import requests
 from collect import DATA_DIR, DB_PATH, USER_AGENT, init_db
 from embed import embed_translated_articles, get_chroma_collection
 from translate import GEMINI_ENDPOINT, GEMINI_MODEL, get_gemini_api_key
+from usage_monitor import record_gemini_response
 
 ALLOWED_CATEGORIES = [
     "Trade & Supply Chain",
@@ -195,17 +196,23 @@ def score_batch_gemini(batch_items: List[dict], api_key: str) -> Dict[str, dict]
             "thinkingConfig": {"thinkingBudget": 0},
         },
     }
-    resp = requests.post(
-        GEMINI_ENDPOINT,
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key,
-            "User-Agent": USER_AGENT,
-        },
-        json=body,
-        timeout=25,
-    )
-    resp.raise_for_status()
+    resp = None
+    try:
+        resp = requests.post(
+            GEMINI_ENDPOINT,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+                "User-Agent": USER_AGENT,
+            },
+            json=body,
+            timeout=25,
+        )
+        resp.raise_for_status()
+        record_gemini_response("score", resp=resp)
+    except Exception as exc:
+        record_gemini_response("score", resp=resp, error=exc)
+        raise
     raw_text = (
         resp.json()
         .get("candidates", [{}])[0]
@@ -250,9 +257,9 @@ def score_single_hybrid(item: dict) -> dict:
                 affected.append(code)
                 break
 
-    # If explicitly about ASEAN / Southeast Asia, connect VN, MY, ID, PH, SG
+    # If explicitly about ASEAN / Southeast Asia, connect VN, MY, ID, PH, TH, SG
     if "asean" in text or "southeast asia" in text or "four southeast asian" in text:
-        for c in ("VN", "MY", "ID", "PH", "SG"):
+        for c in ("VN", "MY", "ID", "PH", "TH", "SG"):
             if c not in affected:
                 affected.append(c)
 
@@ -364,7 +371,7 @@ def compute_semantic_context_from_chroma() -> Dict[str, dict]:
     asean_indices = [
         i
         for i, m in enumerate(metas)
-        if m.get("country") in ("VN", "MY", "ID", "PH", "SG")
+        if m.get("country") in ("VN", "MY", "ID", "PH", "TH", "SG")
         and m.get("source_name") != "The Business Times (Prior Coverage Check)"
     ]
     sg_indices = [
@@ -548,9 +555,15 @@ GENERIC_CLUSTER_STOPWORDS = {
     "declaration", "memorandum", "understanding", "mou", "regional", "economic", "economy",
     "business", "market", "markets", "growth", "development", "cooperation", "strengthen",
     "strengthens", "strengthening", "increase", "increases", "pushes", "urges", "eyes",
-    "calls", "focus", "focused", "aims", "amid", "amidst", " Astro", "awani", "bisnis",
+    "calls", "focus", "focused", "aims", "amid", "amidst", "astro", "awani", "bisnis",
     "utusan", "inquirer", "philstar", "rappler", "edge", "republika", "antara", "kontan",
-    "huang", "straits", "times", "nikkei",
+    "huang", "straits", "times", "nikkei", "security", "public", "ministry", "ministerial",
+    "china", "chinese", "america", "american", "global", "region", "national", "foreign",
+    "company", "companies", "enterprise", "enterprises", "contract", "billion", "million",
+    "percent", "invest", "investing", "investment", "connect", "connecting", "partner",
+    "announced", "announce", "report", "reports", "agenda", "visit", "extraordinary",
+    "ahead", "premier", "ties", "trade", "policy", "state", "world", "official", "officials",
+    "leader", "leaders", "year", "years", "month", "months", "today", "latest",
 }
 
 
@@ -722,6 +735,7 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
             "thinkingConfig": {"thinkingBudget": 0},
         },
     }
+    resp = None
     try:
         resp = requests.post(
             GEMINI_ENDPOINT,
@@ -734,6 +748,7 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
             timeout=18,
         )
         resp.raise_for_status()
+        record_gemini_response("cluster_label", resp=resp)
         raw = (
             resp.json()
             .get("candidates", [{}])[0]
@@ -750,8 +765,8 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                 c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
                 if upd.get("overview"):
                     c["why_cluster_matters"] = upd["overview"].strip()
-    except Exception:
-        pass
+    except Exception as exc:
+        record_gemini_response("cluster_label", resp=resp, error=exc)
 
 
 def build_cross_border_clusters(
@@ -828,8 +843,11 @@ def build_cross_border_clusters(
                 continue
             tokens_b = subject_tokens_by_id.get(id_b, set())
             shared_tokens = tokens_a & tokens_b
-            # Require at least 1 shared specific subject token (unless similarity >= 0.78, i.e. near-identical translation)
+            # Require at least 2 shared specific tokens, or 1 specific token with strong similarity (>= 0.60),
+            # or near-identical semantic translation (>= 0.78)
             if not shared_tokens and sim < 0.78:
+                continue
+            if len(shared_tokens) == 1 and sim < 0.60:
                 continue
             candidate_pairs.append((sim, i, j, shared_tokens))
 
@@ -881,15 +899,11 @@ def build_cross_border_clusters(
                 continue
             min_sim_to_pair = min(float(sim_matrix[i, k]), float(sim_matrix[j, k]))
             max_sim_to_pair = max(float(sim_matrix[i, k]), float(sim_matrix[j, k]))
-            has_rare_entity = any(
-                len(t) >= 6 and token_doc_freq.get(t, 999) <= 15 for t in matched_tokens
-            )
-            if has_rare_entity:
-                if max_sim_to_pair < 0.10:
-                    continue
-            else:
-                if min_sim_to_pair < 0.48 and max_sim_to_pair < min_pair_similarity:
-                    continue
+            # Every extra article must be genuinely semantically close to BOTH core articles
+            if min_sim_to_pair < 0.48 or max_sim_to_pair < min_pair_similarity:
+                continue
+            if len(matched_tokens) == 1 and min_sim_to_pair < 0.54:
+                continue
             is_new_country = 1 if metas[k].get("country") not in countries_in_cluster else 0
             extra_candidates.append((is_new_country, max_sim_to_pair, k))
 

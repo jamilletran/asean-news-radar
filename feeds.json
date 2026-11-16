@@ -55,6 +55,15 @@
       "enabled": true
     },
     {
+      "id": "vn-nguoiquansat",
+      "name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "category": "Business, Markets & Policy",
+      "url": "https://nguoiquansat.vn/rss/trang-chu",
+      "enabled": true
+    },
+    {
       "id": "my-malaysiakini-ms",
       "name": "Malaysiakini (Politics, Policy & Business - BM)",
       "country": "MY",
@@ -223,6 +232,51 @@
       "language": "en",
       "category": "BT Coverage Benchmark",
       "url": "https://www.businesstimes.com.sg/rss/international",
+      "enabled": true
+    },
+    {
+      "id": "th-bangkokpost-business",
+      "name": "Bangkok Post (Business & Policy)",
+      "country": "TH",
+      "language": "en",
+      "category": "Business & Economic Policy",
+      "url": "https://www.bangkokpost.com/rss/data/business.xml",
+      "enabled": true
+    },
+    {
+      "id": "th-prachachat-turakij",
+      "name": "Prachachat Turakij (Business & Policy)",
+      "country": "TH",
+      "language": "th",
+      "category": "Business, Markets & Policy",
+      "url": "https://www.prachachat.net/feed",
+      "enabled": true
+    },
+    {
+      "id": "th-thestandard",
+      "name": "The Standard Thailand (Business & Current Affairs)",
+      "country": "TH",
+      "language": "th",
+      "category": "Business, Politics & Policy",
+      "url": "https://thestandard.co/feed/",
+      "enabled": true
+    },
+    {
+      "id": "th-thairath-news",
+      "name": "Thairath (National News & Policy)",
+      "country": "TH",
+      "language": "th",
+      "category": "Politics & National Policy",
+      "url": "https://www.thairath.co.th/rss/news",
+      "enabled": true
+    },
+    {
+      "id": "th-matichon",
+      "name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "category": "Politics, Policy & Economy",
+      "url": "https://www.matichon.co.th/feed",
       "enabled": true
     }
   ]
