@@ -332,7 +332,135 @@
       text-align: left;
     }
     .feed-table th { background: #f1f5f9; font-weight: 700; }
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 8px;
+    }
     .hidden { display: none !important; }
+
+    /* Mobile & Tablet Responsive Design */
+    @media (max-width: 768px) {
+      header {
+        padding: 14px 16px;
+        gap: 12px;
+      }
+      .brand-title {
+        font-size: 1.25rem;
+      }
+      .brand-sub {
+        font-size: 0.78rem;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 14px;
+      }
+      .stats-bar {
+        padding: 10px 16px;
+        gap: 14px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .stats-bar::-webkit-scrollbar { display: none; }
+      .stat-pill {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+      }
+      .container {
+        padding: 14px 12px 48px;
+      }
+      .tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        gap: 4px;
+        scrollbar-width: none;
+      }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 10px 12px;
+        font-size: 0.86rem;
+      }
+      .filter-bar {
+        padding: 12px;
+        gap: 8px;
+      }
+      .filter-bar select,
+      .filter-bar input,
+      .filter-bar input[type="text"],
+      .filter-bar .btn {
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+        font-size: 16px; /* Prevents iOS auto-zoom on focus */
+        justify-content: center;
+      }
+      .cluster-card, .story-card {
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .headline {
+        font-size: 1.05rem;
+        line-height: 1.4;
+      }
+      .member-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px;
+      }
+      .member-item > div:last-child {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+      }
+      .member-item > div:last-child .btn {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 10px !important;
+      }
+      .card-actions {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-actions .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 14px;
+        font-size: 0.86rem;
+      }
+      .modal-backdrop {
+        padding: 8px;
+        align-items: flex-end;
+      }
+      .modal {
+        max-height: 92vh;
+        border-radius: 12px 12px 8px 8px;
+      }
+      .modal-header {
+        padding: 14px 16px;
+      }
+      .modal-header h3 {
+        font-size: 1rem;
+      }
+      .modal-body {
+        padding: 14px 16px 22px;
+      }
+      .pitch-textarea {
+        min-height: 250px;
+        font-size: 15px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -453,19 +581,21 @@
         <div id="feedAddStatus" style="margin-top:8px; font-size:0.85rem; color:var(--green);"></div>
       </div>
 
-      <table class="feed-table">
-        <thead>
-          <tr>
-            <th>Country</th>
-            <th>Language</th>
-            <th>News Outlet</th>
-            <th>Beat / Section</th>
-            <th>Feed Address</th>
-            <th style="width:130px;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="feedsTableBody"></tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="feed-table">
+          <thead>
+            <tr>
+              <th>Country</th>
+              <th>Language</th>
+              <th>News Outlet</th>
+              <th>Beat / Section</th>
+              <th>Feed Address</th>
+              <th style="width:130px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="feedsTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -608,6 +738,7 @@
                 <span class="badge badge-score-high">BT Relevance: ${Number(c.avg_bt_relevance_score || 8.5).toFixed(1)}/10</span>
                 <span class="badge badge-score-mid">${storyCount} Connected Stories</span>
               </div>
+              <span style="font-size:0.78rem; color:var(--muted);">🕒 Latest update: ${escapeHtml((c.latest_pub_date || '').slice(0, 16).replace('T', ' '))} UTC</span>
             </div>
             <div class="headline" style="cursor:default; text-decoration:none;">
               ${escapeHtml(c.cluster_title)}

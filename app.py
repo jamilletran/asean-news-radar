@@ -153,7 +153,7 @@ def load_radar_data(
             placeholders = ",".join("?" for _ in all_clustered_ids)
             m_rows = conn.execute(
                 f"""
-                SELECT id, country, language, source_name, title, title_en, summary_en, link,
+                SELECT id, country, language, source_name, title, title_en, summary_en, link, pub_date,
                        cross_border_score, bt_relevance_score, ai_topic_category, why_it_matters
                 FROM articles
                 WHERE id IN ({placeholders})
@@ -166,12 +166,22 @@ def load_radar_data(
         for c in clusters_rows:
             cd = dict(c)
             mids = json.loads(cd.get("article_ids") or "[]")
-            cd["members"] = [member_map[m] for m in mids if m in member_map]
+            members = [member_map[m] for m in mids if m in member_map]
+            # Sort member articles within the cluster newest-first
+            members.sort(key=lambda m: (m.get("pub_date") or ""), reverse=True)
+            cd["members"] = members
+            cd["latest_pub_date"] = max((m.get("pub_date") or "" for m in members), default=cd.get("created_at") or "")
             try:
                 cd["countries_list"] = json.loads(cd.get("countries_involved") or "[]")
             except Exception:
                 cd["countries_list"] = []
             clusters.append(cd)
+
+        # Sort clusters in reverse chronological order of latest news (newest first)
+        clusters.sort(
+            key=lambda x: (x.get("latest_pub_date") or "", float(x.get("combined_rank_score") or 0.0)),
+            reverse=True,
+        )
 
         stats_row = conn.execute(
             """
@@ -247,11 +257,19 @@ def load_radar_data(
         clusters = snap.get("clusters", [])
         for c in clusters:
             mids = json.loads(c.get("article_ids") or "[]")
-            c["members"] = [article_by_id[m] for m in mids if m in article_by_id]
+            members = [article_by_id[m] for m in mids if m in article_by_id]
+            members.sort(key=lambda m: (m.get("pub_date") or ""), reverse=True)
+            c["members"] = members
+            c["latest_pub_date"] = max((m.get("pub_date") or "" for m in members), default=c.get("created_at") or "")
             try:
                 c["countries_list"] = json.loads(c.get("countries_involved") or "[]")
             except Exception:
                 c["countries_list"] = []
+
+        clusters.sort(
+            key=lambda x: (x.get("latest_pub_date") or "", float(x.get("combined_rank_score") or 0.0)),
+            reverse=True,
+        )
 
         return {
             "stats": snap.get("stats", {}),
