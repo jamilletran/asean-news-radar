@@ -21,7 +21,6 @@ import requests
 
 from article_reader import get_or_fetch_full_article
 from collect import DB_PATH, USER_AGENT, clean_html_text, init_db
-from score import init_cluster_table
 from translate import GEMINI_ENDPOINT, get_gemini_api_key
 
 CORRESPONDENT_DIRECTORY: Dict[str, str] = {
@@ -293,7 +292,6 @@ def generate_editorial_pitch(
 ) -> dict:
     """Generate a concise (<200 words) cross-border pitch email from a story cluster."""
     conn = init_db(db_path)
-    init_cluster_table(conn)
     conn.row_factory = sqlite3.Row
 
     member_ids: List[str] = []

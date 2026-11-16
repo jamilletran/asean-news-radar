@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import feedparser
-import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
@@ -471,6 +470,8 @@ def collect_all_feeds(limit_per_feed: int = 25) -> Dict[str, int]:
 
 def print_database_stats() -> None:
     """Display summary statistics of collected articles by country and language."""
+    import pandas as pd
+
     conn = init_db()
     df = pd.read_sql_query(
         """
@@ -510,6 +511,8 @@ def export_reproducible_sample(sample_size: int = 50, random_state: int = 42, ou
     Export a reproducible random sample of collected articles using random_state=42
     (JournalismAI Week 5 best practice for benchmarking prompts before full automation).
     """
+    import pandas as pd
+
     conn = init_db()
     df = pd.read_sql_query("SELECT * FROM articles WHERE country IN ('VN', 'MY', 'ID', 'PH')", conn)
     conn.close()

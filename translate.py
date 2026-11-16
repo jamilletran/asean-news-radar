@@ -24,7 +24,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-import pandas as pd
 import requests
 from dotenv import load_dotenv
 
@@ -246,6 +245,8 @@ def translate_untranslated_articles(
 
 def show_translation_samples(n: int = 10, db_path: Path = DB_PATH) -> None:
     """Display side-by-side original and translated headlines for spot-checking (Week 6 & 8)."""
+    import pandas as pd
+
     conn = init_db(db_path)
     df = pd.read_sql_query(
         """

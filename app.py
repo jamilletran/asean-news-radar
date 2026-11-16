@@ -44,7 +44,8 @@ from translate import get_gemini_api_key
 
 SNAPSHOT_FILE = DATA_DIR / "dashboard_snapshot.json"
 
-app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
 
 
 SEARCH_SYNONYM_GROUPS = [
@@ -78,11 +79,8 @@ def load_radar_data(
 ) -> Dict[str, Any]:
     """Load stories, clusters, and stats from SQLite (or fallback to `dashboard_snapshot.json` on Vercel)."""
     if DB_PATH.exists():
-        from score import init_cluster_table
-
         conn = init_db(DB_PATH)
         ensure_full_text_columns(conn)
-        init_cluster_table(conn)
         conn.row_factory = sqlite3.Row
 
         where_clauses = ["country IN ('VN', 'MY', 'ID', 'PH')", "cross_border_score IS NOT NULL"]
