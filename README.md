@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     subgraph COLLECT["① Collect"]
-        RSS["RSS Feeds\n🇻🇳 🇲🇾 🇮🇩\n3-5 per country"]
+        RSS["RSS Feeds\n🇻🇳 🇲🇾 🇮🇩 🇵🇭 + 🇸🇬 BT\nBusiness + Politics/Policy"]
         MANUAL["Manual Feed\nSubmission\n(editors/correspondents)"]
     end
 
@@ -48,22 +48,23 @@ flowchart LR
 ## 2. System Architecture — Four Layers
 
 ### Layer 1: Data Collection (Python + `feedparser`)
-**What it does:** Continuously monitors RSS feeds from Vietnamese, Malay, and Indonesian news portals in their local languages.
+**What it does:** Periodically monitors 23 RSS feeds across **Vietnam (`VN`), Malaysia (`MY`), Indonesia (`ID`), and the Philippines (`PH`)**—covering **both Business/Economy and Politics/Policy/Diplomacy** (`Thế giới`, `Kinh tế vĩ mô`, `Politik`, `Nasional`, `Dasar`) so regional summit declarations and regulatory shifts are captured alongside corporate news—plus a benchmark feed for **The Business Times (`SG`)**.
 
 **Tools from your class:**
 - `feedparser` — parses RSS/Atom feeds into structured Python data
-- `deduplication` — track "seen" article IDs to avoid reprocessing
-- Persistent storage (JSON file or SQLite) — store article history
+- `deduplication` — deterministic SHA-256 hash IDs to avoid reprocessing seen articles
+- Persistent storage (`data/articles.db` SQLite + `feed_logs` table) — stores article history and tracks HTTP status codes (`200`, `403`, `404`, `429`)
 
-**RSS Feeds to Start With (3–5 per market):**
+**RSS Feeds Configured (5–6 per market, covering Business + Politics/Policy):**
 
-| 🇻🇳 Vietnam | 🇲🇾 Malaysia | 🇮🇩 Indonesia |
-|---|---|---|
-| VnExpress (vnexpress.net/rss) | The Star (thestar.com.my/rss) | Kompas (kompas.com/rss) |
-| Tuổi Trẻ (tuoitre.vn/rss) | Malaysiakini (malaysiakini.com/rss) | Detik (rss.detik.com) |
-| Thanh Niên (thanhnien.vn/rss) | The Edge Markets (theedgemarkets.com) | Bisnis Indonesia (bisnis.com) |
-| CafeF (cafef.vn/rss) | Bernama (bernama.com) | Kontan (kontan.co.id) |
-| Dân Trí (dantri.com.vn/rss) | Free Malaysia Today (freemalaysiatoday.com) | Tempo (tempo.co) |
+| 🇻🇳 Vietnam (`vi`) | 🇲🇾 Malaysia (`ms` / `en`) | 🇮🇩 Indonesia (`id`) | 🇵🇭 Philippines (`en`) |
+|---|---|---|---|
+| VnExpress Kinh Doanh (Business) | Malaysiakini (Politics, Policy & Business) | ANTARA News Ekonomi & Kebijakan | Philippine Daily Inquirer (Business, Policy & ASEAN) |
+| VnExpress Thế Giới & Thời Sự (Politics/Diplomacy) | Astro Awani Bisnes & Dasar ASEAN | ANTARA News Politik & ASEAN | BusinessWorld Online (Economy & Policy) |
+| Tuổi Trẻ Kinh Doanh & Thời Sự | Berita Harian Bisnes & Nasional | CNBC Indonesia Market, Ekonomi & Kebijakan | Philippine News Agency PNA (National Policy & ASEAN) |
+| Thanh Niên Kinh Tế & Chính Trị | Utusan Malaysia Ekonomi & Nasional | Republika Ekonomi & Nasional | Rappler (Business, Governance & Foreign Policy) |
+| CafeF Kinh Tế Vĩ Mô & Thị Trường | The Edge Malaysia (Business, Markets & Policy) | Bisnis Indonesia (Ekonomi, Politik & Hilirisasi) | Philstar (Business & National Policy) |
+| Dân Trí Kinh Doanh & Chính Sách | | Kontan Investasi & Kebijakan Nasional | |
 
 **🇸🇬 The Business Times (BT Coverage Check):**
 
@@ -105,11 +106,10 @@ For Vietnamese, Bahasa Malaysia, and Bahasa Indonesia → English, **one model h
 
 | Model | Vietnamese | Malay | Indonesian | Cost | Speed | Recommendation |
 |---|---|---|---|---|---|---|
-| **Gemini Flash** | ✅ Excellent | ✅ Excellent | ✅ Excellent | **Free tier: 15 RPM** | Very fast | **⭐ Best choice for MVP** |
-| Gemini Pro | ✅ Exceptional | ✅ Exceptional | ✅ Exceptional | ~$0.075/1M tokens | Fast | Upgrade if quality needs improve |
-| Qwen 3 (via OpenRouter) | ✅ Strong | ✅ Strong | ✅ Strong | Very cheap / free open-source | Fast | Best free open-source alternative |
-| DeepL | ✅ Good | ✅ Good | ✅ Good | Free tier: 500K chars/month | Instant | Dedicated translation API, simpler but less contextual |
-| Google Translate API | ✅ Good | ✅ Good | ✅ Good | Free tier: 500K chars/month | Instant | Reliable fallback |
+| **Gemini 3.8 Flash (`gemini-3.8-flash`)** | ✅ Excellent | ✅ Excellent | ✅ Excellent | **Free tier: 15 RPM** | Very fast (`thinkingBudget=0`) | **⭐ Primary model** |
+| Gemini Pro | ✅ Exceptional | ✅ Exceptional | ✅ Exceptional | ~$0.075/1M tokens | Fast | Upgrade if needed |
+| Qwen 3 (via OpenRouter) | ✅ Strong | ✅ Strong | ✅ Strong | Very cheap / free open-source | Fast | Best open-weight alternative |
+| Google Translate API (`gtx` fallback) | ✅ Good | ✅ Good | ✅ Good | **Free** | Instant | **Automatic fallback during rate limits** |
 
 > [!TIP]
 > **Use Gemini Flash as your single translation model.** Google's models lead Southeast Asian language benchmarks because of heavy investment in regional training data. Gemini Flash handles all three languages natively, is fast, and the free tier (15 requests per minute) is more than enough for your MVP volume of ~150-300 articles/day. You call the same API endpoint for all three languages — just send the text and ask for English translation. No need to even detect the language; Gemini figures it out automatically.
@@ -137,16 +137,19 @@ This is the **brain** of your app. Three AI tasks happen here:
 **Question:** "Could this local story matter in more than one ASEAN country?"
 
 **Method — Hybrid approach (from your class):**
-1. **Keyword matching** — topic dictionaries for cross-border signals:
+1. **Keyword matching** — multilingual topic dictionaries (`\w` Unicode word-boundary regex) for cross-border signals across English, Vietnamese, Bahasa Malaysia, and Bahasa Indonesia:
    ```python
    cross_border_signals = {
-       "Trade": ["tariff", "export", "import", "FTA", "RCEP", "supply chain"],
-       "Investment": ["FDI", "investment", "acquisition", "joint venture"],
-       "Banking": ["central bank", "interest rate", "cross-border payment"],
-       "Commodities": ["palm oil", "rubber", "rice", "LNG", "coal"],
-       "Regulation": ["ASEAN", "bilateral", "MOU", "regulatory"],
-       "Tech": ["data center", "fintech", "digital economy", "e-commerce"],
-       "Labour": ["migrant worker", "labour shortage", "minimum wage"],
+       "Trade & Supply Chain": ["tariff", "export", "import", "FTA", "RCEP", "supply chain", "xuất khẩu", "ekspor"],
+       "Investment & M&A": ["FDI", "foreign investment", "acquisition", "joint venture", "IPO", "vốn FDI", "investasi asing"],
+       "Banking & Finance": ["central bank", "interest rate", "local currencies", "bond", "lãi suất", "suku bunga", "kadar faedah"],
+       "Energy & Critical Minerals": [
+           "critical minerals", "minerals", "mineral", "nickel", "nikel", "lithium", "litium",
+           "rare earth", "bauxite", "cobalt", "copper", "smelter", "downstream", "value chain",
+           "palm oil", "LNG", "khoáng sản", "đất hiếm", "mineral kritis", "hilirisasi", "nadir bumi"
+       ],
+       "Regional & ASEAN Policy": ["ASEAN", "summit", "declaration", "bilateral", "MOU", "policy", "chính sách", "kebijakan", "dasar"],
+       "Tech & Digital Economy": ["data center", "semiconductor", "GPU", "AI", "DEFA", "digital economy", "e-commerce"],
    }
    ```
 2. **Semantic similarity** — use embeddings to find articles from *different countries* that discuss similar topics (cosine similarity > 0.75)
