@@ -1,6 +1,6 @@
 # Data Dictionary — ASEAN Cross-Border News Radar
 
-> Created following JournalismAI Week 5 best practices: documenting dataset columns, data types, and interpretation rules to prevent ambiguity and data corruption.
+> Documents all SQLite tables, columns, data types, and interpretation rules used by the ASEAN Cross-Border News Radar pipeline.
 
 ## Table 1: `articles` (SQLite: `data/articles.db`)
 
