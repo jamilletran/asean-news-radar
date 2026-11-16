@@ -15,7 +15,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from article_reader import ensure_full_text_columns
-from collect import DATA_DIR, DB_PATH, collect_all_feeds, export_reproducible_sample, init_db, load_feeds
+from collect import (
+    DATA_DIR,
+    DB_PATH,
+    collect_all_feeds,
+    export_reproducible_sample,
+    init_db,
+    load_feeds,
+)
 from embed import embed_translated_articles
 from score import build_cross_border_clusters, init_cluster_table, run_diagnostics, score_articles
 from translate import translate_untranslated_articles

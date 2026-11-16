@@ -18,26 +18,56 @@ from typing import Any, Dict, List
 from flask import Flask, jsonify, render_template, request
 
 from article_reader import (
+    build_english_key_points,
     ensure_full_text_columns,
-    fetch_raw_article_text,
     get_or_fetch_full_article,
-    translate_full_text_to_english,
 )
-from collect import DB_PATH, add_feed_to_config, init_db, load_feeds
-from pipeline import SNAPSHOT_FILE, export_dashboard_snapshot, run_full_pipeline
+from collect import (
+    DATA_DIR,
+    DB_PATH,
+    add_feed_to_config,
+    init_db,
+    load_feeds,
+    update_feed_in_config,
+    validate_rss_url,
+)
 from pitch_generator import (
     CORRESPONDENT_DIRECTORY,
-    build_fallback_pitch,
+    build_concise_fallback_pitch,
     build_topic_search_query,
     generate_editorial_pitch,
     generate_pitch_with_gemini,
     search_live_bt_coverage,
     search_live_web_context,
 )
-from score import init_cluster_table
 from translate import get_gemini_api_key
 
+SNAPSHOT_FILE = DATA_DIR / "dashboard_snapshot.json"
+
 app = Flask(__name__)
+
+
+SEARCH_SYNONYM_GROUPS = [
+    {"trade", "export", "exports", "import", "imports", "tariff", "tariffs", "supply chain", "fta", "cepa", "customs"},
+    {"artificial intelligence", "ai", "nvidia", "gpu", "semiconductor", "chip", "chips", "data center", "data centre"},
+    {"mineral", "minerals", "critical minerals", "nickel", "nikel", "lithium", "rare earth", "bauxite", "mining", "hilirisasi"},
+    {"bank", "banking", "finance", "interest rate", "opr", "bi rate", "credit", "bond", "bonds", "currency", "currencies", "ringgit", "rupiah"},
+    {"energy", "oil", "crude", "fuel", "solar", "renewable", "lng", "coal", "power", "electricity", "ev"},
+]
+
+
+def expand_search_terms(search_query: str) -> List[str]:
+    """Expand a user search query with domain synonyms for hybrid lexical/topic matching."""
+    q_clean = (search_query or "").lower().strip()
+    if not q_clean:
+        return []
+    terms = [q_clean]
+    for group in SEARCH_SYNONYM_GROUPS:
+        if q_clean in group or any(q_clean == g for g in group):
+            for syn in group:
+                if syn not in terms:
+                    terms.append(syn)
+    return terms
 
 
 def load_radar_data(
@@ -48,6 +78,8 @@ def load_radar_data(
 ) -> Dict[str, Any]:
     """Load stories, clusters, and stats from SQLite (or fallback to `dashboard_snapshot.json` on Vercel)."""
     if DB_PATH.exists():
+        from score import init_cluster_table
+
         conn = init_db(DB_PATH)
         ensure_full_text_columns(conn)
         init_cluster_table(conn)
@@ -66,11 +98,29 @@ def load_radar_data(
             where_clauses.append("cross_border_score >= ?")
             params.append(min_score)
         if search_query:
-            where_clauses.append(
-                "(lower(title_en) LIKE ? OR lower(COALESCE(summary_en, '')) LIKE ? OR lower(title) LIKE ?)"
-            )
-            q_like = f"%{search_query.lower()}%"
-            params.extend([q_like, q_like, q_like])
+            expanded_terms = expand_search_terms(search_query)
+            term_or_blocks = []
+            for term in expanded_terms:
+                # For short 2-letter token 'ai', match word boundary or category
+                if term == "ai":
+                    term_or_blocks.append(
+                        "(lower(' ' || COALESCE(title_en, '') || ' ') LIKE '% ai %' "
+                        "OR lower(COALESCE(ai_topic_category, '')) LIKE '%tech%')"
+                    )
+                else:
+                    t_like = f"%{term}%"
+                    term_or_blocks.append(
+                        "(lower(COALESCE(title_en, '')) LIKE ? "
+                        "OR lower(COALESCE(summary_en, '')) LIKE ? "
+                        "OR lower(COALESCE(title, '')) LIKE ? "
+                        "OR lower(COALESCE(ai_topic_category, '')) LIKE ? "
+                        "OR lower(COALESCE(keyword_topics, '')) LIKE ? "
+                        "OR lower(COALESCE(why_it_matters, '')) LIKE ? "
+                        "OR lower(COALESCE(full_text_en, '')) LIKE ?)"
+                    )
+                    params.extend([t_like] * 7)
+            if term_or_blocks:
+                where_clauses.append("(" + " OR ".join(term_or_blocks) + ")")
 
         where_sql = " AND ".join(where_clauses)
         articles_rows = conn.execute(
@@ -160,13 +210,41 @@ def load_radar_data(
     if SNAPSHOT_FILE.exists():
         with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
             snap = json.load(f)
-        articles = snap.get("articles", [])
-        article_by_id = {a["id"]: a for a in articles}
-        for a in articles:
+        all_articles = snap.get("articles", [])
+        article_by_id = {a["id"]: a for a in all_articles}
+        for a in all_articles:
             try:
                 a["affected_list"] = json.loads(a.get("affected_countries") or "[]")
             except Exception:
                 a["affected_list"] = [a.get("country", "")]
+
+        # Apply the same filters on snapshot articles
+        expanded_terms = expand_search_terms(search_query) if search_query else []
+        articles = []
+        for a in all_articles:
+            if country_filter and country_filter != "ALL":
+                if a.get("country") != country_filter and country_filter not in (a.get("affected_list") or []):
+                    continue
+            if category_filter and category_filter != "ALL":
+                if a.get("ai_topic_category") != category_filter:
+                    continue
+            if min_score > 0 and float(a.get("cross_border_score") or 0.0) < min_score:
+                continue
+            if expanded_terms:
+                blob = " ".join(
+                    [
+                        str(a.get("title_en") or ""),
+                        str(a.get("summary_en") or ""),
+                        str(a.get("title") or ""),
+                        str(a.get("ai_topic_category") or ""),
+                        str(a.get("keyword_topics") or ""),
+                        str(a.get("why_it_matters") or ""),
+                        str(a.get("full_text_en") or ""),
+                    ]
+                ).lower()
+                if not any(t in blob for t in expanded_terms):
+                    continue
+            articles.append(a)
 
         clusters = snap.get("clusters", [])
         for c in clusters:
@@ -225,21 +303,8 @@ def api_article_detail(article_id: str):
             snap = json.load(f)
         for art in snap.get("articles", []):
             if art["id"] == article_id:
-                if not art.get("full_text_en"):
-                    full_orig = fetch_raw_article_text(
-                        url=art["link"],
-                        title_orig=art["title"],
-                        title_en=art.get("title_en") or art["title"],
-                        summary_orig=art.get("summary") or "",
-                        country=art["country"],
-                    )
-                    full_en = translate_full_text_to_english(
-                        full_text=full_orig,
-                        language=art["language"],
-                        title_en=art.get("title_en") or art["title"],
-                    )
-                    art["full_text"] = full_orig
-                    art["full_text_en"] = full_en
+                if not art.get("full_text_en") or not art["full_text_en"].startswith("•"):
+                    art["full_text_en"] = build_english_key_points(art)
                 art["related_articles"] = [
                     other
                     for other in snap.get("articles", [])
@@ -285,12 +350,11 @@ def api_generate_pitch():
             if article_id and article_id not in member_ids:
                 member_ids.insert(0, article_id)
             full_arts = []
-            for mid in member_ids[:3]:
+            for mid in member_ids[:4]:
                 if mid in articles_map:
                     a = dict(articles_map[mid])
-                    if not a.get("full_text_en"):
-                        raw = fetch_raw_article_text(a["link"], a["title"], a.get("title_en") or a["title"], a.get("summary") or "", a["country"])
-                        a["full_text_en"] = translate_full_text_to_english(raw, a["language"], a.get("title_en") or a["title"])
+                    if not a.get("full_text_en") or not a["full_text_en"].startswith("•"):
+                        a["full_text_en"] = build_english_key_points(a)
                     full_arts.append(a)
             if full_arts:
                 lead = full_arts[0]
@@ -300,14 +364,14 @@ def api_generate_pitch():
                     affected.append("SG")
                 recipients = [CORRESPONDENT_DIRECTORY.get(c, f"{c} Desk") for c in affected if c in CORRESPONDENT_DIRECTORY]
                 sq = build_topic_search_query(lead.get("title_en") or lead["title"], lead.get("ai_topic_category") or "")
-                web_res = search_live_web_context(sq, max_results=6)
-                bt_res = search_live_bt_coverage(sq, max_results=4)
+                web_res = search_live_web_context(sq, max_results=5)
+                bt_res = search_live_bt_coverage(sq, max_results=3)
                 api_key = get_gemini_api_key()
                 pitch = None
                 if api_key:
-                    pitch = generate_pitch_with_gemini(lead, rel, web_res, bt_res, affected, recipients, api_key)
+                    pitch = generate_pitch_with_gemini(full_arts, web_res, bt_res, affected, api_key)
                 if not pitch:
-                    pitch = build_fallback_pitch(lead, rel, web_res, bt_res, affected, recipients)
+                    pitch = build_concise_fallback_pitch(full_arts, web_res, bt_res, affected)
                 pitch["recipients"] = recipients
                 pitch["affected_countries"] = affected
                 pitch["search_query_used"] = sq
@@ -335,16 +399,86 @@ def api_feeds():
     category = (payload.get("category") or "Business & Policy").strip()
 
     if not name or not url:
-        return jsonify({"ok": False, "error": "Both Feed Name and RSS URL are required."}), 400
+        return jsonify({"ok": False, "error": "Both Outlet Name and RSS Feed Link are required."}), 400
 
-    added = add_feed_to_config(name=name, url=url, country=country, language=language, category=category)
-    return jsonify({"ok": True, "feed": added, "feeds": load_feeds()})
+    is_valid, msg, count = validate_rss_url(url)
+    if not is_valid:
+        return jsonify({"ok": False, "error": f"RSS Validation Failed: {msg}"}), 400
+
+    try:
+        added = add_feed_to_config(name=name, url=url, country=country, language=language, category=category)
+        feeds_list = load_feeds()
+    except OSError:
+        # On read-only serverless hosting (Vercel), return validated feed object for email submission
+        added = {
+            "id": f"{country.lower()}-suggested",
+            "name": name,
+            "url": url,
+            "country": country,
+            "language": language,
+            "category": category,
+            "enabled": True,
+        }
+        feeds_list = load_feeds() + [added]
+    return jsonify({"ok": True, "feed": added, "validation_msg": msg, "feeds": feeds_list})
+
+
+@app.route("/api/feeds/<feed_id>", methods=["PUT"])
+def api_update_feed(feed_id: str):
+    """Edit an existing RSS feed after validating the RSS URL."""
+    payload = request.get_json(force=True, silent=True) or {}
+    name = (payload.get("name") or "").strip()
+    url = (payload.get("url") or "").strip()
+    country = (payload.get("country") or "VN").strip().upper()
+    language = (payload.get("language") or "en").strip().lower()
+    category = (payload.get("category") or "Business & Policy").strip()
+
+    if not name or not url:
+        return jsonify({"ok": False, "error": "Outlet Name and RSS Feed Link cannot be empty."}), 400
+
+    is_valid, msg, _ = validate_rss_url(url)
+    if not is_valid:
+        return jsonify({"ok": False, "error": f"RSS Validation Failed: {msg}"}), 400
+
+    try:
+        updated = update_feed_in_config(
+            feed_id=feed_id,
+            name=name,
+            url=url,
+            country=country,
+            language=language,
+            category=category,
+        )
+        feeds_list = load_feeds()
+    except OSError:
+        updated = {
+            "id": feed_id,
+            "name": name,
+            "url": url,
+            "country": country,
+            "language": language,
+            "category": category,
+            "enabled": True,
+        }
+        feeds_list = [updated if f.get("id") == feed_id else f for f in load_feeds()]
+
+    if not updated:
+        return jsonify({"ok": False, "error": f"Feed ID '{feed_id}' not found."}), 404
+
+    return jsonify({"ok": True, "feed": updated, "validation_msg": msg, "feeds": feeds_list})
 
 
 @app.route("/api/refresh", methods=["POST"])
 def api_refresh():
     """Run incremental RSS collection, translation, embedding, and scoring."""
     try:
+        if not DB_PATH.exists():
+            return jsonify({
+                "ok": True,
+                "summary": {"note": "Cloud demo mode: feeds are automatically refreshed every 2 hours via GitHub Actions."}
+            })
+        from pipeline import run_full_pipeline
+
         summary = run_full_pipeline(limit_per_feed=15)
         return jsonify({"ok": True, "summary": summary})
     except Exception as exc:
@@ -353,6 +487,8 @@ def api_refresh():
 
 if __name__ == "__main__":
     if DB_PATH.exists() and not SNAPSHOT_FILE.exists():
+        from pipeline import export_dashboard_snapshot
+
         export_dashboard_snapshot()
     print("\n" + "=" * 72)
     print("  ASEAN Cross-Border News Radar — The Business Times Editorial Desk")

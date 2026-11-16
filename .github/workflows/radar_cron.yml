@@ -2,8 +2,8 @@ name: ASEAN News Radar Scheduled Update
 
 on:
   schedule:
-    # Runs automatically every 4 hours (JournalismAI Week 7 scheduled workflow)
-    - cron: "0 */4 * * *"
+    # Runs automatically every 2 hours
+    - cron: "0 */2 * * *"
   workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions tab
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-pipeline.txt
 
       - name: Run ASEAN News Radar Pipeline (Collect -> Translate -> Embed -> Score -> Snapshot)
         env:

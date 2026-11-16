@@ -69,7 +69,7 @@
       "country": "MY",
       "language": "ms",
       "category": "Business & Regional Policy",
-      "url": "https://news.google.com/rss/search?q=site:astroawani.com+(bisnes+OR+ekonomi+OR+ASEAN+OR+dasar+OR+kerajaan)&hl=ms&gl=MY&ceid=MY:ms",
+      "url": "https://www.astroawani.com/rss/business/public",
       "enabled": true
     },
     {
@@ -141,7 +141,7 @@
       "country": "ID",
       "language": "id",
       "category": "Business, Policy & Commodities",
-      "url": "https://news.google.com/rss/search?q=site:bisnis.com+(ekonomi+OR+investasi+OR+ASEAN+OR+kebijakan+OR+mineral+OR+nikel)&hl=id&gl=ID&ceid=ID:id",
+      "url": "http://www.bisnis.com/rss",
       "enabled": true
     },
     {
@@ -159,7 +159,7 @@
       "country": "PH",
       "language": "en",
       "category": "Business, Politics & Policy",
-      "url": "https://news.google.com/rss/search?q=site:inquirer.net+(business+OR+economy+OR+ASEAN+OR+minerals+OR+policy+OR+trade)&hl=en-PH&gl=PH&ceid=PH:en",
+      "url": "https://www.inquirer.net/feed/",
       "enabled": true
     },
     {
@@ -177,7 +177,7 @@
       "country": "PH",
       "language": "en",
       "category": "Government Policy & ASEAN",
-      "url": "https://news.google.com/rss/search?q=site:pna.gov.ph+(ASEAN+OR+economy+OR+trade+OR+minerals+OR+investment+OR+summit)&hl=en-PH&gl=PH&ceid=PH:en",
+      "url": "https://www.pna.gov.ph/latest.rss",
       "enabled": true
     },
     {
@@ -186,7 +186,7 @@
       "country": "PH",
       "language": "en",
       "category": "Business, Politics & Policy",
-      "url": "https://news.google.com/rss/search?q=site:rappler.com+(business+OR+ASEAN+OR+economy+OR+policy+OR+minerals)&hl=en-PH&gl=PH&ceid=PH:en",
+      "url": "https://www.rappler.com/feed/",
       "enabled": true
     },
     {
@@ -195,7 +195,7 @@
       "country": "PH",
       "language": "en",
       "category": "Business & National Policy",
-      "url": "https://news.google.com/rss/search?q=site:philstar.com+(business+OR+ASEAN+OR+economy+OR+trade+OR+minerals)&hl=en-PH&gl=PH&ceid=PH:en",
+      "url": "https://www.philstar.com/rss/headlines",
       "enabled": true
     },
     {
@@ -204,7 +204,7 @@
       "country": "SG",
       "language": "en",
       "category": "BT Coverage Benchmark",
-      "url": "https://news.google.com/rss/search?q=site:businesstimes.com.sg&hl=en-SG&gl=SG&ceid=SG:en",
+      "url": "https://www.businesstimes.com.sg/rss/international",
       "enabled": true
     }
   ]

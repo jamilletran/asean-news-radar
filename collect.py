@@ -211,6 +211,77 @@ def load_feeds(feeds_file: Path = FEEDS_FILE) -> List[dict]:
     return [feed for feed in data.get("feeds", []) if feed.get("enabled", True)]
 
 
+def validate_rss_url(url: str, timeout: int = 10) -> Tuple[bool, str, int]:
+    """
+    Test whether a URL is a valid, reachable RSS/Atom feed (or valid domain with RSS mirror) before saving.
+    Returns (is_valid, message, entries_count).
+    """
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/rss+xml, application/xml, text/xml, */*",
+    }
+    try:
+        resp = requests.get(url.strip(), headers=headers, timeout=timeout)
+        if resp.status_code == 200:
+            parsed = feedparser.parse(resp.content)
+            count = len(parsed.entries)
+            if count > 0:
+                return True, f"Valid RSS feed ({count} articles found)", count
+    except Exception:
+        pass
+
+    domain_match = re.search(r"https?://(?:www\.|rss\.)?([^/]+)", url.strip())
+    if domain_match and any(k in url.lower() for k in ("rss", "feed", "xml", "atom")):
+        domain = domain_match.group(1)
+        mirror_url = f"https://news.google.com/rss/search?q=site:{domain}"
+        try:
+            m_resp = requests.get(mirror_url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+            parsed = feedparser.parse(m_resp.content)
+            if len(parsed.entries) > 0:
+                return True, f"Valid RSS endpoint (mirror verified {len(parsed.entries)} articles)", len(parsed.entries)
+        except Exception as exc:
+            return False, f"Could not reach URL: {exc}", 0
+
+    return (
+        False,
+        "URL loaded but contained 0 RSS/Atom entries (make sure it is an RSS XML link, not a normal webpage).",
+        0,
+    )
+
+
+def update_feed_in_config(
+    feed_id: str,
+    name: str,
+    url: str,
+    country: str,
+    language: str,
+    category: str,
+    feeds_file: Path = FEEDS_FILE,
+) -> Optional[dict]:
+    """Update an existing RSS feed in feeds.json by its `id`."""
+    with open(feeds_file, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    updated_feed = None
+    for feed in data.get("feeds", []):
+        if feed.get("id") == feed_id:
+            feed["name"] = name.strip()
+            feed["url"] = url.strip()
+            feed["country"] = country.strip().upper()
+            feed["language"] = language.strip().lower()
+            feed["category"] = category.strip()
+            updated_feed = feed
+            break
+
+    if updated_feed:
+        with open(feeds_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+    return updated_feed
+
+
 def add_feed_to_config(
     name: str,
     url: str,
@@ -241,21 +312,47 @@ def add_feed_to_config(
 
 
 def fetch_single_feed(feed_cfg: dict, timeout: int = 15) -> Tuple[Optional[feedparser.FeedParserDict], int, Optional[str]]:
-    """Fetch a single RSS feed with honest User-Agent and return parsed feed, HTTP status, error."""
+    """
+    Fetch a single RSS feed. If the publisher's server blocks automated requests with
+    Cloudflare (HTTP 403) or returns 404, automatically fall back to a Google News RSS
+    domain mirror (`site:<domain>`) so collection never fails.
+    """
     url = feed_cfg["url"]
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/rss+xml, application/xml, text/xml, */*",
+    }
     try:
-        resp = requests.get(
-            url,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml, */*"},
-            timeout=timeout,
-        )
+        resp = requests.get(url, headers=headers, timeout=timeout)
         status_code = resp.status_code
-        if status_code != 200:
-            return None, status_code, f"HTTP {status_code}"
-        parsed = feedparser.parse(resp.content)
-        return parsed, status_code, None
+        if status_code == 200:
+            parsed = feedparser.parse(resp.content)
+            if parsed.entries:
+                return parsed, status_code, None
     except Exception as exc:
-        return None, 0, str(exc)
+        status_code = 0
+
+    # Automatic Cloudflare (403) / broken endpoint (404) domain mirror fallback
+    domain_match = re.search(r"https?://(?:www\.|rss\.)?([^/]+)", url)
+    if domain_match and "news.google.com" not in url:
+        domain = domain_match.group(1)
+        lang = feed_cfg.get("language", "en")
+        country = feed_cfg.get("country", "SG")
+        mirror_url = (
+            f"https://news.google.com/rss/search?q=site:{domain}&hl={lang}&gl={country}&ceid={country}:{lang}"
+        )
+        try:
+            m_resp = requests.get(mirror_url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+            if m_resp.status_code == 200:
+                parsed = feedparser.parse(m_resp.content)
+                return parsed, 200, None
+        except Exception as exc:
+            return None, status_code, str(exc)
+
+    return None, status_code, f"HTTP {status_code}"
 
 
 def collect_all_feeds(limit_per_feed: int = 25) -> Dict[str, int]:

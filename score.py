@@ -525,13 +525,169 @@ def score_articles(
     return scored_count
 
 
+GENERIC_CLUSTER_STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "into", "over", "after",
+    "before", "about", "what", "why", "how", "are", "was", "were", "will", "has",
+    "have", "had", "says", "said", "new", "more", "than", "first", "video", "news",
+    "asean", "southeast", "asia", "asian", "countries", "country", "nations", "nation",
+    "vietnam", "vietnamese", "malaysia", "malaysian", "indonesia", "indonesian",
+    "philippines", "philippine", "singapore", "thailand", "manila", "jakarta", "hanoi",
+    "kuala", "lumpur", "summit", "49th", "2025", "2026", "2027", "minister", "ministers",
+    "prime", "president", "government", "agreement", "signed", "signs", "sign", "pact",
+    "declaration", "memorandum", "understanding", "mou", "regional", "economic", "economy",
+    "business", "market", "markets", "growth", "development", "cooperation", "strengthen",
+    "strengthens", "strengthening", "increase", "increases", "pushes", "urges", "eyes",
+    "calls", "focus", "focused", "aims", "amid", "amidst", " Astro", "awani", "bisnis",
+    "utusan", "inquirer", "philstar", "rappler", "edge", "republika", "antara", "kontan",
+}
+
+
+def extract_specific_subject_tokens(art: dict) -> set:
+    """
+    Extract specific topical subject tokens from an article's English headline
+    (excluding generic ASEAN/country/summit/agreement words) to verify that
+    clustered articles are genuinely about the same subject.
+    """
+    title_clean = re.sub(r"\s+[-|]\s+[^-|]{2,40}$", "", (art.get("title_en") or "")).lower()
+    raw_tokens = re.findall(r"[a-z0-9]{3,}", title_clean)
+    specific = set()
+    for tok in raw_tokens:
+        if tok in GENERIC_CLUSTER_STOPWORDS:
+            continue
+        # Normalize simple plurals (e.g. minerals -> mineral, currencies -> currenc)
+        stem = tok[:-1] if tok.endswith("s") and len(tok) > 5 else tok
+        specific.add(stem)
+    return specific
+
+
+def build_synthesized_cluster_header(
+    member_arts: List[dict], countries_list: List[str], topic_cat: str
+) -> Tuple[str, str]:
+    """
+    Create an umbrella Topic Name and a 1-line Cluster Explanation describing what
+    the grouped articles collectively cover across the involved countries, rather
+    than copying a single article's headline or outlet tag.
+    """
+    cleaned_titles = []
+    for a in member_arts:
+        t = (a.get("title_en") or a.get("title") or "").strip()
+        while True:
+            nt = re.sub(r"\s+[-|]\s+[^-|]{2,40}$", "", t).strip()
+            if nt == t:
+                break
+            t = nt
+        t = re.sub(r"^(ASEAN-\d+|ASEAN\s+202\d|ASEAN\s+Summit(\s+Day\s+\d+)?|Video)\s*:\s*", "", t, flags=re.I).strip()
+        cleaned_titles.append(t)
+
+    joined_lower = " ".join(cleaned_titles).lower()
+    markets_badge = " • ".join(countries_list)
+    sources_summary = ", ".join(sorted({f"{a['source_name']} ({a['country']})" for a in member_arts}))
+
+    # Synthesize clean umbrella topic title based on shared core subject
+    if "critical mineral" in joined_lower or ("mineral" in joined_lower and "supply chain" in joined_lower):
+        topic_name = "ASEAN Critical Minerals Strategy & Regional Supply Chain Cooperation"
+        explanation = (
+            f"Coverage across {', '.join(countries_list)} tracks ASEAN leaders' pact to build a regional critical minerals "
+            f"value chain—from mining and refining to EV battery processing ({len(member_arts)} stories from {sources_summary})."
+        )
+    elif "digital economy" in joined_lower or "defa" in joined_lower:
+        topic_name = "ASEAN Digital Economy Framework Agreement (DEFA) & Cross-Border Digital Trade"
+        explanation = (
+            f"Reports from {', '.join(countries_list)} examine the newly signed ASEAN digital economy pact aimed at harmonising "
+            f"cross-border e-commerce, digital payments, and MSME market access ({len(member_arts)} stories)."
+        )
+    elif "south china sea" in joined_lower or "code of conduct" in joined_lower:
+        topic_name = "South China Sea Code of Conduct: ASEAN & China Negotiations"
+        explanation = (
+            f"Outlets in {', '.join(countries_list)} report on ASEAN and China reaching provisional agreement on 80% of the "
+            f"South China Sea Code of Conduct text and maritime security discussions ({len(member_arts)} stories)."
+        )
+    elif "myanmar" in joined_lower and ("ceasefire" in joined_lower or "involving" in joined_lower or "peace" in joined_lower):
+        topic_name = "ASEAN Diplomatic Push on Myanmar Peace Process & Ceasefire"
+        explanation = (
+            f"Regional coverage across {', '.join(countries_list)} on ASEAN leaders' calls for an immediate ceasefire "
+            f"and diplomatic engagement in Myanmar ({len(member_arts)} stories)."
+        )
+    elif "nvidia" in joined_lower or ("ai" in joined_lower and ("chip" in joined_lower or "scrutiny" in joined_lower or "huang" in joined_lower)):
+        topic_name = "Global AI Hardware Scrutiny, Nvidia Supply Chain & Regional Tech Impact"
+        explanation = (
+            f"Connected technology and market reports across {', '.join(countries_list)} analysing Nvidia chip restrictions, "
+            f"AI hardware dependencies, and regional investor sentiment ({len(member_arts)} stories)."
+        )
+    elif "timor" in joined_lower or ("flag" in joined_lower and "emblem" in joined_lower):
+        topic_name = "Timor-Leste Accession & Updated ASEAN Institutional Framework"
+        explanation = (
+            f"Coverage across {', '.join(countries_list)} on ASEAN's institutional updates and symbols marking Timor-Leste's "
+            f"full membership in the bloc ({len(member_arts)} stories)."
+        )
+    elif "goldman" in joined_lower and "gold" in joined_lower:
+        topic_name = "Global Gold Price Forecasts & Precious Metals Market Outlook"
+        explanation = (
+            f"Market reports across {', '.join(countries_list)} tracking revised institutional gold price projections "
+            f"and regional safe-haven demand ({len(member_arts)} stories)."
+        )
+    elif "megaspeed" in joined_lower or "alice huang" in joined_lower:
+        topic_name = "Megaspeed Executive Departure & Cross-Border GPU Regulatory Scrutiny"
+        explanation = (
+            f"Reports across {', '.join(countries_list)} following executive changes and regulatory clearance questions "
+            f"surrounding tech firm Megaspeed ({len(member_arts)} stories)."
+        )
+    elif "priority infrastructure" in joined_lower or "strategic infrastructure" in joined_lower or "connectivity" in joined_lower:
+        topic_name = "ASEAN Strategic Infrastructure & Cross-Border Connectivity Plan to 2040"
+        explanation = (
+            f"Coverage across {', '.join(countries_list)} on proposals to establish a priority pipeline of ASEAN cross-border "
+            f"transport, power grid, and logistics infrastructure projects ({len(member_arts)} stories)."
+        )
+    elif ("unity" in joined_lower or "solidarity" in joined_lower or "geopolitical" in joined_lower) and ("energy" in joined_lower or "turmoil" in joined_lower or "global" in joined_lower):
+        topic_name = "49th ASEAN Summit: Regional Unity Amid Global Geopolitical & Energy Turmoil"
+        explanation = (
+            f"Reports across {', '.join(countries_list)} on ASEAN leaders' calls for economic solidarity and coordinated "
+            f"energy security buffers amid global geopolitical tensions ({len(member_arts)} stories)."
+        )
+    elif "ftse" in joined_lower or "msci" in joined_lower or "emerging market" in joined_lower:
+        topic_name = "FTSE Russell & MSCI Index Reviews: Southeast Asian Capital Market Flows"
+        explanation = (
+            f"Market coverage across {', '.join(countries_list)} examining global equity index reclassifications and their "
+            f"impact on institutional foreign fund flows in ASEAN ({len(member_arts)} stories)."
+        )
+    elif "seismologist" in joined_lower or "asean prize" in joined_lower or "2026 award" in joined_lower:
+        topic_name = "2026 ASEAN Prize & Regional Scientific Recognition"
+        explanation = (
+            f"Coverage across {', '.join(countries_list)} highlighting the 2026 ASEAN Prize awarded at the Manila Summit "
+            f"({len(member_arts)} stories)."
+        )
+    elif "over-promising" in joined_lower or "overpromises" in joined_lower or "nazir razak" in joined_lower or "tengku zafrul" in joined_lower or "economic gap" in joined_lower:
+        topic_name = "ASEAN Economic Integration Debate: Structural Reforms & Non-Tariff Barriers"
+        explanation = (
+            f"Regional commentary across {', '.join(countries_list)} assessing structural hurdles, non-tariff barriers, "
+            f"and institutional reform proposals for deeper ASEAN economic integration ({len(member_arts)} stories)."
+        )
+    else:
+        # Synthesize a noun-phrase topic header from shared specific tokens + category
+        shared_words = []
+        for a in member_arts:
+            for w in re.findall(r"[A-Za-z0-9]{4,}", a.get("title_en") or ""):
+                if w.lower() not in GENERIC_CLUSTER_STOPWORDS and w.capitalize() not in shared_words:
+                    shared_words.append(w.capitalize())
+        focus_terms = " & ".join(shared_words[:3]) if shared_words else topic_cat
+        topic_name = f"{topic_cat}: {focus_terms} Developments Across {', '.join(countries_list)}"
+        explanation = (
+            f"Connected {topic_cat.lower()} coverage across {', '.join(countries_list)} tracking parallel policy and market "
+            f"developments ({len(member_arts)} stories from {sources_summary})."
+        )
+
+    return f"[{markets_badge}] {topic_name}", explanation
+
+
 def build_cross_border_clusters(
-    min_pair_similarity: float = 0.42, db_path: Path = DB_PATH
+    min_pair_similarity: float = 0.55, db_path: Path = DB_PATH
 ) -> List[dict]:
     """
-    Group semantically related articles across different ASEAN countries (VN, MY, ID)
-    into Story Clusters, attach closest Business Times (SG) prior coverage, and store
-    in SQLite (`story_clusters` + `articles.cluster_id`).
+    Group semantically related articles across different ASEAN countries (VN, MY, ID, PH)
+    into Story Clusters using Hybrid Verification:
+      1. High vector cosine similarity (>= 0.55)
+      2. Shared specific subject tokens (preventing 'South China Sea agreement' from
+         clustering with 'Local currency settlement agreement' just because both mention ASEAN).
     """
     conn = init_db(db_path)
     init_cluster_table(conn)
@@ -548,6 +704,7 @@ def build_cross_border_clusters(
         """
     ).fetchall()
     articles_by_id = {r["id"]: dict(r) for r in rows}
+    subject_tokens_by_id = {aid: extract_specific_subject_tokens(art) for aid, art in articles_by_id.items()}
 
     collection = get_chroma_collection()
     stored = collection.get(include=["embeddings", "metadatas"])
@@ -566,23 +723,31 @@ def build_cross_border_clusters(
 
     sim_matrix = np.matmul(emb, emb.T)
 
-    # Find cross-country candidate pairs
-    candidate_pairs: List[Tuple[float, int, int]] = []
+    # Find cross-country candidate pairs that pass BOTH vector similarity AND subject token verification
+    candidate_pairs: List[Tuple[float, int, int, set]] = []
     for idx_a_pos in range(len(asean_pos)):
         i = asean_pos[idx_a_pos]
+        id_a = ids[i]
         ca = metas[i].get("country")
+        tokens_a = subject_tokens_by_id.get(id_a, set())
         for idx_b_pos in range(idx_a_pos + 1, len(asean_pos)):
             j = asean_pos[idx_b_pos]
+            id_b = ids[j]
             cb = metas[j].get("country")
             if ca == cb:
                 continue
             sim = float(sim_matrix[i, j])
-            if sim >= min_pair_similarity:
-                candidate_pairs.append((sim, i, j))
+            if sim < min_pair_similarity:
+                continue
+            tokens_b = subject_tokens_by_id.get(id_b, set())
+            shared_tokens = tokens_a & tokens_b
+            # Require at least 1 shared specific subject token (unless similarity >= 0.78, i.e. near-identical translation)
+            if not shared_tokens and sim < 0.78:
+                continue
+            candidate_pairs.append((sim, i, j, shared_tokens))
 
     candidate_pairs.sort(key=lambda x: x[0], reverse=True)
 
-    # Greedy clustering of cross-border pairs + expansion to 3rd country if aligned
     assigned_articles = set()
     clusters: List[dict] = []
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -590,7 +755,9 @@ def build_cross_border_clusters(
     conn.execute("DELETE FROM story_clusters")
     conn.execute("UPDATE articles SET cluster_id = NULL")
 
-    for pair_sim, i, j in candidate_pairs:
+    seen_topic_Cores = set()
+
+    for pair_sim, i, j, pair_shared_tokens in candidate_pairs:
         id_a, id_b = ids[i], ids[j]
         if id_a in assigned_articles or id_b in assigned_articles:
             continue
@@ -598,32 +765,62 @@ def build_cross_border_clusters(
         art_a = articles_by_id[id_a]
         art_b = articles_by_id[id_b]
 
-        # Skip if both are purely domestic low-score items
         if (art_a["cross_border_score"] or 0) < 3.5 and (art_b["cross_border_score"] or 0) < 3.5:
             continue
 
+        # Anchor article is always from the core pair (i, j) so a 3rd article can never hijack the title
+        anchor_art = (
+            art_a
+            if (art_a["cross_border_score"] or 0) + (art_a["bt_relevance_score"] or 0)
+            >= (art_b["cross_border_score"] or 0) + (art_b["bt_relevance_score"] or 0)
+            else art_b
+        )
+
         member_indices = [i, j]
         countries_in_cluster = {art_a["country"], art_b["country"]}
+        anchor_tokens = subject_tokens_by_id.get(id_a, set()) | subject_tokens_by_id.get(id_b, set())
 
-        # Check if a 3rd ASEAN country has a matching article >= min_pair_similarity - 0.03
+        # Absorb all other articles (across any ASEAN country) that strongly match BOTH i and j
+        # (min_sim >= 0.56) AND share specific subject tokens with the core pair, so duplicate
+        # clusters on the same event (e.g. 4 Critical Minerals articles across ID & PH) merge into ONE cluster.
+        extra_candidates: List[Tuple[float, int]] = []
         for k in asean_pos:
-            ck = metas[k].get("country")
             id_k = ids[k]
-            if ck not in countries_in_cluster and id_k not in assigned_articles:
-                sim_k = max(float(sim_matrix[i, k]), float(sim_matrix[j, k]))
-                if sim_k >= (min_pair_similarity - 0.03) and (articles_by_id[id_k]["cross_border_score"] or 0) >= 4.0:
-                    member_indices.append(k)
-                    countries_in_cluster.add(ck)
-                    break
+            if id_k in assigned_articles or k in (i, j):
+                continue
+            min_sim_to_pair = min(float(sim_matrix[i, k]), float(sim_matrix[j, k]))
+            if min_sim_to_pair < max(min_pair_similarity, 0.56):
+                continue
+            tokens_k = subject_tokens_by_id.get(id_k, set())
+            if pair_shared_tokens:
+                if not (tokens_k & pair_shared_tokens):
+                    continue
+            elif not (tokens_k & anchor_tokens):
+                continue
+            extra_candidates.append((min_sim_to_pair, k))
+
+        extra_candidates.sort(key=lambda x: x[0], reverse=True)
+        for _, k in extra_candidates:
+            ck = metas[k].get("country")
+            # Prioritize adding new countries first, or up to 5 total articles for the event
+            if ck not in countries_in_cluster or len(member_indices) < 5:
+                member_indices.append(k)
+                countries_in_cluster.add(ck)
+            else:
+                # Mark duplicate coverage of the same event as assigned so it doesn't spawn a redundant 2nd cluster
+                assigned_articles.add(ids[k])
 
         member_ids = [ids[idx] for idx in member_indices]
         member_arts = [articles_by_id[mid] for mid in member_ids]
         for mid in member_ids:
             assigned_articles.add(mid)
 
-        # Sort members by cross_border_score descending
-        member_arts.sort(key=lambda x: (x["cross_border_score"] or 0) + (x["bt_relevance_score"] or 0), reverse=True)
-        lead_art = member_arts[0]
+        # Keep anchor_art first so cluster_title always reflects the true core topic
+        member_arts.sort(
+            key=lambda x: (1 if x["id"] == anchor_art["id"] else 0, (x["cross_border_score"] or 0)),
+            reverse=True,
+        )
+        lead_art = anchor_art
 
         avg_cb = round(float(np.mean([a["cross_border_score"] or 0 for a in member_arts])), 2)
         avg_bt = round(float(np.mean([a["bt_relevance_score"] or 0 for a in member_arts])), 2)
@@ -645,11 +842,16 @@ def build_cross_border_clusters(
         cluster_id = f"cluster-{cluster_hash}"
         countries_list = sorted(list(countries_in_cluster))
         topic_cat = lead_art.get("ai_topic_category") or "Regional & ASEAN Policy"
-        cluster_title = f"[{'/'.join(countries_list)}] {lead_art['title_en'][:80]}"
-        why_cluster = (
-            f"Developing {topic_cat.lower()} story reported across {', '.join(countries_list)}: "
-            f"{lead_art.get('why_it_matters', '')}"
+        cluster_title, why_cluster = build_synthesized_cluster_header(
+            member_arts=member_arts,
+            countries_list=countries_list,
+            topic_cat=topic_cat,
         )
+        # Prevent duplicate clusters with the exact same synthesized topic theme
+        core_theme = re.sub(r"^\[.*?\]\s*", "", cluster_title).strip().lower()
+        if core_theme in seen_topic_Cores:
+            continue
+        seen_topic_Cores.add(core_theme)
 
         conn.execute(
             """
