@@ -160,7 +160,22 @@ def build_six_part_prompt(batch_items: List[dict]) -> str:
 
 def score_batch_gemini(batch_items: List[dict], api_key: str) -> Dict[str, dict]:
     """Call Gemini Flash API with temperature=0.0 and parse structured JSON scores."""
-    prompt = build_six_part_prompt(batch_items)
+    compact_items = [
+        {
+            "id": r["id"],
+            "country": r["country"],
+            "source_name": r["source_name"],
+            "title_en": r.get("title_en", ""),
+            "summary_en": (r.get("summary_en") or "")[:250],
+            "keyword_topics": r.get("keyword_topics", "[]"),
+            "cross_border_neighbors": [
+                {"country": n["country"], "title_en": n["title_en"], "similarity": n["similarity"]}
+                for n in r.get("cross_border_neighbors", [])
+            ],
+        }
+        for r in batch_items
+    ]
+    prompt = build_six_part_prompt(compact_items)
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -176,7 +191,7 @@ def score_batch_gemini(batch_items: List[dict], api_key: str) -> Dict[str, dict]
             "User-Agent": USER_AGENT,
         },
         json=body,
-        timeout=45,
+        timeout=60,
     )
     resp.raise_for_status()
     raw_text = (
@@ -436,7 +451,7 @@ def score_articles(
         rec["bt_similarity"] = ctx.get("bt_similarity", 0.0)
 
     scored_count = 0
-    batch_size = 10
+    batch_size = 15
 
     for start in range(0, len(records), batch_size):
         batch = records[start : start + batch_size]
@@ -445,9 +460,17 @@ def score_articles(
         if api_key:
             try:
                 gemini_results = score_batch_gemini(batch, api_key)
-                time.sleep(1.0)
+                print(
+                    f"[+] Gemini 3.8 Flash scored batch {start // batch_size + 1} "
+                    f"({len(gemini_results)}/{len(batch)} items returned)",
+                    flush=True,
+                )
+                time.sleep(0.5)
             except Exception as exc:
-                print(f"[!] Gemini scoring error ({exc}); using Hybrid Vector + Signal Scorer for batch.")
+                print(
+                    f"[!] Gemini scoring error ({exc}); using Hybrid Vector + Signal Scorer for batch.",
+                    flush=True,
+                )
 
         for item in batch:
             art_id = item["id"]
