@@ -1,0 +1,39 @@
+name: ASEAN News Radar Scheduled Update
+
+on:
+  schedule:
+    # Runs automatically every 4 hours (JournalismAI Week 7 scheduled workflow)
+    - cron: "0 */4 * * *"
+  workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run ASEAN News Radar Pipeline (Collect -> Translate -> Embed -> Score -> Snapshot)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python pipeline.py
+
+      - name: Commit and push updated sample & dashboard snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sample_articles.csv data/dashboard_snapshot.json
+          git diff --staged --quiet || git commit -m "Automated radar refresh: update sample CSV and dashboard snapshot"
+          git push

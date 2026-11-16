@@ -193,22 +193,20 @@ Use **cosine similarity** on embeddings to group related articles across countri
 flowchart TD
     subgraph DASHBOARD["Web Dashboard"]
         FEED["📰 Live Feed\nRanked stories with\ncross-border scores"]
-        DETAIL["📋 Story Detail\nOriginal + translation\nRelated articles across markets"]
-        COMPOSE["✉️ Email Composer\nAI-generated pitch\nto editors in other markets"]
-        ADMIN["⚙️ Admin Panel\nAdd/remove RSS feeds\nManage user accounts"]
+        DETAIL["📖 Full-Story Reader\nOn-demand full article extraction\n+ English translation + related stories"]
+        COMPOSE["✉️ AI Email Pitch Composer\nFull-story context + DB memory\n+ Live Internet Search background"]
+        ADMIN["⚙️ Admin Panel\nAdd/remove RSS feeds\nTrigger background refresh"]
     end
 ```
 
 **Key user actions:**
-1. **Browse** ranked cross-border stories
-2. **Click into** a story → see original text, translation, related stories from other markets, **prior BT coverage** (auto-checked via Google News RSS for businesstimes.com.sg)
-3. **One-click email** → AI generates a pitch email:
-   - Story angle suggestion
-   - Recent related developments
-   - What BT has already covered on this topic
-   - Which markets/correspondents to loop in
-4. **Submit new RSS feed** → add to monitoring list via admin panel
-5. **Flag/dismiss** stories → feedback loop for future ranking
+1. **Browse** ranked cross-border stories and multi-country clusters (`VN`, `MY`, `ID`, `PH`).
+2. **Click into a story (On-Demand Full-Story Reader)** → the backend automatically fetches the full article body from the source portal, translates the full text into English via **Gemini 3.8 Flash** (caching `full_text` and `full_text_en` in SQLite), and displays the full English story alongside the original local-language text, related stories from other markets, and **prior BT coverage**.
+3. **One-click "Suggest Story / Generate Email Pitch"** → combines **three layers of intelligence** to draft a high-impact pitch email for *The Business Times*:
+   - **Full-Story Context:** Extracts the full text of the lead article *and* the connected cross-border articles in the cluster (not just headlines).
+   - **Database Memory & BT Coverage Check:** Pulls semantically related stories from ChromaDB and checks what *The Business Times* (`businesstimes.com.sg`) has already covered on this topic.
+   - **Broader Live Internet Search:** Runs a live web/news search on the topic to gather wider regional context, historical background, policy stakes, and angle gaps so the pitch proposes a unique, high-value story for BT editors and correspondents across the connected markets.
+4. **Submit new RSS feed** → add new portals to `feeds.json` via the Admin Panel and trigger background collection.
 
 ---
 
@@ -280,32 +278,28 @@ flowchart TD
 > [!WARNING]
 > As your class noted: *"Attempting continuous scoring without correct scoring incurs costs without yielding necessary data."* Get the scoring right on a sample of ~50 articles before running it on everything. Use `random_state=42` for reproducible sampling.
 
-### Phase 4: Web Dashboard (Vercel) ⏱️ ~3-4 days
-**Goal:** A simple web interface showing ranked stories.
+### Phase 4: Web Dashboard & On-Demand Full-Story Reader ⏱️ ~3-4 days
+**Goal:** A newsroom web interface showing ranked stories, multi-country clusters, and an on-demand full-article reader.
 
 **What to build:**
-1. Create a **Next.js** app (or simple HTML + JS if you prefer)
-2. Build a Python **FastAPI** backend that serves ranked articles as JSON
-3. Frontend pages:
-   - **Feed view** — table of articles sorted by `cross_border_score × bt_relevance`
-   - **Story detail** — original + translation + related articles from other markets
-   - **Admin** — form to add/remove RSS feeds
-4. Deploy frontend to **Vercel**, backend to Vercel Serverless Functions or a free tier service
-5. Push everything to **GitHub**
+1. Create `article_reader.py` — on-demand full-text extractor & translator:
+   - When a colleague clicks an article on the dashboard, fetches the source webpage, extracts the clean article body, translates the full story into English via **Gemini 3.8 Flash**, and caches `full_text` and `full_text_en` in SQLite (`data/articles.db`).
+2. Build a Python web backend (`app.py`) serving the dashboard and JSON API endpoints:
+   - **Clusters & Ranked Feed view** — filterable by market (`VN`, `MY`, `ID`, `PH`), category, and score
+   - **Full-Story Reader modal** — displays full English translation, original local-language text, source link, related cross-border stories, and BT coverage check
+   - **Feed Manager / Admin panel** — form to add new RSS feeds and trigger a background radar refresh
 
-### Phase 5: Email Composer + Automation ⏱️ ~2 days
-**Goal:** One-click AI-generated editorial emails + scheduled collection.
+### Phase 5: Full-Context + Live Web Search Email Pitch Composer & Automation ⏱️ ~2 days
+**Goal:** One-click AI-generated editorial pitch emails grounded in full article texts + broader internet search, plus scheduled collection.
 
 **What to build:**
-1. "Suggest Story" button → calls Gemini API with prompt:
-   ```
-   Based on this cross-border story cluster, draft a short email to 
-   the BT correspondent in {country}. Include: story angle, recent 
-   developments, what BT has covered, and why this matters now.
-   ```
-2. Email preview → user can edit before sending
-3. Set up **GitHub Actions** workflow to run `collect.py` + `score.py` every 1–4 hours
-4. Optional: email/Slack notification when a story scores above threshold
+1. Create `pitch_generator.py` — triggered when an editor clicks **"✉️ Suggest Story / Pitch Email"**:
+   - **Step A (Full Article Context):** Fetches & translates the full text of the clicked article and its connected cross-border cluster articles.
+   - **Step B (Database + BT Check):** Retrieves related ASEAN stories from ChromaDB and checks *The Business Times* (`site:businesstimes.com.sg`) for prior coverage.
+   - **Step C (Broader Live Internet Search):** Searches the live web/news for background context, regional policy developments, and industry data on the topic.
+   - **Step D (Gemini 3.8 Flash Pitch Generation):** Synthesizes all three sources into an actionable editorial pitch email (Subject, Correspondents to Loop In, Unique BT Angle, Key Facts from Full Local Stories, Broader Web Background, Prior BT Coverage vs. Fresh Angle, and Reporting Questions per Market).
+2. Email preview & editor in the dashboard → copy to clipboard or open directly in mail client (`mailto:`)
+3. Set up `pipeline.py` and **GitHub Actions** workflow (`.github/workflows/radar_cron.yml`) to run collection, translation, embedding, and scoring automatically on schedule.
 
 ---
 
