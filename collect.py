@@ -310,7 +310,7 @@ def add_feed_to_config(
     return new_feed
 
 
-def fetch_single_feed(feed_cfg: dict, timeout: int = 15) -> Tuple[Optional[feedparser.FeedParserDict], int, Optional[str]]:
+def fetch_single_feed(feed_cfg: dict, timeout: int = 15, allow_mirror: bool = True) -> Tuple[Optional[feedparser.FeedParserDict], int, Optional[str]]:
     """
     Fetch a single RSS feed. If the publisher's server blocks automated requests with
     Cloudflare (HTTP 403) or returns 404, automatically fall back to a Google News RSS
@@ -336,7 +336,7 @@ def fetch_single_feed(feed_cfg: dict, timeout: int = 15) -> Tuple[Optional[feedp
 
     # Automatic Cloudflare (403) / broken endpoint (404) domain mirror fallback
     domain_match = re.search(r"https?://(?:www\.|rss\.)?([^/]+)", url)
-    if domain_match and "news.google.com" not in url:
+    if allow_mirror and domain_match and "news.google.com" not in url:
         domain = domain_match.group(1)
         lang = feed_cfg.get("language", "en")
         country = feed_cfg.get("country", "SG")

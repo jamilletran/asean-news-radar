@@ -2,8 +2,8 @@ name: ASEAN News Radar Scheduled Update
 
 on:
   schedule:
-    # Runs automatically every 2 hours
-    - cron: "0 */2 * * *"
+    # Runs automatically every 2 hours at :17 past the hour (avoids :00 GitHub queue congestion)
+    - cron: "17 */2 * * *"
   workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions tab
 
 permissions:

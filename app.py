@@ -11,9 +11,14 @@ and provides API endpoints for:
 """
 
 import json
+import re
 import sqlite3
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from flask import Flask, jsonify, render_template, request
 
@@ -26,8 +31,13 @@ from collect import (
     DATA_DIR,
     DB_PATH,
     add_feed_to_config,
+    clean_html_text,
+    fetch_single_feed,
     init_db,
     load_feeds,
+    make_article_id,
+    match_preliminary_topics,
+    parse_pub_date,
     update_feed_in_config,
     validate_rss_url,
 )
@@ -40,12 +50,35 @@ from pitch_generator import (
     search_live_bt_coverage,
     search_live_web_context,
 )
-from translate import get_gemini_api_key
+from translate import get_gemini_api_key, translate_batch_gemini, translate_single_fallback
 
 SNAPSHOT_FILE = DATA_DIR / "dashboard_snapshot.json"
+LIVE_TMP_SNAPSHOT = Path(tempfile.gettempdir()) / "asean_radar_live_snapshot.json"
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
+
+
+def get_active_snapshot() -> Optional[dict]:
+    """
+    Return the newest snapshot dict between the repo's `dashboard_snapshot.json`
+    and any in-session live-fetched `/tmp/asean_radar_live_snapshot.json`.
+    """
+    base_snap = None
+    if SNAPSHOT_FILE.exists():
+        with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
+            base_snap = json.load(f)
+
+    if LIVE_TMP_SNAPSHOT.exists():
+        try:
+            with open(LIVE_TMP_SNAPSHOT, "r", encoding="utf-8") as f:
+                tmp_snap = json.load(f)
+            if not base_snap or (tmp_snap.get("generated_at", "") >= base_snap.get("generated_at", "")):
+                return tmp_snap
+        except Exception:
+            pass
+
+    return base_snap
 
 
 SEARCH_SYNONYM_GROUPS = [
@@ -192,7 +225,8 @@ def load_radar_data(
                 SUM(CASE WHEN country = 'MY' THEN 1 ELSE 0 END) as my_count,
                 SUM(CASE WHEN country = 'ID' THEN 1 ELSE 0 END) as id_count,
                 SUM(CASE WHEN country = 'PH' THEN 1 ELSE 0 END) as ph_count,
-                SUM(CASE WHEN country = 'SG' THEN 1 ELSE 0 END) as sg_count
+                SUM(CASE WHEN country = 'SG' THEN 1 ELSE 0 END) as sg_count,
+                MAX(collected_at) as latest_collected_at
             FROM articles
             """
         ).fetchone()
@@ -207,17 +241,20 @@ def load_radar_data(
                 ad["affected_list"] = [ad["country"]]
             articles.append(ad)
 
+        stats_dict = dict(stats_row) if stats_row else {}
+        generated_at = stats_dict.pop("latest_collected_at", None) or datetime.now(timezone.utc).isoformat()
+
         return {
-            "stats": dict(stats_row) if stats_row else {},
+            "generated_at": generated_at,
+            "stats": stats_dict,
             "clusters": clusters,
             "articles": articles,
             "feeds": load_feeds(),
         }
 
-    # Serverless read-only fallback using `data/dashboard_snapshot.json`
-    if SNAPSHOT_FILE.exists():
-        with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
-            snap = json.load(f)
+    # Serverless read-only fallback using active snapshot (repo snapshot or /tmp live-fetched)
+    snap = get_active_snapshot()
+    if snap:
         all_articles = snap.get("articles", [])
         article_by_id = {a["id"]: a for a in all_articles}
         for a in all_articles:
@@ -281,13 +318,14 @@ def load_radar_data(
         )
 
         return {
+            "generated_at": snap.get("generated_at") or datetime.now(timezone.utc).isoformat(),
             "stats": snap.get("stats", {}),
             "clusters": clusters,
             "articles": articles,
             "feeds": snap.get("feeds", load_feeds()),
         }
 
-    return {"stats": {}, "clusters": [], "articles": [], "feeds": load_feeds()}
+    return {"generated_at": datetime.now(timezone.utc).isoformat(), "stats": {}, "clusters": [], "articles": [], "feeds": load_feeds()}
 
 
 @app.route("/")
@@ -323,9 +361,8 @@ def api_article_detail(article_id: str):
             return jsonify({"ok": True, "article": art})
 
     # Fallback for serverless snapshot environment
-    if SNAPSHOT_FILE.exists():
-        with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
-            snap = json.load(f)
+    snap = get_active_snapshot()
+    if snap:
         for art in snap.get("articles", []):
             if art["id"] == article_id:
                 if not art.get("full_text_en") or not art["full_text_en"].startswith("•"):
@@ -362,9 +399,8 @@ def api_generate_pitch():
             return jsonify({"ok": True, "pitch": pitch})
 
         # Snapshot fallback for serverless hosting
-        if SNAPSHOT_FILE.exists():
-            with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
-                snap = json.load(f)
+        snap = get_active_snapshot()
+        if snap:
             articles_map = {a["id"]: a for a in snap.get("articles", [])}
             member_ids = []
             if cluster_id:
@@ -493,15 +529,202 @@ def api_update_feed(feed_id: str):
     return jsonify({"ok": True, "feed": updated, "validation_msg": msg, "feeds": feeds_list})
 
 
+LIGHTWEIGHT_SIGNALS = {
+    "asean": 2.8, "southeast asia": 2.5, "critical minerals": 3.0, "nickel": 2.4,
+    "lithium": 2.3, "rare earth": 2.5, "export control": 2.5, "chip": 2.1, "gpu": 2.2,
+    "nvidia": 2.0, "tariff": 2.0, "export": 1.6, "import": 1.5, "supply chain": 2.1,
+    "central bank": 2.0, "interest rate": 1.8, "local currencies": 2.5, "singapore": 2.2,
+    "defa": 2.4, "digital economy": 2.0, "fdi": 1.8, "ipo": 1.5, "msci": 2.0,
+}
+
+LIGHTWEIGHT_COUNTRIES = {
+    "VN": ["vietnam", "vietnamese", "hanoi", "ho chi minh"],
+    "MY": ["malaysia", "malaysian", "kuala lumpur", "ringgit", "bursa"],
+    "ID": ["indonesia", "indonesian", "jakarta", "rupiah", "ihsg"],
+    "PH": ["philippines", "philippine", "manila", "pesos"],
+    "SG": ["singapore", "singaporean", "mas", "sgx"],
+}
+
+
+def score_article_lightweight(art: dict) -> dict:
+    """Fast pure-Python cross-border & BT relevance scorer for 4-second Vercel live-fetch."""
+    text = f"{art.get('title_en', '')} {art.get('summary_en', '')}".lower()
+    try:
+        kw_topics = json.loads(art.get("keyword_topics") or "[]")
+    except Exception:
+        kw_topics = []
+
+    affected = [art["country"]]
+    for code, terms in LIGHTWEIGHT_COUNTRIES.items():
+        if code != art["country"] and any(t in text for t in terms):
+            affected.append(code)
+    if "asean" in text or "southeast asia" in text:
+        for c in ("VN", "MY", "ID", "PH", "SG"):
+            if c not in affected:
+                affected.append(c)
+
+    boost = sum(val for sig, val in LIGHTWEIGHT_SIGNALS.items() if sig in text)
+    cb_score = min(9.8, round(1.8 + (1.4 if kw_topics else 0.0) + max(0, len(affected) - 1) * 1.4 + boost * 0.65, 1))
+    bt_score = min(9.8, round(2.0 + (1.5 if kw_topics else 0.0) + (1.5 if "SG" in affected else 0.0) + boost * 0.65, 1))
+
+    if not kw_topics and boost == 0.0 and len(affected) == 1:
+        cb_score = min(cb_score, 2.0)
+        bt_score = min(bt_score, 2.2)
+        cat = "Local / Domestic Only"
+        why = "unknown"
+    else:
+        cat = kw_topics[0] if kw_topics else "Regional & ASEAN Policy"
+        why = f"{cat} development in {art['country']} with cross-border relevance across {', '.join(affected)}."
+
+    art["cross_border_score"] = cb_score
+    art["bt_relevance_score"] = bt_score
+    art["combined_rank"] = round(cb_score * 0.55 + bt_score * 0.45, 2)
+    art["affected_countries"] = json.dumps(affected)
+    art["ai_topic_category"] = cat
+    art["why_it_matters"] = why
+    return art
+
+
+def fast_serverless_refresh() -> dict:
+    """
+    4-second parallel live-fetch for Vercel:
+      1. Fetches all enabled RSS feeds concurrently (3.5s per-feed timeout, 5s total budget).
+      2. Deduplicates against the active snapshot.
+      3. Translates & scores brand-new articles and saves updated snapshot to `/tmp`.
+    """
+    t_start = time.time()
+    snap = get_active_snapshot() or {"stats": {}, "clusters": [], "articles": [], "bt_articles": [], "feeds": load_feeds()}
+    existing_ids = {a["id"] for a in snap.get("articles", [])} | {b["id"] for b in snap.get("bt_articles", [])}
+    existing_links = {a["link"] for a in snap.get("articles", [])} | {b["link"] for b in snap.get("bt_articles", [])}
+
+    feeds = load_feeds()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    new_asean_raw: List[dict] = []
+    new_bt_raw: List[dict] = []
+    feeds_ok = 0
+
+    def _fetch_one(fcfg: dict):
+        return fcfg, fetch_single_feed(fcfg, timeout=3.0, allow_mirror=False)
+
+    pool = ThreadPoolExecutor(max_workers=12)
+    futures = [pool.submit(_fetch_one, f) for f in feeds]
+    try:
+        for fut in as_completed(futures, timeout=6.8):
+            if time.time() - t_start > 7.0:
+                break
+            try:
+                fcfg, (parsed, status, err) = fut.result()
+                if err or parsed is None:
+                    continue
+                feeds_ok += 1
+                for entry in parsed.entries[:10]:
+                    title = clean_html_text(entry.get("title", ""))
+                    link = (entry.get("link") or "").strip()
+                    if not title or not link or link in existing_links:
+                        continue
+                    aid = make_article_id(link, title)
+                    if aid in existing_ids:
+                        continue
+                    existing_ids.add(aid)
+                    existing_links.add(link)
+
+                    raw_sum = entry.get("summary") or entry.get("description") or ""
+                    summary = clean_html_text(raw_sum)
+                    if summary == title:
+                        summary = ""
+                    pub_date = parse_pub_date(entry)
+                    lang = fcfg["language"]
+
+                    item = {
+                        "id": aid,
+                        "feed_id": fcfg["id"],
+                        "source_name": fcfg["name"],
+                        "country": fcfg["country"],
+                        "language": lang,
+                        "title": title,
+                        "summary": summary,
+                        "title_en": title if lang == "en" else "",
+                        "summary_en": summary if lang == "en" else "",
+                        "link": link,
+                        "pub_date": pub_date,
+                        "collected_at": now_iso,
+                        "keyword_topics": json.dumps(match_preliminary_topics(title, summary), ensure_ascii=False),
+                    }
+                    if fcfg["id"] == "sg-businesstimes-coverage":
+                        new_bt_raw.append(item)
+                    else:
+                        new_asean_raw.append(item)
+            except Exception:
+                continue
+    except Exception:
+        pass
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+    # Translate any newly discovered non-English articles (cap at 15 to stay well within 10s Vercel limit)
+    non_en = [a for a in new_asean_raw if a["language"] != "en"][:15]
+    if non_en:
+        api_key = get_gemini_api_key()
+        translated_map = {}
+        if api_key and (time.time() - t_start) < 6.5:
+            try:
+                translated_map = translate_batch_gemini(non_en, api_key)
+            except Exception:
+                translated_map = {}
+        for a in non_en:
+            tr = translated_map.get(a["id"])
+            if tr and tr.get("title_en"):
+                a["title_en"] = tr["title_en"]
+                a["summary_en"] = tr.get("summary_en", "")
+            else:
+                try:
+                    a["title_en"] = translate_single_fallback(a["title"], a["language"])
+                except Exception:
+                    a["title_en"] = a["title"]
+
+    # Score newly discovered articles
+    scored_new = []
+    for a in new_asean_raw:
+        if not a.get("title_en"):
+            a["title_en"] = a["title"]
+        scored_new.append(score_article_lightweight(a))
+
+    # Merge into snapshot & update stats
+    snap["articles"] = scored_new + snap.get("articles", [])
+    snap["bt_articles"] = new_bt_raw + snap.get("bt_articles", [])
+    snap["generated_at"] = now_iso
+
+    stats = snap.get("stats", {})
+    stats["total_articles"] = int(stats.get("total_articles") or 0) + len(scored_new) + len(new_bt_raw)
+    for a in scored_new:
+        c_key = f"{a['country'].lower()}_count"
+        stats[c_key] = int(stats.get(c_key) or 0) + 1
+        if (a.get("cross_border_score") or 0) >= 6.5:
+            stats["high_priority_count"] = int(stats.get("high_priority_count") or 0) + 1
+    stats["sg_count"] = int(stats.get("sg_count") or 0) + len(new_bt_raw)
+    snap["stats"] = stats
+
+    try:
+        with open(LIVE_TMP_SNAPSHOT, "w", encoding="utf-8") as f:
+            json.dump(snap, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+    return {
+        "feeds_checked": feeds_ok,
+        "new_articles": len(scored_new) + len(new_bt_raw),
+        "elapsed_seconds": round(time.time() - t_start, 2),
+        "generated_at": now_iso,
+    }
+
+
 @app.route("/api/refresh", methods=["POST"])
 def api_refresh():
-    """Run incremental RSS collection, translation, embedding, and scoring."""
+    """Run incremental RSS collection (full pipeline locally, 4-second parallel live-fetch on Vercel)."""
     try:
         if not DB_PATH.exists():
-            return jsonify({
-                "ok": True,
-                "summary": {"note": "Cloud demo mode: feeds are automatically refreshed every 2 hours via GitHub Actions."}
-            })
+            summary = fast_serverless_refresh()
+            return jsonify({"ok": True, "summary": summary})
         from pipeline import run_full_pipeline
 
         summary = run_full_pipeline(limit_per_feed=15)

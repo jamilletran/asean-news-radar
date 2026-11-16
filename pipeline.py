@@ -49,7 +49,7 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
         WHERE feed_id != 'sg-businesstimes-coverage'
           AND cross_border_score IS NOT NULL
         ORDER BY pub_date DESC, combined_rank DESC
-        LIMIT 250
+        LIMIT 1500
         """
     ).fetchall()
 
@@ -128,8 +128,88 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
     return out_file
 
 
+def seed_db_from_snapshot(db_path: Path = DB_PATH, snapshot_file: Path = SNAPSHOT_FILE) -> int:
+    """
+    When running in a fresh CI environment (like GitHub Actions) where `articles.db`
+    does not yet exist on disk, seed SQLite from `dashboard_snapshot.json` so
+    historical articles accumulate across scheduled runs instead of resetting to 0.
+    """
+    if db_path.exists() or not snapshot_file.exists():
+        return 0
+    with open(snapshot_file, "r", encoding="utf-8") as f:
+        snap = json.load(f)
+
+    conn = init_db(db_path)
+    ensure_full_text_columns(conn)
+    init_cluster_table(conn)
+
+    seeded = 0
+    for a in snap.get("articles", []):
+        cur = conn.execute(
+            """
+            INSERT OR IGNORE INTO articles (
+                id, feed_id, source_name, country, language,
+                title, summary, title_en, summary_en, full_text, full_text_en,
+                link, pub_date, collected_at, keyword_topics,
+                cross_border_score, bt_relevance_score,
+                affected_countries, ai_topic_category, why_it_matters, cluster_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                a.get("id"),
+                a.get("feed_id") or "snapshot",
+                a.get("source_name") or "",
+                a.get("country") or "SG",
+                a.get("language") or "en",
+                a.get("title") or a.get("title_en") or "",
+                a.get("summary") or "",
+                a.get("title_en") or "",
+                a.get("summary_en") or "",
+                a.get("full_text"),
+                a.get("full_text_en"),
+                a.get("link") or "",
+                a.get("pub_date") or "",
+                a.get("collected_at") or datetime.now(timezone.utc).isoformat(),
+                a.get("keyword_topics") or "[]",
+                a.get("cross_border_score"),
+                a.get("bt_relevance_score"),
+                a.get("affected_countries"),
+                a.get("ai_topic_category"),
+                a.get("why_it_matters"),
+                a.get("cluster_id"),
+            ),
+        )
+        if cur.rowcount > 0:
+            seeded += 1
+
+    for bt in snap.get("bt_articles", []):
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO articles (
+                id, feed_id, source_name, country, language,
+                title, title_en, link, pub_date, collected_at
+            ) VALUES (?, 'sg-businesstimes-coverage', ?, 'SG', 'en', ?, ?, ?, ?, ?)
+            """,
+            (
+                bt.get("id"),
+                bt.get("source_name") or "The Business Times (Prior Coverage Check)",
+                bt.get("title_en") or "",
+                bt.get("title_en") or "",
+                bt.get("link") or "",
+                bt.get("pub_date") or "",
+                bt.get("pub_date") or datetime.now(timezone.utc).isoformat(),
+            ),
+        )
+
+    conn.commit()
+    conn.close()
+    print(f"[*] Seeded {seeded} historical articles from {snapshot_file.name} into {db_path.name}.")
+    return seeded
+
+
 def run_full_pipeline(limit_per_feed: int = 20) -> dict:
     """Execute the full collect -> translate -> embed -> score -> snapshot pipeline."""
+    seed_db_from_snapshot()
     collect_stats = collect_all_feeds(limit_per_feed=limit_per_feed)
     translated = translate_untranslated_articles(limit=300)
     embedded = embed_translated_articles()

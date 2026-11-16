@@ -52,8 +52,14 @@
     }
     .header-actions {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .last-updated-text {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      text-align: right;
     }
     .btn {
       display: inline-flex;
@@ -354,6 +360,10 @@
       }
       .header-actions {
         width: 100%;
+        align-items: center;
+      }
+      .last-updated-text {
+        text-align: center;
       }
       .header-actions .btn {
         width: 100%;
@@ -472,6 +482,7 @@
     </div>
     <div class="header-actions">
       <button class="btn btn-gold" id="refreshBtn" onclick="refreshRadar()">🔄 Check for Latest Stories</button>
+      <div class="last-updated-text" id="lastUpdatedText">Latest update: checking...</div>
     </div>
   </header>
 
@@ -654,6 +665,38 @@
 
     let allClustersCache = [];
     let searchDebounceTimer = null;
+    let lastGeneratedAtIso = null;
+
+    function formatTimeAgo(isoStr) {
+      if (!isoStr) return 'unknown';
+      const ts = Date.parse(isoStr);
+      if (isNaN(ts)) return 'unknown';
+      const diffMins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (diffMins < 1) return 'just now';
+      if (diffMins < 60) return `${diffMins} minute${diffMins === 1 ? '' : 's'} ago`;
+      const hrs = Math.floor(diffMins / 60);
+      const mins = diffMins % 60;
+      if (hrs < 24) {
+        return mins > 0
+          ? `${hrs} hour${hrs === 1 ? '' : 's'} ${mins} minute${mins === 1 ? '' : 's'} ago`
+          : `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+      }
+      const days = Math.floor(hrs / 24);
+      const remHrs = hrs % 24;
+      return remHrs > 0
+        ? `${days} day${days === 1 ? '' : 's'} ${remHrs} hour${remHrs === 1 ? '' : 's'} ago`
+        : `${days} day${days === 1 ? '' : 's'} ago`;
+    }
+
+    function updateLastUpdatedDisplay() {
+      const el = document.getElementById('lastUpdatedText');
+      if (!el) return;
+      el.textContent = lastGeneratedAtIso
+        ? `Latest update: ${formatTimeAgo(lastGeneratedAtIso)}`
+        : 'Latest update: checking...';
+    }
+
+    setInterval(updateLastUpdatedDisplay, 60000);
 
     function debouncedLoadRadar() {
       if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
@@ -668,6 +711,11 @@
 
       const resp = await fetch(`/api/radar?country=${encodeURIComponent(country)}&category=${encodeURIComponent(category)}&min_score=${encodeURIComponent(minScore)}&q=${encodeURIComponent(q)}`);
       const data = await resp.json();
+
+      if (data.generated_at) {
+        lastGeneratedAtIso = data.generated_at;
+        updateLastUpdatedDisplay();
+      }
 
       const s = data.stats || {};
       document.getElementById('statTotal').textContent = s.total_articles || 0;
@@ -1053,13 +1101,23 @@
     async function refreshRadar() {
       const btn = document.getElementById('refreshBtn');
       btn.disabled = true;
-      btn.textContent = '⏳ Checking News Feeds...';
+      btn.textContent = '⏳ Fetching Latest Feeds...';
       try {
         const resp = await fetch('/api/refresh', { method: 'POST' });
-        await resp.json();
+        const result = await resp.json();
         await loadRadar();
-        btn.textContent = '✓ Stories Updated!';
-        setTimeout(() => { btn.textContent = '🔄 Check for Latest Stories'; btn.disabled = false; }, 2500);
+        const s = result.summary || {};
+        const added = (typeof s.new_articles === 'number')
+          ? s.new_articles
+          : (s.collect && typeof s.collect.new_articles_saved === 'number' ? s.collect.new_articles_saved : null);
+        if (added !== null && added > 0) {
+          btn.textContent = `✓ +${added} New Stories Added!`;
+        } else if (added === 0) {
+          btn.textContent = '✓ Up to Date (No New Stories)';
+        } else {
+          btn.textContent = '✓ Stories Updated!';
+        }
+        setTimeout(() => { btn.textContent = '🔄 Check for Latest Stories'; btn.disabled = false; }, 3000);
       } catch (e) {
         btn.textContent = '🔄 Check for Latest Stories';
         btn.disabled = false;

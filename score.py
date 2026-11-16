@@ -675,20 +675,83 @@ def build_synthesized_cluster_header(
             f"and institutional reform proposals for deeper ASEAN economic integration ({len(member_arts)} stories)."
         )
     else:
-        # Synthesize a noun-phrase topic header from shared specific tokens + category
-        shared_words = []
-        for a in member_arts:
-            for w in re.findall(r"[A-Za-z0-9]{4,}", a.get("title_en") or ""):
-                if w.lower() not in GENERIC_CLUSTER_STOPWORDS and w.capitalize() not in shared_words:
-                    shared_words.append(w.capitalize())
-        focus_terms = " & ".join(shared_words[:3]) if shared_words else topic_cat
-        topic_name = f"{topic_cat}: {focus_terms} Developments Across {', '.join(countries_list)}"
+        # Use the cleanest lead headline (stripped of outlet/prefix noise) as a readable topic headline,
+        # rather than concatenating random keywords with '&'.
+        clean_candidates = [t for t in cleaned_titles if len(t) >= 20]
+        base_headline = min(clean_candidates, key=lambda s: abs(len(s) - 68)) if clean_candidates else f"Regional {topic_cat} Update"
+        topic_name = base_headline[:82].rstrip(" ,;:-")
         explanation = (
-            f"Connected {topic_cat.lower()} coverage across {', '.join(countries_list)} tracking parallel policy and market "
-            f"developments ({len(member_arts)} stories from {sources_summary})."
+            f"Parallel {topic_cat.lower()} coverage across {', '.join(countries_list)} "
+            f"({len(member_arts)} connected stories from {sources_summary})."
         )
 
     return f"[{markets_badge}] {topic_name}", explanation
+
+
+def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
+    """
+    Use a single Gemini 3.8 Flash call (when available) to synthesize crisp,
+    newspaper-style umbrella topic names and 1-sentence overviews for clusters.
+    """
+    api_key = get_gemini_api_key()
+    if not api_key or not clusters:
+        return
+
+    payload = [
+        {
+            "cluster_id": c["cluster_id"],
+            "markets": c["countries"],
+            "headlines": [m.get("title_en") or m.get("title") for m in c["members"][:4]],
+        }
+        for c in clusters[:30]
+    ]
+    prompt = (
+        "You are a Senior Editor at The Business Times (Singapore). "
+        "For each news cluster below, write:\n"
+        "1. `topic_title`: A crisp, clear 6-10 word umbrella topic headline summarizing the shared story across those markets "
+        "(do NOT include country tags like [MY/VN] or outlet names like '- Astro Awani').\n"
+        "2. `overview`: One clear, factual sentence explaining what the grouped articles cover.\n\n"
+        "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
+        f"{json.dumps(payload, ensure_ascii=False)}"
+    )
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.1,
+            "responseMimeType": "application/json",
+            "thinkingConfig": {"thinkingBudget": 0},
+        },
+    }
+    try:
+        resp = requests.post(
+            GEMINI_ENDPOINT,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+                "User-Agent": USER_AGENT,
+            },
+            json=body,
+            timeout=18,
+        )
+        resp.raise_for_status()
+        raw = (
+            resp.json()
+            .get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "{}")
+        )
+        items = json.loads(raw).get("clusters", [])
+        by_id = {it["cluster_id"]: it for it in items if it.get("cluster_id")}
+        for c in clusters:
+            upd = by_id.get(c["cluster_id"])
+            if upd and upd.get("topic_title"):
+                markets_badge = " • ".join(c["countries"])
+                c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
+                if upd.get("overview"):
+                    c["why_cluster_matters"] = upd["overview"].strip()
+    except Exception:
+        pass
 
 
 def build_cross_border_clusters(
@@ -922,9 +985,17 @@ def build_cross_border_clusters(
                 "avg_bt": avg_bt,
                 "combined_rank": combined_rank,
                 "similarity": round(pair_sim, 3),
+                "why_cluster_matters": why_cluster,
                 "bt_prior_coverage": bt_coverage_str,
                 "members": member_arts,
             }
+        )
+
+    polish_cluster_headers_with_gemini(clusters)
+    for c in clusters:
+        conn.execute(
+            "UPDATE story_clusters SET cluster_title = ?, why_cluster_matters = ? WHERE cluster_id = ?",
+            (c["cluster_title"], c["why_cluster_matters"], c["cluster_id"]),
         )
 
     conn.commit()
