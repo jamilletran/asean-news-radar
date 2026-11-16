@@ -20,8 +20,8 @@ from pathlib import Path
 from typing import Dict, List, Optional
 from urllib.parse import quote_plus
 
+import feedparser
 import requests
-from bs4 import BeautifulSoup
 
 from article_reader import get_or_fetch_full_article
 from collect import DB_PATH, USER_AGENT, clean_html_text, init_db
@@ -66,19 +66,24 @@ def search_live_web_context(query: str, max_results: int = 6) -> List[Dict[str, 
         resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=12)
         if resp.status_code != 200:
             return results
-        soup = BeautifulSoup(resp.content, "xml")
-        for item in soup.find_all("item")[:max_results]:
-            title = clean_html_text(item.title.get_text() if item.title else "")
-            desc = clean_html_text(item.description.get_text() if item.description else "")
-            link = (item.link.get_text() if item.link else "").strip()
-            pub_date = (item.pubDate.get_text() if item.pubDate else "").strip()
-            source = clean_html_text(item.source.get_text() if item.source else "Web Source")
+        parsed = feedparser.parse(resp.content)
+        for item in parsed.entries[:max_results]:
+            title = clean_html_text(item.get("title", ""))
+            desc = clean_html_text(item.get("summary") or item.get("description") or "")
+            link = (item.get("link") or "").strip()
+            pub_date = (item.get("published") or "").strip()
+            source_obj = item.get("source")
+            source = (
+                clean_html_text(source_obj.get("title", ""))
+                if isinstance(source_obj, dict)
+                else "Live Web Search"
+            )
             if title:
                 results.append(
                     {
                         "title": title,
                         "snippet": desc if desc.lower() != title.lower() else "",
-                        "source": source,
+                        "source": source or "Live Web Search",
                         "pub_date": pub_date,
                         "link": link,
                     }

@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import quote_plus
 
+import feedparser
 import requests
 from bs4 import BeautifulSoup
 
@@ -108,13 +109,13 @@ def fetch_web_context_fallback(title_en: str, title_orig: str, country: str) -> 
         resp = requests.get(rss_url, headers={"User-Agent": USER_AGENT}, timeout=12)
         if resp.status_code != 200:
             return ""
-        soup = BeautifulSoup(resp.content, "xml")
-        items = soup.find_all("item")[:5]
+        parsed = feedparser.parse(resp.content)
+        entries = parsed.entries[:5]
         bullets = []
-        for it in items:
-            t = clean_html_text(it.title.get_text() if it.title else "")
-            d = clean_html_text(it.description.get_text() if it.description else "")
-            pub = it.pubDate.get_text() if it.pubDate else ""
+        for it in entries:
+            t = clean_html_text(it.get("title", ""))
+            d = clean_html_text(it.get("summary") or it.get("description") or "")
+            pub = it.get("published", "")
             if t:
                 line = f"• {t}"
                 if d and d.lower() != t.lower():
