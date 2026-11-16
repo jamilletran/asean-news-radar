@@ -28,7 +28,6 @@
       color: var(--text);
       line-height: 1.55;
     }
-    /* Top Masthead */
     header {
       background: var(--bt-navy);
       color: #fff;
@@ -69,24 +68,13 @@
       transition: all 0.15s ease;
       text-decoration: none;
     }
-    .btn-gold {
-      background: var(--bt-gold);
-      color: #fff;
-    }
+    .btn-gold { background: var(--bt-gold); color: #fff; }
     .btn-gold:hover { background: #b0842c; }
-    .btn-navy {
-      background: var(--bt-navy);
-      color: #fff;
-    }
+    .btn-navy { background: var(--bt-navy); color: #fff; }
     .btn-navy:hover { background: #163263; }
-    .btn-outline {
-      background: #fff;
-      color: var(--bt-navy);
-      border-color: #cbd5e1;
-    }
+    .btn-outline { background: #fff; color: var(--bt-navy); border-color: #cbd5e1; }
     .btn-outline:hover { background: #f1f5f9; }
 
-    /* Stats Strip */
     .stats-bar {
       background: #fff;
       border-bottom: 1px solid var(--border);
@@ -107,14 +95,12 @@
       font-size: 0.98rem;
     }
 
-    /* Main Container */
     .container {
       max-width: 1320px;
       margin: 0 auto;
       padding: 22px 28px 60px;
     }
 
-    /* Tabs */
     .tabs {
       display: flex;
       gap: 8px;
@@ -137,7 +123,6 @@
       border-bottom-color: var(--bt-gold);
     }
 
-    /* Filter Bar */
     .filter-bar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -161,7 +146,6 @@
       min-width: 220px;
     }
 
-    /* Cards & Grids */
     .cluster-card, .story-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -257,7 +241,6 @@
       flex-wrap: wrap;
     }
 
-    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -316,13 +299,13 @@
     }
     .pitch-textarea {
       width: 100%;
-      min-height: 310px;
+      min-height: 320px;
       padding: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.86rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.9rem;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      line-height: 1.55;
+      line-height: 1.6;
       margin-top: 8px;
     }
     .section-label {
@@ -357,36 +340,36 @@
   <header>
     <div>
       <div class="brand-title">🛰️ ASEAN Cross-Border News Radar</div>
-      <div class="brand-sub">The Business Times Regional Intelligence Desk • Monitoring Vietnam 🇻🇳 Malaysia 🇲🇾 Indonesia 🇮🇩 Philippines 🇵🇭 + BT Coverage Check 🇸🇬</div>
+      <div class="brand-sub">The Business Times Regional Desk • Vietnam 🇻🇳 Malaysia 🇲🇾 Indonesia 🇮🇩 Philippines 🇵🇭</div>
     </div>
     <div class="header-actions">
-      <button class="btn btn-gold" id="refreshBtn" onclick="refreshRadar()">🔄 Refresh Radar Feeds</button>
+      <button class="btn btn-gold" id="refreshBtn" onclick="refreshRadar()">🔄 Check for Latest Stories</button>
     </div>
   </header>
 
   <div class="stats-bar" id="statsBar">
-    <div class="stat-pill">Total Articles Indexed: <strong id="statTotal">—</strong></div>
-    <div class="stat-pill">High-Priority Cross-Border Flags (≥6.5): <strong id="statHigh">—</strong></div>
+    <div class="stat-pill">Stories Monitored: <strong id="statTotal">—</strong></div>
+    <div class="stat-pill">Major Cross-Border Stories: <strong id="statHigh">—</strong></div>
     <div class="stat-pill">🇻🇳 Vietnam: <strong id="statVN">—</strong></div>
     <div class="stat-pill">🇲🇾 Malaysia: <strong id="statMY">—</strong></div>
     <div class="stat-pill">🇮🇩 Indonesia: <strong id="statID">—</strong></div>
     <div class="stat-pill">🇵🇭 Philippines: <strong id="statPH">—</strong></div>
-    <div class="stat-pill">🇸🇬 BT Benchmark: <strong id="statSG">—</strong></div>
+    <div class="stat-pill">🇸🇬 Business Times Archive: <strong id="statSG">—</strong></div>
   </div>
 
   <div class="container">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('clusters', this)">🌏 Multi-Country Story Clusters</button>
-      <button class="tab-btn" onclick="switchTab('feed', this)">📰 Ranked Cross-Border Feed</button>
-      <button class="tab-btn" onclick="switchTab('feeds-admin', this)">⚙️ RSS Feed Manager (Admin)</button>
+      <button class="tab-btn active" onclick="switchTab('clusters', this)">🌏 Cross-Border Story Topics (Pitch Hub)</button>
+      <button class="tab-btn" onclick="switchTab('feed', this)">📰 All Regional Stories</button>
+      <button class="tab-btn" onclick="switchTab('feeds-admin', this)">⚙️ Manage News Sources</button>
     </div>
 
     <!-- TAB 1: MULTI-COUNTRY CLUSTERS -->
     <div id="tab-clusters">
-      <p style="margin-bottom:14px; color:var(--muted); font-size:0.9rem;">
-        Automatically grouped using 384-d ChromaDB vector cosine similarity across <strong>Vietnam, Malaysia, Indonesia, and the Philippines</strong>, cross-checked against <em>The Business Times</em> prior coverage. Click any headline to read the <strong>full translated story</strong>, or click <strong>Generate Cross-Border Pitch Email</strong> to synthesize the full stories + a live internet search.
+      <p style="margin-bottom:14px; color:var(--muted); font-size:0.92rem;">
+        Stories being covered across two or more ASEAN countries at the same time. Click any headline to <strong>read the full English story</strong>, or click <strong>Draft Cross-Border Pitch Email</strong> to prepare a story pitch for editors and correspondents in the connected markets.
       </p>
-      <div id="clustersContainer">Loading cross-border clusters...</div>
+      <div id="clustersContainer">Loading cross-border story topics...</div>
     </div>
 
     <!-- TAB 2: RANKED INDIVIDUAL STORIES -->
@@ -394,54 +377,54 @@
       <div class="filter-bar">
         <select id="filterCountry" onchange="loadRadar()">
           <option value="ALL">All ASEAN Markets (VN / MY / ID / PH)</option>
-          <option value="VN">🇻🇳 Vietnam (Connected or Origin)</option>
-          <option value="MY">🇲🇾 Malaysia (Connected or Origin)</option>
-          <option value="ID">🇮🇩 Indonesia (Connected or Origin)</option>
-          <option value="PH">🇵🇭 Philippines (Connected or Origin)</option>
-          <option value="SG">🇸🇬 Singapore Angle Flagged</option>
+          <option value="VN">🇻🇳 Vietnam</option>
+          <option value="MY">🇲🇾 Malaysia</option>
+          <option value="ID">🇮🇩 Indonesia</option>
+          <option value="PH">🇵🇭 Philippines</option>
+          <option value="SG">🇸🇬 Connected to Singapore</option>
         </select>
         <select id="filterCategory" onchange="loadRadar()">
-          <option value="ALL">All Editorial Categories</option>
+          <option value="ALL">All Beats & Topics</option>
           <option value="Trade & Supply Chain">Trade & Supply Chain</option>
           <option value="Banking & Finance">Banking & Finance</option>
           <option value="Investment & M&A">Investment & M&A</option>
-          <option value="Energy & Commodities">Energy & Commodities (incl. Critical Minerals)</option>
+          <option value="Energy & Commodities">Energy, Commodities & Minerals</option>
           <option value="Tech & Digital Economy">Tech & Digital Economy</option>
           <option value="Regional & ASEAN Policy">Regional & ASEAN Policy</option>
         </select>
         <select id="filterMinScore" onchange="loadRadar()">
-          <option value="0">All Scores (0.0+)</option>
-          <option value="6.0" selected>Cross-Border Score ≥ 6.0</option>
-          <option value="8.0">High Priority Only (≥ 8.0)</option>
+          <option value="0">All Stories</option>
+          <option value="6.0" selected>Important Regional Stories (Score 6+)</option>
+          <option value="8.0">Top Priority Only (Score 8+)</option>
         </select>
-        <input type="text" id="filterSearch" placeholder="Search keywords (e.g. critical minerals, nickel, DEFA, Nvidia, currency)..." onkeyup="if(event.key==='Enter') loadRadar()" />
-        <button class="btn btn-navy" onclick="loadRadar()">Filter</button>
+        <input type="text" id="filterSearch" placeholder="Search topics (e.g. critical minerals, nickel, digital economy, Nvidia, currency)..." onkeyup="if(event.key==='Enter') loadRadar()" />
+        <button class="btn btn-navy" onclick="loadRadar()">Search</button>
       </div>
-      <div id="articlesContainer">Loading ranked stories...</div>
+      <div id="articlesContainer">Loading regional stories...</div>
     </div>
 
     <!-- TAB 3: RSS FEED ADMIN -->
     <div id="tab-feeds-admin" class="hidden">
       <div class="story-card" style="margin-bottom:20px;">
-        <h3 style="margin-bottom:10px; color:var(--bt-navy);">➕ Submit a New RSS Feed (Correspondents & Editors)</h3>
+        <h3 style="margin-bottom:10px; color:var(--bt-navy);">➕ Add a New News Website Feed</h3>
         <div class="filter-bar" style="margin-bottom:0; border:none; padding:0;">
-          <input type="text" id="newFeedName" placeholder="Portal Name (e.g. Bangkok Post Business)" />
-          <input type="text" id="newFeedUrl" placeholder="RSS Feed URL (https://...)" />
+          <input type="text" id="newFeedName" placeholder="News Outlet Name (e.g. Bangkok Post Business)" />
+          <input type="text" id="newFeedUrl" placeholder="RSS Feed Link (https://...)" />
           <select id="newFeedCountry">
-            <option value="VN">🇻🇳 Vietnam (VN)</option>
-            <option value="MY">🇲🇾 Malaysia (MY)</option>
-            <option value="ID">🇮🇩 Indonesia (ID)</option>
-            <option value="PH">🇵🇭 Philippines (PH)</option>
-            <option value="SG">🇸🇬 Singapore (SG)</option>
-            <option value="TH">🇹🇭 Thailand (TH)</option>
+            <option value="VN">🇻🇳 Vietnam</option>
+            <option value="MY">🇲🇾 Malaysia</option>
+            <option value="ID">🇮🇩 Indonesia</option>
+            <option value="PH">🇵🇭 Philippines</option>
+            <option value="SG">🇸🇬 Singapore</option>
+            <option value="TH">🇹🇭 Thailand</option>
           </select>
           <select id="newFeedLang">
-            <option value="vi">Vietnamese (vi)</option>
-            <option value="ms">Bahasa Malaysia (ms)</option>
-            <option value="id">Bahasa Indonesia (id)</option>
-            <option value="en">English (en)</option>
+            <option value="vi">Vietnamese</option>
+            <option value="ms">Bahasa Malaysia</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="en">English</option>
           </select>
-          <button class="btn btn-gold" onclick="submitNewFeed()">Add Feed to Radar</button>
+          <button class="btn btn-gold" onclick="submitNewFeed()">Add News Source</button>
         </div>
         <div id="feedAddStatus" style="margin-top:8px; font-size:0.85rem; color:var(--green);"></div>
       </div>
@@ -450,10 +433,10 @@
         <thead>
           <tr>
             <th>Country</th>
-            <th>Lang</th>
-            <th>Portal Name</th>
-            <th>Category</th>
-            <th>RSS Feed URL</th>
+            <th>Language</th>
+            <th>News Outlet</th>
+            <th>Beat / Section</th>
+            <th>Feed Address</th>
           </tr>
         </thead>
         <tbody id="feedsTableBody"></tbody>
@@ -461,7 +444,7 @@
     </div>
   </div>
 
-  <!-- MODAL 1: ON-DEMAND FULL STORY READER -->
+  <!-- MODAL 1: FULL STORY READER -->
   <div class="modal-backdrop" id="readerModal">
     <div class="modal">
       <div class="modal-header">
@@ -469,20 +452,20 @@
         <button class="close-btn" onclick="closeModal('readerModal')">&times;</button>
       </div>
       <div class="modal-body" id="readerBody">
-        Loading full article and translating to English...
+        Loading full article...
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: AI EMAIL PITCH COMPOSER (FULL STORY + LIVE WEB SEARCH) -->
+  <!-- MODAL 2: EMAIL PITCH COMPOSER -->
   <div class="modal-backdrop" id="pitchModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>✉️ Cross-Border Story Pitch Composer (Full Story + Live Internet Search)</h3>
+        <h3>✉️ Cross-Border Story Pitch Email</h3>
         <button class="close-btn" onclick="closeModal('pitchModal')">&times;</button>
       </div>
       <div class="modal-body" id="pitchBody">
-        Generating pitch...
+        Preparing pitch email...
       </div>
     </div>
   </div>
@@ -508,6 +491,12 @@
         .replace(/"/g, '&quot;');
     }
 
+    function cleanDisplayText(str) {
+      return (str || '').toString()
+        .replace(/\s*\(?(cosine\s+sim|semantic\s+similarity|sim)\s*=\s*[0-9.]+(\s*\|\s*https?:\/\/\S+)?\)?/gi, '')
+        .trim();
+    }
+
     async function loadRadar() {
       const country = document.getElementById('filterCountry').value;
       const category = document.getElementById('filterCategory').value;
@@ -517,7 +506,6 @@
       const resp = await fetch(`/api/radar?country=${encodeURIComponent(country)}&category=${encodeURIComponent(category)}&min_score=${encodeURIComponent(minScore)}&q=${encodeURIComponent(q)}`);
       const data = await resp.json();
 
-      // Populate stats
       const s = data.stats || {};
       document.getElementById('statTotal').textContent = s.total_articles || 0;
       document.getElementById('statHigh').textContent = s.high_priority_count || 0;
@@ -535,11 +523,12 @@
     function renderClusters(clusters) {
       const el = document.getElementById('clustersContainer');
       if (!clusters.length) {
-        el.innerHTML = '<div class="story-card">No cross-border clusters found.</div>';
+        el.innerHTML = '<div class="story-card">No cross-border story topics found.</div>';
         return;
       }
       el.innerHTML = clusters.map(c => {
         const markets = (c.countries_list || []).join(' • ');
+        const storyCount = (c.members || []).length;
         const membersHtml = (c.members || []).map(m => `
           <div class="member-item">
             <div>
@@ -551,7 +540,7 @@
             </div>
             <div style="display:flex; gap:6px; flex-shrink:0;">
               <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="openFullStory('${escapeHtml(m.id)}')">📖 Read Full Story</button>
-              <a class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" href="${escapeHtml(m.link)}" target="_blank" rel="noopener">🔗 Source</a>
+              <a class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" href="${escapeHtml(m.link)}" target="_blank" rel="noopener">🔗 Original Website</a>
             </div>
           </div>
         `).join('');
@@ -560,27 +549,27 @@
           <div class="cluster-card">
             <div class="card-top">
               <div class="badges">
-                <span class="badge badge-country">🌏 Connected Markets: ${escapeHtml(markets)}</span>
+                <span class="badge badge-country">🌏 Countries Involved: ${escapeHtml(markets)}</span>
                 <span class="badge badge-cat">${escapeHtml(c.topic_category)}</span>
-                <span class="badge badge-score-high">Cluster Rank: ${Number(c.combined_rank_score).toFixed(2)}</span>
-                <span class="badge badge-score-mid">Cosine Similarity: ${Number(c.max_pair_similarity).toFixed(3)}</span>
+                <span class="badge badge-score-high">BT Relevance: ${Number(c.avg_bt_relevance_score || 8.5).toFixed(1)}/10</span>
+                <span class="badge badge-score-mid">${storyCount} Connected Stories</span>
               </div>
             </div>
             <div class="headline" onclick="openFullStory('${escapeHtml((c.members && c.members[0]) ? c.members[0].id : '')}')">
               ${escapeHtml(c.cluster_title)}
             </div>
             <div class="why-box">
-              <strong>Why It Matters Across Borders:</strong> ${escapeHtml(c.why_cluster_matters)}
+              <strong>Cross-Border Angle:</strong> ${escapeHtml(cleanDisplayText(c.why_cluster_matters))}
             </div>
             <div class="bt-check-box">
-              <strong>🇸🇬 Business Times Prior Coverage Check:</strong> ${escapeHtml(c.bt_prior_coverage)}
+              <strong>🇸🇬 Business Times Coverage Check:</strong> ${escapeHtml(cleanDisplayText(c.bt_prior_coverage))}
             </div>
             <div class="member-list">
               ${membersHtml}
             </div>
             <div class="card-actions">
-              <button class="btn btn-gold" onclick="openPitchComposer(null, '${escapeHtml(c.cluster_id)}')">
-                ✉️ Generate Cross-Border Pitch Email (Full Stories + Web Search)
+              <button class="btn btn-gold" onclick="openPitchComposer('${escapeHtml(c.cluster_id)}')">
+                ✉️ Draft Cross-Border Pitch Email for This Topic
               </button>
             </div>
           </div>
@@ -591,7 +580,7 @@
     function renderArticles(articles) {
       const el = document.getElementById('articlesContainer');
       if (!articles.length) {
-        el.innerHTML = '<div class="story-card">No stories match the current filter criteria.</div>';
+        el.innerHTML = '<div class="story-card">No stories match your search filter.</div>';
         return;
       }
       el.innerHTML = articles.map(a => {
@@ -604,22 +593,22 @@
               <div class="badges">
                 <span class="badge badge-country">${escapeHtml(a.country)} • ${escapeHtml(a.source_name)}</span>
                 <span class="badge badge-cat">${escapeHtml(a.ai_topic_category || 'General')}</span>
-                <span class="badge ${scoreClass}">Cross-Border: ${Number(a.cross_border_score || 0).toFixed(1)}/10</span>
+                <span class="badge ${scoreClass}">Cross-Border Relevance: ${Number(a.cross_border_score || 0).toFixed(1)}/10</span>
                 <span class="badge ${scoreClass}">BT Fit: ${Number(a.bt_relevance_score || 0).toFixed(1)}/10</span>
                 <span class="badge badge-country">Markets: ${escapeHtml(affected)}</span>
               </div>
-              <span style="font-size:0.78rem; color:var(--muted);">${escapeHtml((a.pub_date || '').slice(0, 16).replace('T', ' '))} UTC</span>
+              <span style="font-size:0.78rem; color:var(--muted);">${escapeHtml((a.pub_date || '').slice(0, 16).replace('T', ' '))}</span>
             </div>
             <div class="headline" onclick="openFullStory('${escapeHtml(a.id)}')">
               ${escapeHtml(a.title_en || a.title)}
             </div>
-            ${showOrig ? `<div class="orig-headline">Original (${escapeHtml(a.language)}): ${escapeHtml(a.title)}</div>` : ''}
+            ${showOrig ? `<div class="orig-headline">Original Headline: ${escapeHtml(a.title)}</div>` : ''}
             ${a.summary_en ? `<p style="font-size:0.9rem; color:#334155; margin:6px 0;">${escapeHtml(a.summary_en)}</p>` : ''}
-            ${a.why_it_matters && a.why_it_matters !== 'unknown' ? `<div class="why-box"><strong>Editorial Angle:</strong> ${escapeHtml(a.why_it_matters)}</div>` : ''}
+            ${a.why_it_matters && a.why_it_matters !== 'unknown' ? `<div class="why-box"><strong>Why It Matters:</strong> ${escapeHtml(cleanDisplayText(a.why_it_matters))}</div>` : ''}
             <div class="card-actions">
-              <button class="btn btn-navy" onclick="openFullStory('${escapeHtml(a.id)}')">📖 Read Full Translated Story</button>
-              <button class="btn btn-gold" onclick="openPitchComposer('${escapeHtml(a.id)}', '${escapeHtml(a.cluster_id || '')}')">✉️ Generate Email Pitch (Full Story + Web Search)</button>
-              <a class="btn btn-outline" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">🔗 Open Original Source</a>
+              <button class="btn btn-navy" onclick="openFullStory('${escapeHtml(a.id)}')">📖 Read Full Story in English</button>
+              ${a.cluster_id ? `<button class="btn btn-gold" onclick="openPitchComposer('${escapeHtml(a.cluster_id)}')">✉️ Draft Pitch Email from Topic Cluster</button>` : ''}
+              <a class="btn btn-outline" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">🔗 View Original Website</a>
             </div>
           </div>
         `;
@@ -631,7 +620,7 @@
       tbody.innerHTML = feeds.map(f => `
         <tr>
           <td><span class="badge badge-country">${escapeHtml(f.country)}</span></td>
-          <td>${escapeHtml(f.language)}</td>
+          <td>${escapeHtml(f.language.toUpperCase())}</td>
           <td><strong>${escapeHtml(f.name)}</strong></td>
           <td>${escapeHtml(f.category || '')}</td>
           <td><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" style="color:var(--blue); word-break:break-all;">${escapeHtml(f.url)}</a></td>
@@ -644,7 +633,7 @@
       const modal = document.getElementById('readerModal');
       const body = document.getElementById('readerBody');
       modal.classList.add('open');
-      body.innerHTML = '<p style="padding:20px 0;">⏳ Fetching full article from source portal and translating into English...</p>';
+      body.innerHTML = '<p style="padding:20px 0;">⏳ Opening full story and translating into English...</p>';
 
       const resp = await fetch(`/api/article/${encodeURIComponent(articleId)}`);
       const data = await resp.json();
@@ -659,7 +648,7 @@
             <span class="badge badge-country">${escapeHtml(r.country)}</span>
             <strong>${escapeHtml(r.source_name)}:</strong> ${escapeHtml(r.title_en)}
           </div>
-          <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="openFullStory('${escapeHtml(r.id)}')">Read</button>
+          <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="openFullStory('${escapeHtml(r.id)}')">Read Full Story</button>
         </div>
       `).join('');
 
@@ -667,48 +656,51 @@
         <div class="badges" style="margin-bottom:10px;">
           <span class="badge badge-country">${escapeHtml(a.country)} • ${escapeHtml(a.source_name)}</span>
           <span class="badge badge-cat">${escapeHtml(a.ai_topic_category || '')}</span>
-          <span class="badge badge-score-high">Cross-Border Score: ${Number(a.cross_border_score || 0).toFixed(1)}/10</span>
+          <span class="badge badge-score-high">Cross-Border Relevance: ${Number(a.cross_border_score || 0).toFixed(1)}/10</span>
           <span class="badge badge-score-high">BT Relevance: ${Number(a.bt_relevance_score || 0).toFixed(1)}/10</span>
         </div>
         <h2 style="font-family:Georgia,serif; color:var(--bt-navy); margin-bottom:6px;">${escapeHtml(a.title_en || a.title)}</h2>
-        ${a.language !== 'en' ? `<div class="orig-headline">Original Headline (${escapeHtml(a.language)}): ${escapeHtml(a.title)}</div>` : ''}
-        <div class="why-box"><strong>Why It Matters for BT:</strong> ${escapeHtml(a.why_it_matters || '')}</div>
+        ${a.language !== 'en' ? `<div class="orig-headline">Original Headline: ${escapeHtml(a.title)}</div>` : ''}
+        <div class="why-box"><strong>Why It Matters for BT:</strong> ${escapeHtml(cleanDisplayText(a.why_it_matters || ''))}</div>
 
         <div class="card-actions" style="margin:14px 0;">
-          <button class="btn btn-gold" onclick="closeModal('readerModal'); openPitchComposer('${escapeHtml(a.id)}', '${escapeHtml(a.cluster_id || '')}')">
-            ✉️ Generate Email Pitch from This Full Story + Live Web Search
-          </button>
-          <a class="btn btn-outline" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">🔗 Verify Original Source Webpage</a>
+          ${a.cluster_id ? `
+            <button class="btn btn-gold" onclick="closeModal('readerModal'); openPitchComposer('${escapeHtml(a.cluster_id)}')">
+              ✉️ Draft Cross-Border Pitch Email for This Topic Cluster
+            </button>
+          ` : ''}
+          <a class="btn btn-outline" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">🔗 Open Original Source Webpage</a>
         </div>
 
-        <div class="section-label">Full Translated Article Body (English)</div>
+        <div class="section-label">Full Article in English</div>
         <div class="article-body-box">${escapeHtml(a.full_text_en || a.summary_en || a.title_en)}</div>
 
         ${a.language !== 'en' && a.full_text ? `
           <details style="margin-top:14px;">
-            <summary style="cursor:pointer; font-weight:600; color:var(--bt-navy);">Show Original Language Text (${escapeHtml(a.language)})</summary>
+            <summary style="cursor:pointer; font-weight:600; color:var(--bt-navy);">View Original Local-Language Article</summary>
             <div class="article-body-box" style="margin-top:8px;">${escapeHtml(a.full_text)}</div>
           </details>
         ` : ''}
 
         ${relatedHtml ? `
-          <div class="section-label" style="margin-top:18px;">Connected Cross-Border Articles in Database</div>
+          <div class="section-label" style="margin-top:18px;">Connected Stories in Other ASEAN Markets</div>
           <div class="member-list">${relatedHtml}</div>
         ` : ''}
       `;
     }
 
-    async function openPitchComposer(articleId, clusterId) {
+    async function openPitchComposer(clusterId) {
+      if (!clusterId) return;
       const modal = document.getElementById('pitchModal');
       const body = document.getElementById('pitchBody');
       modal.classList.add('open');
       body.innerHTML = `
         <div style="padding:20px 0;">
-          <p><strong>⏳ Building Full-Context Editorial Pitch...</strong></p>
+          <p><strong>⏳ Preparing Cross-Border Story Pitch Email...</strong></p>
           <ul style="margin-top:8px; margin-left:20px; color:var(--muted); font-size:0.9rem;">
-            <li>Extracting & translating full article text of the lead story and connected cross-border stories...</li>
-            <li>Checking prior coverage on <em>The Business Times</em> (businesstimes.com.sg)...</li>
-            <li>Running a live broader internet search for regional background & industry context...</li>
+            <li>Reading the full articles across all connected countries in this topic cluster...</li>
+            <li>Checking what <em>The Business Times</em> has covered recently...</li>
+            <li>Searching the web for broader regional background and industry context...</li>
           </ul>
         </div>
       `;
@@ -716,15 +708,24 @@
       const resp = await fetch('/api/pitch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ article_id: articleId, cluster_id: clusterId })
+        body: JSON.stringify({ cluster_id: clusterId })
       });
       const data = await resp.json();
       if (!data.ok || !data.pitch) {
-        body.innerHTML = `<p style="color:var(--bt-red);">Error generating pitch: ${escapeHtml(data.error || 'Unknown error')}</p>`;
+        body.innerHTML = `<p style="color:var(--bt-red);">Error preparing pitch: ${escapeHtml(data.error || 'Unknown error')}</p>`;
         return;
       }
 
       const p = data.pitch;
+      const allClusterStories = [p.lead_article, ...(p.related_articles_used || [])].filter(Boolean);
+      const clusterStoriesHtml = allClusterStories.map(s => `
+        <li style="margin-bottom:4px;">
+          <span class="badge badge-country">${escapeHtml(s.country)}</span>
+          <strong>${escapeHtml(s.source_name)}:</strong>
+          <a href="${escapeHtml(s.link)}" target="_blank" rel="noopener" style="color:var(--bt-navy);">${escapeHtml(s.title_en)}</a>
+        </li>
+      `).join('');
+
       const webSourcesHtml = (p.live_web_sources || []).map(w => `
         <li style="margin-bottom:4px;">
           <a href="${escapeHtml(w.link)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:600;">${escapeHtml(w.title)}</a>
@@ -736,12 +737,16 @@
 
       body.innerHTML = `
         <div class="badges" style="margin-bottom:10px;">
-          <span class="badge badge-country">Connected Markets: ${escapeHtml((p.affected_countries || []).join(', '))}</span>
-          <span class="badge badge-score-high">Engine: ${escapeHtml(p.generator_used || '')}</span>
-          <span class="badge badge-cat">Live Web Query: "${escapeHtml(p.search_query_used || '')}"</span>
+          <span class="badge badge-country">🌏 Markets Connected: ${escapeHtml((p.affected_countries || []).join(' • '))}</span>
+          <span class="badge badge-score-high">${allClusterStories.length} Local Stories Combined</span>
         </div>
 
-        <div class="section-label">Recommended BT Correspondents & Desks to Loop In</div>
+        <div class="section-label">Stories in This Topic Cluster Used for Pitch</div>
+        <ul style="margin-left:18px; font-size:0.86rem; margin-bottom:10px;">
+          ${clusterStoriesHtml}
+        </ul>
+
+        <div class="section-label">Recommended Editors & Correspondents to Loop In</div>
         <div style="font-size:0.86rem; background:#f1f5f9; padding:8px 12px; border-radius:6px;">
           ${escapeHtml((p.recipients || []).join(' • '))}
         </div>
@@ -749,18 +754,18 @@
         <div class="section-label">Email Subject Line</div>
         <input type="text" id="pitchSubjectInput" value="${escapeHtml(p.subject || '')}" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-weight:600;" />
 
-        <div class="section-label">Ready-to-Send Editorial Pitch Email (Editable)</div>
+        <div class="section-label">Draft Email to Regional Team (Editable Before Sending)</div>
         <textarea id="pitchEmailTextarea" class="pitch-textarea">${escapeHtml(p.email_body || '')}</textarea>
 
         <div class="card-actions" style="margin-top:12px;">
-          <button class="btn btn-gold" onclick="copyPitchEmail()">📋 Copy Pitch Email to Clipboard</button>
-          <a class="btn btn-navy" href="${mailtoHref}">📨 Open in Default Email App</a>
+          <button class="btn btn-gold" onclick="copyPitchEmail()">📋 Copy Email Text</button>
+          <a class="btn btn-navy" href="${mailtoHref}">📨 Open in Email App</a>
           <span id="copyConfirm" style="color:var(--green); font-size:0.85rem; font-weight:600; align-self:center;"></span>
         </div>
 
-        <div class="section-label" style="margin-top:18px;">🌐 Live Internet Search Sources Consulted for Broader Background</div>
+        <div class="section-label" style="margin-top:18px;">🌐 Additional Web Background Articles Consulted</div>
         <ul style="margin-left:18px; font-size:0.84rem; margin-top:6px;">
-          ${webSourcesHtml || '<li>No external web links returned.</li>'}
+          ${webSourcesHtml || '<li>No additional external links found.</li>'}
         </ul>
       `;
     }
@@ -785,28 +790,28 @@
       });
       const data = await resp.json();
       if (data.ok) {
-        statusEl.textContent = `✓ Added feed "${data.feed.name}" (${data.feed.country}). Click "Refresh Radar Feeds" in the top bar to fetch its articles.`;
+        statusEl.textContent = `✓ Added "${data.feed.name}" (${data.feed.country}). Click "Check for Latest Stories" at the top to fetch its articles.`;
         document.getElementById('newFeedName').value = '';
         document.getElementById('newFeedUrl').value = '';
         renderFeedsTable(data.feeds || []);
       } else {
         statusEl.style.color = 'var(--bt-red)';
-        statusEl.textContent = data.error || 'Failed to add feed.';
+        statusEl.textContent = data.error || 'Failed to add news source.';
       }
     }
 
     async function refreshRadar() {
       const btn = document.getElementById('refreshBtn');
       btn.disabled = true;
-      btn.textContent = '⏳ Refreshing Feeds & Scoring...';
+      btn.textContent = '⏳ Checking News Feeds...';
       try {
         const resp = await fetch('/api/refresh', { method: 'POST' });
-        const data = await resp.json();
+        await resp.json();
         await loadRadar();
-        btn.textContent = '✓ Radar Updated!';
-        setTimeout(() => { btn.textContent = '🔄 Refresh Radar Feeds'; btn.disabled = false; }, 2500);
+        btn.textContent = '✓ Stories Updated!';
+        setTimeout(() => { btn.textContent = '🔄 Check for Latest Stories'; btn.disabled = false; }, 2500);
       } catch (e) {
-        btn.textContent = '🔄 Refresh Radar Feeds';
+        btn.textContent = '🔄 Check for Latest Stories';
         btn.disabled = false;
       }
     }

@@ -211,90 +211,89 @@ def build_fallback_pitch(
     recipients: List[str],
 ) -> dict:
     """
-    Deterministic, rich full-context pitch builder used when Gemini's free tier
-    is temporarily rate-limited, ensuring the pitch email always includes the
-    extracted full-story text, related cross-border articles, and live web search.
+    Build a structured cross-border editorial pitch from the full stories in the cluster,
+    live internet search context, and prior Business Times coverage check.
     """
+    all_cluster_articles = [lead_article] + list(related_full_articles)
     title_en = lead_article.get("title_en") or lead_article["title"]
     category = lead_article.get("ai_topic_category") or "Regional Business"
     markets_str = "/".join(affected_countries)
-    subject = f"PITCH [{markets_str} | {category}]: Cross-border angle on {title_en[:75]}"
+    subject = f"Story Pitch [{markets_str} — {category}]: {title_en[:75]}"
 
-    lead_excerpt = (lead_article.get("full_text_en") or lead_article.get("summary_en") or "")[:900].strip()
-    why_matters = lead_article.get("why_it_matters") or f"Emerging {category} development across {markets_str}."
+    why_matters = lead_article.get("why_it_matters") or f"Developing {category} story across {markets_str}."
+    # Strip any residual technical notes if present
+    why_matters = re.sub(r"\s*\(?(cosine\s+sim|semantic\s+similarity)\s*=\s*[0-9.]+\)?", "", why_matters, flags=re.I)
 
-    rel_lines = []
-    for r in related_full_articles[:3]:
-        r_excerpt = (r.get("full_text_en") or r.get("summary_en") or "")[:380].strip()
-        rel_lines.append(
-            f"• [{r['country']} — {r['source_name']}] {r.get('title_en') or r['title']}\n"
-            f"  Full-story context: {r_excerpt}\n"
-            f"  Link: {r['link']}"
+    cluster_story_blocks = []
+    for idx, art in enumerate(all_cluster_articles, 1):
+        art_title = art.get("title_en") or art["title"]
+        full_excerpt = (art.get("full_text_en") or art.get("summary_en") or "").strip()
+        # Clean out internal fallback notice if present
+        full_excerpt = re.sub(r"^\[Direct portal page restricted.*?\]\s*", "", full_excerpt, flags=re.S).strip()
+        full_excerpt = full_excerpt[:650]
+        cluster_story_blocks.append(
+            f"{idx}. [{art['country']} — {art['source_name']}] {art_title}\n"
+            f"   Key details from full article: {full_excerpt}\n"
+            f"   Source link: {art['link']}"
         )
-    rel_block = "\n\n".join(rel_lines) if rel_lines else "• Single-market signal flagged for regional follow-up."
+    stories_section = "\n\n".join(cluster_story_blocks)
 
     web_lines = []
-    for w in live_web_results[:4]:
+    for w in live_web_results[:5]:
         snippet_part = f" — {w['snippet']}" if w.get("snippet") else ""
         web_lines.append(f"• {w['title']} ({w['source']}){snippet_part}\n  {w['link']}")
     web_block = (
         "\n".join(web_lines)
         if web_lines
-        else "• Live web search confirms this is a fast-moving regional development."
+        else "• Broader regional coverage indicates growing policy and industry momentum around this topic."
     )
 
     if bt_coverage_results:
         bt_lines = [f"• {b['title']} ({b.get('pub_date', 'Recent')})\n  {b['link']}" for b in bt_coverage_results[:3]]
         bt_block = (
-            "Recent related BT articles found (our pitch should advance beyond these with local-language reporting):\n"
-            + "\n".join(bt_lines)
+            "What The Business Times has covered recently (our angle can build on this with local reporting from "
+            f"{', '.join(affected_countries)}):\n" + "\n".join(bt_lines)
         )
     else:
         bt_block = (
-            "No direct prior coverage found on businesstimes.com.sg for this specific local angle — "
-            "opportunity for a fresh regional scoop."
+            "The Business Times has not yet run a dedicated story on this specific cross-border angle — "
+            "an opportunity for a fresh regional piece."
         )
 
     market_questions = []
     for c in affected_countries:
         if c == "SG":
             market_questions.append(
-                "SG Desk: Check exposure of Singapore-listed groups, banks, Temasek/GIC portfolio companies, or SGX sector peers."
+                "Singapore Desk: How does this affect Singapore-based regional headquarters, banks, supply-chain hubs, or SGX-listed players?"
             )
         else:
             market_questions.append(
-                f"{c} Correspondent: Verify local ministry/regulator timeline, key domestic corporate winners/losers, and cross-border spillover from {c}."
+                f"{c} Bureau: What are local officials, industry groups, and major companies in {c} saying, and what is the timeline for implementation?"
             )
 
     email_body = (
         f"Subject: {subject}\n"
         f"To: {'; '.join(recipients)}\n\n"
-        f"Hi team,\n\n"
-        f"Our ASEAN Cross-Border News Radar flagged a high-priority {category} story connecting {', '.join(affected_countries)} "
-        f"(Cross-Border Score: {lead_article.get('cross_border_score', 8.5)}/10 | BT Relevance: {lead_article.get('bt_relevance_score', 8.5)}/10).\n\n"
-        f"1. PROPOSED BT CROSS-BORDER ANGLE\n"
+        f"Hi everyone,\n\n"
+        f"We are seeing a connected {category.lower()} story developing across {', '.join(affected_countries)} that could make a strong cross-border piece for The Business Times.\n\n"
+        f"WHY THIS MATTERS & SUGGESTED ANGLE\n"
         f"{why_matters}\n"
-        f"Rather than covering {lead_article['country']} in isolation, we can connect the dots across {', '.join(affected_countries)} "
-        f"for Singapore and regional business readers.\n\n"
-        f"2. LEAD STORY — FULL ARTICLE DETAILS ({lead_article['country']} | {lead_article['source_name']})\n"
-        f"Headline: {title_en}\n"
-        f"Extracted Full-Story Summary:\n{lead_excerpt}\n"
-        f"Source URL: {lead_article['link']}\n\n"
-        f"3. CONNECTED STORIES IN OTHER ASEAN MARKETS\n"
-        f"{rel_block}\n\n"
-        f"4. BROADER INTERNET SEARCH & REGIONAL CONTEXT\n"
+        f"By combining reporting from {', '.join(affected_countries)}, we can show how these national developments connect at a regional ASEAN level.\n\n"
+        f"WHAT LOCAL MEDIA IN EACH COUNTRY ARE REPORTING (FROM FULL ARTICLES)\n"
+        f"{stories_section}\n\n"
+        f"BROADER REGIONAL BACKGROUND & WEB RESEARCH\n"
         f"{web_block}\n\n"
-        f"5. PRIOR BUSINESS TIMES COVERAGE CHECK\n"
+        f"WHAT THE BUSINESS TIMES HAS COVERED SO FAR\n"
         f"{bt_block}\n\n"
-        f"6. SUGGESTED REPORTING LINES BY MARKET\n"
+        f"SUGGESTED LINES OF INQUIRY BY MARKET\n"
         + "\n".join(f"- {q}" for q in market_questions)
-        + "\n\nBest,\nASEAN Cross-Border Desk\nThe Business Times"
+        + "\n\nLet us know if your bureau can contribute a file or quotes for a joint regional story.\n\nBest,\nASEAN Regional Desk\nThe Business Times"
     )
 
     return {
         "subject": subject,
         "story_angle": why_matters,
-        "full_story_synthesis": lead_excerpt,
+        "full_story_synthesis": stories_section,
         "broader_web_insights": web_block,
         "bt_coverage_gap": bt_block,
         "market_questions": market_questions,
@@ -317,6 +316,14 @@ def generate_editorial_pitch(
 
     member_ids: List[str] = []
     cluster_row = None
+
+    # If only an article_id was passed and it belongs to a cluster, load the whole cluster!
+    if not cluster_id and article_id:
+        art_cluster_row = conn.execute(
+            "SELECT cluster_id FROM articles WHERE id = ?", (article_id,)
+        ).fetchone()
+        if art_cluster_row and art_cluster_row["cluster_id"]:
+            cluster_id = art_cluster_row["cluster_id"]
 
     if cluster_id:
         cluster_row = conn.execute(

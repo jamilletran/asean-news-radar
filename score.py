@@ -318,12 +318,12 @@ def score_single_hybrid(item: dict) -> dict:
         else:
             category = "Trade & Supply Chain"
 
-        # Build grounded one-sentence editorial rationale
+        # Build grounded one-sentence editorial rationale in plain newsroom language
         reasons_part = rationales[0] if rationales else f"{category} development in {origin_country}"
         if best_neighbor and max_other_sim >= 0.45:
             why_it_matters = (
-                f"{reasons_part}; parallels {best_neighbor['country']} coverage "
-                f"(\"{best_neighbor['title_en'][:55]}...\", cosine sim={max_other_sim:.2f})."
+                f"{reasons_part} — connects with {best_neighbor['country']} coverage "
+                f"(\"{best_neighbor['title_en'][:65]}\")."
             )
         elif len(affected) > 1:
             why_it_matters = (
@@ -331,7 +331,7 @@ def score_single_hybrid(item: dict) -> dict:
             )
         else:
             why_it_matters = (
-                f"{reasons_part} in {origin_country} relevant to regional {category.lower()} benchmarks."
+                f"{reasons_part} in {origin_country} relevant to regional {category.lower()} coverage."
             )
 
     return {
@@ -630,7 +630,7 @@ def build_cross_border_clusters(
         combined_rank = round(avg_cb * 0.55 + avg_bt * 0.45 + pair_sim * 2.0, 2)
 
         # Check closest Business Times (SG) prior coverage for the cluster centroid
-        bt_coverage_str = "No close prior BT coverage found (potential fresh scoop)"
+        bt_coverage_str = "Not yet covered by The Business Times — potential fresh angle"
         if sg_pos:
             centroid = np.mean(emb[member_indices], axis=0)
             centroid = centroid / (np.linalg.norm(centroid) + 1e-9)
@@ -639,18 +639,16 @@ def build_cross_border_clusters(
             best_sg_sim = max(sg_sims)
             if best_sg_sim >= 0.38:
                 sg_meta = metas[best_sg_idx]
-                bt_coverage_str = (
-                    f"{sg_meta.get('title_en', '')[:85]} (sim={best_sg_sim:.2f} | {sg_meta.get('link', '')})"
-                )
+                bt_coverage_str = f"Related BT coverage: \"{sg_meta.get('title_en', '')[:95]}\""
 
         cluster_hash = hashlib.sha1(":".join(sorted(member_ids)).encode("utf-8")).hexdigest()[:10]
         cluster_id = f"cluster-{cluster_hash}"
         countries_list = sorted(list(countries_in_cluster))
         topic_cat = lead_art.get("ai_topic_category") or "Regional & ASEAN Policy"
-        cluster_title = f"[{'/'.join(countries_list)}] {lead_art['title_en'][:75]}"
+        cluster_title = f"[{'/'.join(countries_list)}] {lead_art['title_en'][:80]}"
         why_cluster = (
-            f"Connected {topic_cat} developments across {', '.join(countries_list)} "
-            f"(semantic similarity={pair_sim:.2f}): {lead_art.get('why_it_matters', '')}"
+            f"Developing {topic_cat.lower()} story reported across {', '.join(countries_list)}: "
+            f"{lead_art.get('why_it_matters', '')}"
         )
 
         conn.execute(
