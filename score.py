@@ -52,6 +52,7 @@ COUNTRY_MENTIONS: Dict[str, List[str]] = {
     "VN": ["vietnam", "vietnamese", "hanoi", "ho chi minh", "hcmc", "long thanh", "dong"],
     "MY": ["malaysia", "malaysian", "kuala lumpur", "ringgit", "bursa malaysia", "miti", "bnm", "johor"],
     "ID": ["indonesia", "indonesian", "jakarta", "rupiah", "ihsg", "danantara", "bumn", "bi rate"],
+    "PH": ["philippines", "philippine", "manila", "marcos", "pesos", "bsp"],
     "SG": ["singapore", "singaporean", "mas", "sgx", "temasek", "gic", "changi"],
     "TH": ["thailand", "thai", "bangkok", "baht"],
     "CN": ["china", "chinese", "yuan", "beijing"],
@@ -61,6 +62,14 @@ COUNTRY_MENTIONS: Dict[str, List[str]] = {
 
 HIGH_STAKES_SIGNALS: Dict[str, Tuple[float, str]] = {
     # Signal -> (boost, editorial rationale snippet)
+    "critical minerals": (3.2, "ASEAN Critical Minerals Strategy & regional mineral value-chain cooperation"),
+    "minerals": (2.5, "Regional critical minerals processing, mining policy, and supply chain integration"),
+    "mineral": (2.3, "Strategic mineral resource development and cross-border value chain"),
+    "nickel": (2.5, "Southeast Asian nickel processing and EV battery supply chain"),
+    "nikel": (2.5, "Southeast Asian nickel processing and EV battery supply chain"),
+    "lithium": (2.4, "Lithium and battery materials supply chain across ASEAN"),
+    "rare earth": (2.6, "Strategic rare-earth processing and export policy in ASEAN"),
+    "value chain": (2.2, "Regional industrial value-chain upgrading across ASEAN"),
     "asean": (2.8, "Direct ASEAN regional policy or infrastructure coordination"),
     "southeast asia": (2.6, "Explicit multi-country Southeast Asian regional development"),
     "local currencies": (2.6, "Cross-border ASEAN currency settlement and de-dollarisation trend"),
@@ -239,9 +248,9 @@ def score_single_hybrid(item: dict) -> dict:
                 affected.append(code)
                 break
 
-    # If explicitly about ASEAN / Southeast Asia, connect VN, MY, ID, SG
+    # If explicitly about ASEAN / Southeast Asia, connect VN, MY, ID, PH, SG
     if "asean" in text or "southeast asia" in text or "four southeast asian" in text:
-        for c in ("VN", "MY", "ID", "SG"):
+        for c in ("VN", "MY", "ID", "PH", "SG"):
             if c not in affected:
                 affected.append(c)
 
@@ -302,7 +311,7 @@ def score_single_hybrid(item: dict) -> dict:
             category = "Regional & ASEAN Policy"
         elif any(w in text for w in ("stock", "shares", "ihsg", "ftse", "msci", "credit", "bank", "idr", "ringgit", "opr")):
             category = "Banking & Finance"
-        elif any(w in text for w in ("oil", "fuel", "energy", "ev", "coffee", "rice")):
+        elif any(w in text for w in ("oil", "fuel", "energy", "ev", "coffee", "rice", "mineral", "nickel", "nikel", "lithium", "mining", "rare earth")):
             category = "Energy & Commodities"
         elif any(w in text for w in ("gpu", "ai", "e-commerce", "tech")):
             category = "Tech & Digital Economy"
@@ -350,7 +359,7 @@ def compute_semantic_context_from_chroma() -> Dict[str, dict]:
     emb = np.array(stored["embeddings"], dtype=np.float32)
     metas = stored["metadatas"]
 
-    asean_indices = [i for i, m in enumerate(metas) if m.get("country") in ("VN", "MY", "ID")]
+    asean_indices = [i for i, m in enumerate(metas) if m.get("country") in ("VN", "MY", "ID", "PH")]
     sg_indices = [i for i, m in enumerate(metas) if m.get("country") == "SG"]
 
     sim_matrix = np.matmul(emb, emb.T)
@@ -418,7 +427,7 @@ def score_articles(
         """
         SELECT id, country, language, source_name, title, title_en, summary_en, link, keyword_topics
         FROM articles
-        WHERE country IN ('VN', 'MY', 'ID')
+        WHERE country IN ('VN', 'MY', 'ID', 'PH')
           AND title_en IS NOT NULL AND title_en != ''
         ORDER BY collected_at DESC
         """,
@@ -534,7 +543,7 @@ def build_cross_border_clusters(
                cross_border_score, bt_relevance_score, affected_countries,
                ai_topic_category, why_it_matters
         FROM articles
-        WHERE country IN ('VN', 'MY', 'ID')
+        WHERE country IN ('VN', 'MY', 'ID', 'PH')
           AND cross_border_score IS NOT NULL
         """
     ).fetchall()
@@ -551,7 +560,7 @@ def build_cross_border_clusters(
     metas = stored["metadatas"]
 
     asean_pos = [
-        i for i, aid in enumerate(ids) if aid in articles_by_id and metas[i].get("country") in ("VN", "MY", "ID")
+        i for i, aid in enumerate(ids) if aid in articles_by_id and metas[i].get("country") in ("VN", "MY", "ID", "PH")
     ]
     sg_pos = [i for i, m in enumerate(metas) if m.get("country") == "SG"]
 
@@ -766,7 +775,7 @@ def print_top_ranked_stories_and_clusters(top_n: int = 12, db_path: Path = DB_PA
                ai_topic_category as category,
                substr(title_en, 1, 58) as headline_en
         FROM articles
-        WHERE country IN ('VN', 'MY', 'ID')
+        WHERE country IN ('VN', 'MY', 'ID', 'PH')
           AND cross_border_score IS NOT NULL
         ORDER BY rank_score DESC
         LIMIT ?

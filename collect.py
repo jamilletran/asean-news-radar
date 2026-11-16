@@ -61,12 +61,20 @@ TOPIC_DICTIONARIES: Dict[str, List[str]] = {
         "investasi asing", "pelaburan asing", "akuisisi", "pengambilalihan", "ventura bersama", "saham",
     ],
     "Energy & Commodities": [
-        # English
-        "palm oil", "rubber", "rice", "lng", "coal", "renewable", "solar", "ev battery", "nickel", "grid",
+        # English (Energy + Critical Minerals & Value Chain)
+        "palm oil", "rubber", "rice", "lng", "coal", "renewable", "solar", "ev battery",
+        "nickel", "nikel", "minerals", "mineral", "critical minerals", "lithium", "litium",
+        "rare earth", "rare earths", "bauxite", "cobalt", "copper", "smelter", "mining",
+        "downstream", "value chain", "grid",
         # Vietnamese
-        "điện khí", "năng lượng tái tạo", "xuất khẩu gạo", "than đá", "điện mặt trời", "quy hoạch điện", "dầu khí",
+        "điện khí", "năng lượng tái tạo", "xuất khẩu gạo", "than đá", "điện mặt trời",
+        "quy hoạch điện", "dầu khí", "khoáng sản", "khoáng sản thiết yếu", "đất hiếm",
+        "niken", "pin xe điện", "khai khoáng", "chuỗi giá trị",
         # Malay / Indonesian
-        "kelapa sawit", "minyak sawit", "beras", "batu bara", "nikel", "energi terbarukan", "tenaga suria", "baterai ev",
+        "kelapa sawit", "minyak sawit", "beras", "batu bara", "nikel", "mineral",
+        "mineral kritis", "mineral kritikal", "litium", "logam tanah jarang", "nadir bumi",
+        "bauksit", "tembaga", "hilirisasi", "tambang", "perlombongan", "energi terbarukan",
+        "tenaga suria", "baterai ev", "rantai nilai",
     ],
     "Tech & Digital Economy": [
         # English
@@ -78,11 +86,15 @@ TOPIC_DICTIONARIES: Dict[str, List[str]] = {
     ],
     "Regional & ASEAN Policy": [
         # English
-        "asean", "bilateral", "mou", "cross-border", "singapore", "vietnam", "malaysia", "indonesia",
+        "asean", "summit", "declaration", "bilateral", "mou", "cross-border", "policy",
+        "singapore", "vietnam", "malaysia", "indonesia", "philippines", "manila",
         # Vietnamese
-        "đông nam á", "song phương", "xuyên biên giới", "singapore", "malaysia", "indonesia",
+        "đông nam á", "hội nghị cấp cao", "tuyên bố chung", "song phương", "xuyên biên giới",
+        "chính sách", "singapore", "malaysia", "indonesia", "philippines",
         # Malay / Indonesian
-        "Asia Tenggara", "dua hala", "lintas batas", "rentas sempadan", "singapura", "vietnam", "malaysia", "indonesia",
+        "Asia Tenggara", "sidang kemuncak", "ktt asean", "deklarasi", "dua hala",
+        "lintas batas", "rentas sempadan", "kebijakan", "dasar", "singapura", "vietnam",
+        "malaysia", "indonesia", "filipina",
     ],
 }
 
@@ -402,7 +414,7 @@ def export_reproducible_sample(sample_size: int = 50, random_state: int = 42, ou
     (JournalismAI Week 5 best practice for benchmarking prompts before full automation).
     """
     conn = init_db()
-    df = pd.read_sql_query("SELECT * FROM articles WHERE country IN ('VN', 'MY', 'ID')", conn)
+    df = pd.read_sql_query("SELECT * FROM articles WHERE country IN ('VN', 'MY', 'ID', 'PH')", conn)
     conn.close()
     if df.empty:
         raise ValueError("No articles available to sample.")
