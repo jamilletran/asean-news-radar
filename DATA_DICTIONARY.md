@@ -18,7 +18,7 @@ Stores deduplicated news items fetched from RSS/Atom feeds across Vietnam (`VN`)
 | `link` | `TEXT` (UNIQUE) | No | Canonical URL to the original published article for source verification. |
 | `pub_date` | `TEXT` | Yes | Publication timestamp normalized to ISO 8601 UTC (`YYYY-MM-DDTHH:MM:SS+00:00`). |
 | `collected_at` | `TEXT` | No | ISO 8601 UTC timestamp when the collector first ingested the article. |
-| `keyword_topics` | `TEXT` (JSON) | Yes | JSON array of preliminary topic categories matched via multilingual keyword dictionaries (e.g., `["Trade & Supply Chain", "Banking & Finance"]`). |
+| `keyword_topics` | `TEXT` (JSON) | Yes | JSON array of preliminary topic categories matched across `en`/`vi`/`ms`/`id`/`th`/`tl` (e.g., `["Corporate & Business", "Trade & Supply Chain"]`). |
 | `title_en` | `TEXT` | Yes | English headline (populated immediately if `language == 'en'`, or filled by Phase 2 Gemini Flash / fallback translation). |
 | `summary_en` | `TEXT` | Yes | English summary (populated immediately if `language == 'en'`, or filled by Phase 2 Gemini Flash / fallback translation). |
 | `translated_at` | `TEXT` | Yes | ISO 8601 UTC timestamp when the article was translated. |
@@ -26,7 +26,7 @@ Stores deduplicated news items fetched from RSS/Atom feeds across Vietnam (`VN`)
 | `cross_border_score` | `REAL` | Yes | AI/hybrid editorial score (`0.0` to `10.0`) indicating cross-border ASEAN significance (Phase 3). |
 | `bt_relevance_score` | `REAL` | Yes | AI/hybrid editorial score (`0.0` to `10.0`) indicating relevance to *The Business Times* readers (Phase 3). |
 | `affected_countries` | `TEXT` (JSON) | Yes | JSON array of ASEAN-6 and global markets/cities detected in the story (e.g., `["VN", "SG", "JP"]`). |
-| `ai_topic_category` | `TEXT` | Yes | Primary beat classification (`Trade & Supply Chain`, `Banking & Finance`, `Investment & M&A`, `Energy & Commodities`, `Tech & Digital Economy`, `Regional & ASEAN Policy`, or `Local / Domestic Only`). |
+| `ai_topic_category` | `TEXT` | Yes | Primary beat classification (`Trade & Supply Chain`, `Banking & Finance`, `Investment & M&A`, `Corporate & Business`, `Energy & Commodities`, `Tech & Digital Economy`, `Regional & ASEAN Policy`, or `Local / Domestic Only`). |
 | `why_it_matters` | `TEXT` | Yes | One-sentence editorial explanation of the cross-border angle, or `"unknown"` when abstaining on purely domestic stories. |
 | `cluster_id` | `TEXT` | Yes | Story cluster identifier linking semantically related articles across markets (Phase 3). |
 | `full_text` | `TEXT` | Yes | Clean full-article body extracted on demand in the original language when a user clicks to read or pitch the story (Phase 4). |

@@ -91,8 +91,8 @@ flowchart LR
 ### Layer 3: Cross-Border Editorial Scoring & Clustering (`score.py`)
 
 #### A. Multilingual Signal Dictionary & High-Stakes Triggers
-- **Preliminary Categories (`TOPIC_DICTIONARIES`):** `Trade & Supply Chain`, `Banking & Finance`, `Investment & M&A`, `Energy & Commodities`, `Tech & Digital Economy`, and `Regional & ASEAN Policy` across English, Vietnamese, Malay, and Indonesian.
-- **High-Stakes Triggers (`HIGH_STAKES_SIGNALS` & `LIGHTWEIGHT_SIGNALS`):** Includes critical minerals, supply chains, export controls, AI/chips, central bank rates, currency movements, index reviews (`FTSE Russell`, `MSCI`), and cross-border corporate expansion (`venture abroad`, `overseas expansion`, `expand abroad`, `regional expansion`, `cross-border`, `globalisation`, `internationalisation`, `global`, `international`).
+- **Preliminary Categories (`TOPIC_DICTIONARIES`):** `Trade & Supply Chain`, `Banking & Finance`, `Investment & M&A`, `Corporate & Business`, `Energy & Commodities`, `Tech & Digital Economy`, and `Regional & ASEAN Policy` across **English (`en`), Vietnamese (`vi`), Malay (`ms`), Indonesian (`id`), Thai (`th`), and Filipino (`tl`)**.
+- **High-Stakes Triggers (`HIGH_STAKES_SIGNALS` & `LIGHTWEIGHT_SIGNALS` in `collect.py`):** Single shared dictionary of **62 editorial triggers** (with `LIGHTWEIGHT_SIGNALS` derived 1:1 for Vercel serverless live-fetch) covering critical minerals, mining, energy/power/fuel/LNG/green finance, rail & infrastructure, manufacturing/factories, capital markets/equity/M&A/lending/debt, GDP/economic growth, central bank rates, currency movements, index reviews (`FTSE Russell`, `MSCI`), and cross-border corporate expansion (`venture abroad`, `overseas expansion`, `expand abroad`, `regional expansion`, `cross-border`, `globalisation`, `internationalisation`, `global`, `international`).
 
 #### B. Two-Tier Editorial Scoring Engine
 Each article is evaluated on two `0.0 – 10.0` scales (`cross_border_score` and `bt_relevance_score`) plus `affected_countries`, `ai_topic_category` (validated against `ALLOWED_CATEGORIES`), and a one-sentence `why_it_matters`:
@@ -153,7 +153,7 @@ sequenceDiagram
 
 ```text
 asean-news-radar/
-├── collect.py                         # Phase 1: 31-feed RSS ingestion, deduplication & 32-market city/country detection
+├── collect.py                         # Phase 1: 31-feed RSS ingestion, 7-beat EN/VI/MS/ID/TH/FIL tagger, 32-market detection & shared signals
 ├── translate.py                       # Phase 2A: Gemini 3.8 Flash + 429 circuit-breaker fallback translation (vi/ms/id/th)
 ├── embed.py                           # Phase 2B: 384-d SentenceTransformer embeddings & ChromaDB search
 ├── score.py                           # Phase 3: Cross-border scoring, tightened clustering & diagnostics

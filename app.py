@@ -31,6 +31,7 @@ from collect import (
     ASEAN_6_CODES,
     DATA_DIR,
     DB_PATH,
+    LIGHTWEIGHT_SIGNALS,
     add_feed_to_config,
     clean_html_text,
     detect_mentioned_countries,
@@ -553,18 +554,6 @@ def api_update_feed(feed_id: str):
 
     return jsonify({"ok": True, "feed": updated, "validation_msg": msg, "feeds": feeds_list})
 
-
-LIGHTWEIGHT_SIGNALS = {
-    "asean": 2.8, "southeast asia": 2.5, "critical minerals": 3.0, "nickel": 2.4,
-    "lithium": 2.3, "rare earth": 2.5, "export control": 2.5, "chip": 2.1, "gpu": 2.2,
-    "nvidia": 2.0, "tariff": 2.0, "export": 1.6, "import": 1.5, "supply chain": 2.1,
-    "central bank": 2.0, "interest rate": 1.8, "local currencies": 2.5, "singapore": 2.2,
-    "defa": 2.4, "digital economy": 2.0, "fdi": 1.8, "ipo": 1.5, "msci": 2.0,
-    "venture abroad": 3.6, "overseas expansion": 3.6, "expand abroad": 3.4,
-    "regional expansion": 3.4, "cross-border": 3.0, "globalisation": 2.6,
-    "globalization": 2.6, "internationalisation": 2.6, "internationalization": 2.6,
-    "global": 2.0, "international": 2.0,
-}
 
 def score_article_lightweight(art: dict) -> dict:
     """Fast pure-Python cross-border & BT relevance scorer for 4-second Vercel live-fetch."""

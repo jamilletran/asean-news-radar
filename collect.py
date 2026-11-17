@@ -113,8 +113,78 @@ def detect_mentioned_countries(text: str, origin_country: str = "") -> List[str]
                 affected.append(c)
     return affected
 
+
+# Single source of truth for cross-border editorial triggers (used by both score.py and app.py)
+HIGH_STAKES_SIGNALS: Dict[str, Tuple[float, str]] = {
+    # Signal -> (boost, editorial rationale snippet)
+    "critical minerals": (3.2, "ASEAN Critical Minerals Strategy & regional mineral value-chain cooperation"),
+    "minerals": (2.5, "Regional critical minerals processing, mining policy, and supply chain integration"),
+    "mineral": (2.3, "Strategic mineral resource development and cross-border value chain"),
+    "nickel": (2.5, "Southeast Asian nickel processing and EV battery supply chain"),
+    "nikel": (2.5, "Southeast Asian nickel processing and EV battery supply chain"),
+    "lithium": (2.4, "Lithium and battery materials supply chain across ASEAN"),
+    "rare earth": (2.6, "Strategic rare-earth processing and export policy in ASEAN"),
+    "value chain": (2.2, "Regional industrial value-chain upgrading across ASEAN"),
+    "asean": (2.8, "Direct ASEAN regional policy or infrastructure coordination"),
+    "southeast asia": (2.6, "Explicit multi-country Southeast Asian regional development"),
+    "local currencies": (2.6, "Cross-border ASEAN currency settlement and de-dollarisation trend"),
+    "supply chain": (2.2, "Regional supply chain shift affecting ASEAN manufacturers"),
+    "export control": (2.5, "Cross-border export controls and technology trade compliance across ASEAN"),
+    "chip": (2.2, "Semiconductor and AI chip supply chain developments across Southeast Asia"),
+    "gpu": (2.2, "Cross-border AI chip & data-centre export control impact across SEA"),
+    "ftse russell": (2.2, "Global equity index reclassification affecting regional institutional capital flows"),
+    "msci": (2.2, "MSCI index weighting shift impacting ASEAN emerging-market fund allocations"),
+    "export": (1.8, "Cross-border commodity or manufacturing export dynamics"),
+    "import": (1.6, "Regional import dependency and trade balance impact"),
+    "crude oil": (1.8, "Global oil price swing impacting ASEAN energy importers and fiscal subsidies"),
+    "fuel": (1.5, "Regional fuel supply, pricing, and energy subsidy dynamics"),
+    "electricity": (1.6, "Power grid, electricity tariff, and industrial energy supply"),
+    "lng": (1.8, "Liquefied natural gas supply and regional energy security"),
+    "power": (1.4, "Power generation capacity and cross-border energy infrastructure"),
+    "renewable energy": (1.6, "ASEAN green energy transition and grid investment"),
+    "green": (1.5, "Green finance, decarbonisation, and sustainability policy"),
+    "mining": (1.8, "Mining regulation, resource extraction, and mineral exports"),
+    "railway": (1.8, "Regional rail connectivity and cross-border transport infrastructure"),
+    "rails": (1.6, "Railway infrastructure and industrial rail supply chain"),
+    "infrastructure": (1.7, "Major transport, energy, or logistics infrastructure investment"),
+    "factory": (1.6, "Manufacturing plant investment and regional supply chain relocation"),
+    "investment": (1.6, "Cross-border capital deployment and direct investment"),
+    "gdp": (1.8, "Macroeconomic GDP performance and regional growth outlook"),
+    "economic growth": (1.7, "Regional economic growth momentum and policy response"),
+    "equity": (1.5, "Regional equity market flows and corporate capital raising"),
+    "stock": (1.4, "Listed equities and regional stock market sentiment"),
+    "stock market": (1.6, "Regional stock market performance and foreign fund flows"),
+    "capital markets": (1.7, "Capital market reform, liquidity, and cross-border fundraising"),
+    "lending": (1.5, "Bank credit expansion and corporate lending conditions"),
+    "loan": (1.5, "Corporate or sovereign loan financing and credit risk"),
+    "debt": (1.5, "Corporate or sovereign debt issuance and refinancing"),
+    "acquire": (1.8, "Cross-border corporate acquisition and consolidation"),
+    "m&a": (2.0, "Mergers and acquisitions reshaping regional corporate ownership"),
+    "bond": (1.6, "Corporate bond market governance and credit tightening"),
+    "opr": (1.7, "Central bank monetary policy rate decision affecting regional yield differentials"),
+    "ringgit": (1.5, "Malaysian currency stability and regional FX spillover"),
+    "idr": (1.5, "Indonesian Rupiah FX volatility and regional capital market reaction"),
+    "rights issue": (1.3, "Corporate capital raising in regional aviation/industrial sector"),
+    "ipo": (1.5, "Regional equity market listing and investor appetite benchmark"),
+    "airport": (1.6, "Major ASEAN aviation hub infrastructure competing for regional transit traffic"),
+    "e-commerce": (1.5, "Southeast Asian digital economy and cross-border retail platform growth"),
+    "venture abroad": (3.6, "ASEAN corporate cross-border expansion into overseas markets"),
+    "overseas expansion": (3.6, "Regional corporate expansion and cross-border market entry"),
+    "expand abroad": (3.4, "ASEAN enterprises scaling operations internationally"),
+    "regional expansion": (3.4, "Multi-market ASEAN corporate expansion and investment"),
+    "cross-border": (3.0, "Direct cross-border business, trade, or capital flow"),
+    "globalisation": (2.6, "Globalisation strategy and international market integration"),
+    "globalization": (2.6, "Globalisation strategy and international market integration"),
+    "internationalisation": (2.6, "Corporate internationalisation and regional market push"),
+    "internationalization": (2.6, "Corporate internationalisation and regional market push"),
+    "global": (2.0, "Global market dynamics and international corporate strategy"),
+    "international": (2.0, "International business expansion and cross-border trade"),
+}
+
+LIGHTWEIGHT_SIGNALS: Dict[str, float] = {k: v[0] for k, v in HIGH_STAKES_SIGNALS.items()}
+
 # Multilingual keyword dictionaries for preliminary topic & cross-border signal tagging
-# (JournalismAI Week 7: Topic Mapping & Keyword Matching across EN / VI / MS / ID)
+# (Topic Mapping & Keyword Matching across EN / VI / MS / ID / TH / FIL)
 TOPIC_DICTIONARIES: Dict[str, List[str]] = {
     "Trade & Supply Chain": [
         # English
@@ -123,6 +193,10 @@ TOPIC_DICTIONARIES: Dict[str, List[str]] = {
         "xuất khẩu", "nhập khẩu", "thuế quan", "chuỗi cung ứng", "cảng biển", "thương mại",
         # Malay / Indonesian
         "ekspor", "eksport", "impor", "import", "tarif", "rantai pasok", "pelabuhan", "perdagangan",
+        # Thai
+        "ส่งออก", "นำเข้า", "ภาษีศุลกากร", "ห่วงโซ่อุปทาน", "ท่าเรือ", "การค้า",
+        # Filipino / Tagalog
+        "kalakalan", "taripa", "eksport", "angkat", "daungan", "adwana",
     ],
     "Banking & Finance": [
         # English
@@ -131,6 +205,10 @@ TOPIC_DICTIONARIES: Dict[str, List[str]] = {
         "ngân hàng", "lãi suất", "tín dụng", "trái phiếu", "thanh khoản", "tỷ giá", "nhnn",
         # Malay / Indonesian
         "bank sentral", "bank negara", "suku bunga", "kadar faedah", "kredit", "obligasi", "likuiditas", "rupiah", "ringgit",
+        # Thai
+        "ธนาคารกลาง", "อัตราดอกเบี้ย", "สินเชื่อ", "พันธบัตร", "สภาพคล่อง", "ค่าเงินบาท", "ธปท",
+        # Filipino / Tagalog
+        "bangko sentral", "interes", "pautang", "piso", "pondo", "pananalapi",
     ],
     "Investment & M&A": [
         # English
@@ -139,6 +217,22 @@ TOPIC_DICTIONARIES: Dict[str, List[str]] = {
         "vốn fdi", "đầu tư nước ngoài", "mua bán sáp nhập", "cổ phần", "liên doanh", "niêm yết",
         # Malay / Indonesian
         "investasi asing", "pelaburan asing", "akuisisi", "pengambilalihan", "ventura bersama", "saham",
+        # Thai
+        "การลงทุนโดยตรง", "ลงทุนต่างชาติ", "ควบรวมกิจการ", "ซื้อกิจการ", "ร่วมทุน", "หุ้น",
+        # Filipino / Tagalog
+        "pamumuhunan", "dayuhang mamumuhunan", "pagsasanib", "pagbili ng kumpanya", "sapi",
+    ],
+    "Corporate & Business": [
+        # English
+        "corporate", "company", "conglomerate", "enterprise", "earnings", "revenue", "profit", "expansion", "ceo", "listed firm",
+        # Vietnamese
+        "doanh nghiệp", "tập đoàn", "công ty", "doanh thu", "lợi nhuận", "mở rộng", "niêm yết",
+        # Malay / Indonesian
+        "korporat", "korporasi", "perusahaan", "syarikat", "konglomerat", "pendapatan", "keuntungan", "laba", "ekspansi",
+        # Thai
+        "บริษัท", "องค์กร", "ธุรกิจ", "กลุ่มธุรกิจ", "รายได้", "กำไร", "ผลประกอบการ", "ขยายธุรกิจ",
+        # Filipino / Tagalog
+        "korporasyon", "kumpanya", "negosyo", "kita", "tubo", "pagpapalawak",
     ],
     "Energy & Commodities": [
         # English (Energy + Critical Minerals & Value Chain)
@@ -155,6 +249,10 @@ TOPIC_DICTIONARIES: Dict[str, List[str]] = {
         "mineral kritis", "mineral kritikal", "litium", "logam tanah jarang", "nadir bumi",
         "bauksit", "tembaga", "hilirisasi", "tambang", "perlombongan", "energi terbarukan",
         "tenaga suria", "baterai ev", "rantai nilai",
+        # Thai
+        "พลังงาน", "น้ำมัน", "พลังงานหมุนเวียน", "โซลาร์", "แบตเตอรี่", "แร่ธาตุ", "เหมืองแร่", "ข้าว", "ยางพารา",
+        # Filipino / Tagalog
+        "enerhiya", "langis", "pagmimina", "mineral", "bigas", "kuryente",
     ],
     "Tech & Digital Economy": [
         # English
@@ -163,18 +261,26 @@ TOPIC_DICTIONARIES: Dict[str, List[str]] = {
         "trung tâm dữ liệu", "bán dẫn", "trí tuệ nhân tạo", "kinh tế số", "thương mại điện tử",
         # Malay / Indonesian
         "pusat data", "semikonduktor", "ekonomi digital", "e-dagang",
+        # Thai
+        "ศูนย์ข้อมูล", "เซมิคอนดักเตอร์", "ปัญญาประดิษฐ์", "เศรษฐกิจดิจิทัล", "อีคอมเมิร์ซ",
+        # Filipino / Tagalog
+        "teknolohiya", "ekonomiyang digital", "komersiyong elektroniko",
     ],
     "Regional & ASEAN Policy": [
         # English
         "asean", "summit", "declaration", "bilateral", "mou", "cross-border", "policy",
-        "singapore", "vietnam", "malaysia", "indonesia", "philippines", "manila",
+        "singapore", "vietnam", "malaysia", "indonesia", "philippines", "thailand", "manila", "bangkok",
         # Vietnamese
         "đông nam á", "hội nghị cấp cao", "tuyên bố chung", "song phương", "xuyên biên giới",
-        "chính sách", "singapore", "malaysia", "indonesia", "philippines",
+        "chính sách", "singapore", "malaysia", "indonesia", "philippines", "thái lan",
         # Malay / Indonesian
-        "Asia Tenggara", "sidang kemuncak", "ktt asean", "deklarasi", "dua hala",
+        "asia tenggara", "sidang kemuncak", "ktt asean", "deklarasi", "dua hala",
         "lintas batas", "rentas sempadan", "kebijakan", "dasar", "singapura", "vietnam",
-        "malaysia", "indonesia", "filipina",
+        "malaysia", "indonesia", "filipina", "thailand",
+        # Thai
+        "อาเซียน", "เอเชียตะวันออกเฉียงใต้", "การประชุมสุดยอด", "นโยบาย", "ทวิภาคี", "ข้ามพรมแดน", "สิงคโปร์", "ไทย",
+        # Filipino / Tagalog
+        "timog-silangang asya", "patakaran", "kasunduan", "pilipinas", "maynila",
     ],
 }
 
@@ -227,10 +333,17 @@ def match_preliminary_topics(title: str, summary: str) -> List[str]:
     matched = []
     for topic, keywords in TOPIC_DICTIONARIES.items():
         for kw in keywords:
-            pattern = rf"(?<!\w){re.escape(kw.lower())}(?!\w)"
-            if re.search(pattern, combined):
-                matched.append(topic)
-                break
+            kw_low = kw.lower()
+            # Thai script does not use spaces between words; match directly for Thai terms
+            if any("\u0E00" <= ch <= "\u0E7F" for ch in kw_low):
+                if kw_low in combined:
+                    matched.append(topic)
+                    break
+            else:
+                pattern = rf"(?<!\w){re.escape(kw_low)}(?!\w)"
+                if re.search(pattern, combined):
+                    matched.append(topic)
+                    break
     return matched
 
 
