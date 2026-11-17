@@ -558,6 +558,10 @@ LIGHTWEIGHT_SIGNALS = {
     "nvidia": 2.0, "tariff": 2.0, "export": 1.6, "import": 1.5, "supply chain": 2.1,
     "central bank": 2.0, "interest rate": 1.8, "local currencies": 2.5, "singapore": 2.2,
     "defa": 2.4, "digital economy": 2.0, "fdi": 1.8, "ipo": 1.5, "msci": 2.0,
+    "venture abroad": 2.8, "overseas expansion": 2.8, "expand abroad": 2.6,
+    "regional expansion": 2.6, "cross-border": 2.5, "globalisation": 2.4,
+    "globalization": 2.4, "internationalisation": 2.4, "internationalization": 2.4,
+    "global": 2.0, "international": 2.0, "consumer brands": 2.0,
 }
 
 LIGHTWEIGHT_COUNTRIES = {

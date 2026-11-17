@@ -98,6 +98,18 @@ HIGH_STAKES_SIGNALS: Dict[str, Tuple[float, str]] = {
     "airport": (1.6, "Major ASEAN aviation hub infrastructure competing for regional transit traffic"),
     "green passport": (1.8, "EU sustainability compliance affecting ASEAN agricultural exporters"),
     "e-commerce": (1.5, "Southeast Asian digital economy and cross-border retail platform growth"),
+    "venture abroad": (2.8, "ASEAN corporate cross-border expansion into overseas markets"),
+    "overseas expansion": (2.8, "Regional corporate expansion and cross-border market entry"),
+    "expand abroad": (2.6, "ASEAN enterprises scaling operations internationally"),
+    "regional expansion": (2.6, "Multi-market ASEAN corporate expansion and investment"),
+    "cross-border": (2.5, "Direct cross-border business, trade, or capital flow"),
+    "globalisation": (2.4, "Globalisation strategy and international market integration"),
+    "globalization": (2.4, "Globalisation strategy and international market integration"),
+    "internationalisation": (2.4, "Corporate internationalisation and regional market push"),
+    "internationalization": (2.4, "Corporate internationalisation and regional market push"),
+    "global": (2.0, "Global market dynamics and international corporate strategy"),
+    "international": (2.0, "International business expansion and cross-border trade"),
+    "consumer brands": (2.0, "ASEAN consumer brand growth and regional retail expansion"),
 }
 
 
@@ -495,10 +507,18 @@ def score_articles(
                 )
                 time.sleep(0.5)
             except Exception as exc:
-                print(
-                    f"[!] Gemini scoring error ({exc}); using Hybrid Vector + Signal Scorer for batch.",
-                    flush=True,
-                )
+                err_str = str(exc)
+                if "429" in err_str or "Too Many Requests" in err_str:
+                    print(
+                        "[!] Gemini 429 rate-limit hit; switching remaining batches immediately to Hybrid Vector + Signal Scorer.",
+                        flush=True,
+                    )
+                    api_key = None
+                else:
+                    print(
+                        f"[!] Gemini scoring error ({exc}); using Hybrid Vector + Signal Scorer for batch.",
+                        flush=True,
+                    )
 
         for item in batch:
             art_id = item["id"]

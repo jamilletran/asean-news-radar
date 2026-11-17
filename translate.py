@@ -210,7 +210,12 @@ def translate_untranslated_articles(
                 # Respect Gemini free tier (15 RPM)
                 time.sleep(1.0)
             except Exception as exc:
-                print(f"[!] Gemini batch error ({exc}); falling back to free translator for this batch.")
+                err_str = str(exc)
+                if "429" in err_str or "Too Many Requests" in err_str:
+                    print("[!] Gemini 429 rate-limit hit; switching remaining batches immediately to free fallback translator.")
+                    api_key = None
+                else:
+                    print(f"[!] Gemini batch error ({exc}); falling back to free translator for this batch.")
 
         for item in batch:
             art_id = item["id"]
