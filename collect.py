@@ -32,6 +32,87 @@ FEEDS_FILE = BASE_DIR / "feeds.json"
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "articles.db"
 
+ASEAN_6_CODES = ("VN", "MY", "ID", "PH", "TH", "SG")
+
+# Shared country & major city hub dictionary covering all ASEAN-6 (6+ major cities each)
+# plus major regional and global markets worldwide.
+COUNTRY_MENTIONS: Dict[str, List[str]] = {
+    # ASEAN-6 + 6+ major cities/economic hubs per country
+    "VN": [
+        "vietnam", "vietnamese", "dong",
+        "hanoi", "ho chi minh", "hcmc", "da nang", "hai phong", "can tho", "nha trang", "binh duong", "vung tau", "long thanh",
+    ],
+    "MY": [
+        "malaysia", "malaysian", "ringgit", "bursa malaysia", "miti", "bnm",
+        "kuala lumpur", "penang", "george town", "johor bahru", "johor", "ipoh", "kuching", "kota kinabalu", "shah alam", "putrajaya",
+    ],
+    "ID": [
+        "indonesia", "indonesian", "rupiah", "ihsg", "danantara", "bumn", "bi rate",
+        "jakarta", "surabaya", "bandung", "medan", "semarang", "makassar", "batam", "bali", "denpasar", "nusantara",
+    ],
+    "PH": [
+        "philippines", "philippine", "marcos", "pesos", "bsp",
+        "manila", "quezon city", "makati", "cebu", "davao", "iloilo", "clark", "cagayan de oro",
+    ],
+    "TH": [
+        "thailand", "thai", "baht",
+        "bangkok", "chiang mai", "phuket", "pattaya", "chonburi", "rayong", "hat yai", "khon kaen",
+    ],
+    "SG": [
+        "singapore", "singaporean", "mas", "sgx", "temasek", "gic",
+        "changi", "jurong", "tuas", "marina bay", "sentosa", "punggol", "woodlands",
+    ],
+    # Major Asia-Pacific, Americas, Europe & Middle East/Africa markets
+    "CN": ["china", "chinese", "yuan", "renminbi", "beijing", "shanghai", "shenzhen", "guangzhou", "chengdu", "hangzhou", "hong kong"],
+    "JP": ["japan", "japanese", "yen", "tokyo", "osaka", "yokohama", "nagoya"],
+    "KR": ["south korea", "korea", "korean", "seoul", "busan", "incheon"],
+    "TW": ["taiwan", "taiwanese", "taipei", "kaohsiung", "hsinchu"],
+    "IN": ["india", "indian", "rupee", "new delhi", "delhi", "mumbai", "bengaluru", "bangalore", "chennai", "hyderabad"],
+    "AU": ["australia", "australian", "sydney", "melbourne", "brisbane", "perth", "canberra"],
+    "NZ": ["new zealand", "auckland", "wellington"],
+    "US": ["united states", "u.s.", "usa", "america", "american", "dollar", "fed", "federal reserve", "washington", "new york", "san francisco", "silicon valley", "los angeles", "chicago", "wall street", "tariff"],
+    "CA": ["canada", "canadian", "toronto", "vancouver", "ottawa", "montreal"],
+    "UK": ["united kingdom", "britain", "british", "uk", "london", "manchester", "birmingham", "edinburgh", "bank of england"],
+    "EU": ["european union", "europe", "european", "eu", "brussels", "eurozone", "ecb", "green passport"],
+    "DE": ["germany", "german", "berlin", "frankfurt", "munich", "hamburg"],
+    "FR": ["france", "french", "paris", "lyon", "marseille"],
+    "NL": ["netherlands", "dutch", "amsterdam", "rotterdam", "the hague"],
+    "CH": ["switzerland", "swiss", "zurich", "geneva", "basel"],
+    "IT": ["italy", "italian", "rome", "milan"],
+    "ES": ["spain", "spanish", "madrid", "barcelona"],
+    "AE": ["uae", "united arab emirates", "dubai", "abu dhabi"],
+    "SA": ["saudi arabia", "saudi", "riyadh", "jeddah"],
+    "QA": ["qatar", "doha"],
+    "IL": ["israel", "israeli", "tel aviv", "jerusalem"],
+    "TR": ["turkey", "turkiye", "turkish", "istanbul", "ankara"],
+    "RU": ["russia", "russian", "moscow"],
+    "BR": ["brazil", "brazilian", "sao paulo", "rio de janeiro", "brasilia"],
+    "MX": ["mexico", "mexican", "mexico city", "monterrey"],
+    "ZA": ["south africa", "johannesburg", "cape town"],
+}
+
+_COUNTRY_PATTERNS: Dict[str, re.Pattern] = {
+    code: re.compile(
+        "|".join(rf"(?<!\w){re.escape(t)}(?!\w)" for t in terms),
+        flags=re.IGNORECASE,
+    )
+    for code, terms in COUNTRY_MENTIONS.items()
+}
+
+
+def detect_mentioned_countries(text: str, origin_country: str = "") -> List[str]:
+    """Detect origin_country plus any ASEAN-6 or global markets/cities mentioned in text."""
+    affected: List[str] = [origin_country] if origin_country else []
+    lowered = text or ""
+    for code, pat in _COUNTRY_PATTERNS.items():
+        if code not in affected and pat.search(lowered):
+            affected.append(code)
+    if any(p in lowered.lower() for p in ("asean", "southeast asia", "four southeast asian")):
+        for c in ASEAN_6_CODES:
+            if c not in affected:
+                affected.append(c)
+    return affected
+
 # Multilingual keyword dictionaries for preliminary topic & cross-border signal tagging
 # (JournalismAI Week 7: Topic Mapping & Keyword Matching across EN / VI / MS / ID)
 TOPIC_DICTIONARIES: Dict[str, List[str]] = {

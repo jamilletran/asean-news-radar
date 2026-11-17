@@ -33,7 +33,15 @@ import numpy as np
 import pandas as pd
 import requests
 
-from collect import DATA_DIR, DB_PATH, USER_AGENT, init_db
+from collect import (
+    ASEAN_6_CODES,
+    COUNTRY_MENTIONS,
+    DATA_DIR,
+    DB_PATH,
+    USER_AGENT,
+    detect_mentioned_countries,
+    init_db,
+)
 from embed import embed_translated_articles, get_chroma_collection
 from translate import GEMINI_ENDPOINT, GEMINI_MODEL, get_gemini_api_key
 from usage_monitor import record_gemini_response
@@ -47,19 +55,6 @@ ALLOWED_CATEGORIES = [
     "Regional & ASEAN Policy",
     "Local / Domestic Only",
 ]
-
-# Country & cross-border lexical triggers for hybrid scoring & verification
-COUNTRY_MENTIONS: Dict[str, List[str]] = {
-    "VN": ["vietnam", "vietnamese", "hanoi", "ho chi minh", "hcmc", "long thanh", "dong"],
-    "MY": ["malaysia", "malaysian", "kuala lumpur", "ringgit", "bursa malaysia", "miti", "bnm", "johor"],
-    "ID": ["indonesia", "indonesian", "jakarta", "rupiah", "ihsg", "danantara", "bumn", "bi rate"],
-    "PH": ["philippines", "philippine", "manila", "marcos", "pesos", "bsp"],
-    "SG": ["singapore", "singaporean", "mas", "sgx", "temasek", "gic", "changi"],
-    "TH": ["thailand", "thai", "bangkok", "baht"],
-    "CN": ["china", "chinese", "yuan", "beijing"],
-    "US": ["united states", "u.s.", "us ", "dollar", "fed", "washington", "tariff"],
-    "EU": ["eu", "european union", "europe", "green passport"],
-}
 
 HIGH_STAKES_SIGNALS: Dict[str, Tuple[float, str]] = {
     # Signal -> (boost, editorial rationale snippet)
@@ -98,18 +93,17 @@ HIGH_STAKES_SIGNALS: Dict[str, Tuple[float, str]] = {
     "airport": (1.6, "Major ASEAN aviation hub infrastructure competing for regional transit traffic"),
     "green passport": (1.8, "EU sustainability compliance affecting ASEAN agricultural exporters"),
     "e-commerce": (1.5, "Southeast Asian digital economy and cross-border retail platform growth"),
-    "venture abroad": (2.8, "ASEAN corporate cross-border expansion into overseas markets"),
-    "overseas expansion": (2.8, "Regional corporate expansion and cross-border market entry"),
-    "expand abroad": (2.6, "ASEAN enterprises scaling operations internationally"),
-    "regional expansion": (2.6, "Multi-market ASEAN corporate expansion and investment"),
-    "cross-border": (2.5, "Direct cross-border business, trade, or capital flow"),
-    "globalisation": (2.4, "Globalisation strategy and international market integration"),
-    "globalization": (2.4, "Globalisation strategy and international market integration"),
-    "internationalisation": (2.4, "Corporate internationalisation and regional market push"),
-    "internationalization": (2.4, "Corporate internationalisation and regional market push"),
+    "venture abroad": (3.6, "ASEAN corporate cross-border expansion into overseas markets"),
+    "overseas expansion": (3.6, "Regional corporate expansion and cross-border market entry"),
+    "expand abroad": (3.4, "ASEAN enterprises scaling operations internationally"),
+    "regional expansion": (3.4, "Multi-market ASEAN corporate expansion and investment"),
+    "cross-border": (3.0, "Direct cross-border business, trade, or capital flow"),
+    "globalisation": (2.6, "Globalisation strategy and international market integration"),
+    "globalization": (2.6, "Globalisation strategy and international market integration"),
+    "internationalisation": (2.6, "Corporate internationalisation and regional market push"),
+    "internationalization": (2.6, "Corporate internationalisation and regional market push"),
     "global": (2.0, "Global market dynamics and international corporate strategy"),
     "international": (2.0, "International business expansion and cross-border trade"),
-    "consumer brands": (2.0, "ASEAN consumer brand growth and regional retail expansion"),
 }
 
 
@@ -259,21 +253,8 @@ def score_single_hybrid(item: dict) -> dict:
     except Exception:
         kw_topics = []
 
-    # 1. Detect countries mentioned in the text
-    affected = [origin_country]
-    for code, terms in COUNTRY_MENTIONS.items():
-        if code == origin_country:
-            continue
-        for t in terms:
-            if re.search(rf"(?<!\w){re.escape(t)}(?!\w)", text):
-                affected.append(code)
-                break
-
-    # If explicitly about ASEAN / Southeast Asia, connect VN, MY, ID, PH, TH, SG
-    if "asean" in text or "southeast asia" in text or "four southeast asian" in text:
-        for c in ("VN", "MY", "ID", "PH", "TH", "SG"):
-            if c not in affected:
-                affected.append(c)
+    # 1. Detect countries & major cities mentioned in the text
+    affected = detect_mentioned_countries(text, origin_country=origin_country)
 
     # Also include neighbor country if vector similarity across borders is strong (>= 0.45)
     neighbors = item.get("cross_border_neighbors", [])
@@ -298,16 +279,24 @@ def score_single_hybrid(item: dict) -> dict:
             rationales.append(reason)
 
     # 3. Calculate Cross-Border Score (0.0 - 10.0)
+    asean_affected = [c for c in affected if c in ("VN", "MY", "ID", "PH", "TH", "SG")]
     base_cb = 1.5
     if kw_topics:
         base_cb += 1.2 + 0.5 * min(len(kw_topics) - 1, 2)
     if len(affected) > 1:
-        base_cb += 1.8 + 0.6 * min(len(affected) - 2, 3)
+        base_cb += 3.2 + 0.9 * min(len(affected) - 2, 3)
+    if len(asean_affected) >= 2:
+        base_cb += 0.6
     # Semantic similarity contribution from other ASEAN markets
     if max_other_sim >= 0.40:
         base_cb += (max_other_sim - 0.35) * 6.5
 
     cross_border_score = min(9.8, round(base_cb + signal_boost * 0.65, 1))
+    if len(affected) >= 2:
+        floor_cb = 6.8 if len(asean_affected) >= 2 else 6.4
+        if len(affected) >= 3:
+            floor_cb = max(floor_cb, 7.4)
+        cross_border_score = max(cross_border_score, floor_cb)
 
     # 4. Calculate BT Relevance Score (0.0 - 10.0)
     base_bt = 1.8
@@ -315,9 +304,18 @@ def score_single_hybrid(item: dict) -> dict:
         base_bt += 1.5
     if "SG" in affected or bt_sim >= 0.42:
         base_bt += 1.6
+    if len(affected) > 1:
+        base_bt += 2.6 + 0.8 * min(len(affected) - 2, 3)
+    if len(asean_affected) >= 2:
+        base_bt += 0.5
     if bt_sim >= 0.35:
         base_bt += (bt_sim - 0.30) * 5.0
     bt_relevance_score = min(9.8, round(base_bt + signal_boost * 0.70, 1))
+    if len(affected) >= 2:
+        floor_bt = 6.6 if ("SG" in affected or len(asean_affected) >= 2) else 6.2
+        if len(affected) >= 3:
+            floor_bt = max(floor_bt, 7.2)
+        bt_relevance_score = max(bt_relevance_score, floor_bt)
 
     # 5. Determine primary category & apply Explicit Abstention Rule (Week 6)
     if not kw_topics and signal_boost == 0.0 and len(affected) == 1 and max_other_sim < 0.46:

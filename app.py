@@ -28,10 +28,12 @@ from article_reader import (
     get_or_fetch_full_article,
 )
 from collect import (
+    ASEAN_6_CODES,
     DATA_DIR,
     DB_PATH,
     add_feed_to_config,
     clean_html_text,
+    detect_mentioned_countries,
     fetch_single_feed,
     init_db,
     load_feeds,
@@ -558,21 +560,11 @@ LIGHTWEIGHT_SIGNALS = {
     "nvidia": 2.0, "tariff": 2.0, "export": 1.6, "import": 1.5, "supply chain": 2.1,
     "central bank": 2.0, "interest rate": 1.8, "local currencies": 2.5, "singapore": 2.2,
     "defa": 2.4, "digital economy": 2.0, "fdi": 1.8, "ipo": 1.5, "msci": 2.0,
-    "venture abroad": 2.8, "overseas expansion": 2.8, "expand abroad": 2.6,
-    "regional expansion": 2.6, "cross-border": 2.5, "globalisation": 2.4,
-    "globalization": 2.4, "internationalisation": 2.4, "internationalization": 2.4,
-    "global": 2.0, "international": 2.0, "consumer brands": 2.0,
+    "venture abroad": 3.6, "overseas expansion": 3.6, "expand abroad": 3.4,
+    "regional expansion": 3.4, "cross-border": 3.0, "globalisation": 2.6,
+    "globalization": 2.6, "internationalisation": 2.6, "internationalization": 2.6,
+    "global": 2.0, "international": 2.0,
 }
-
-LIGHTWEIGHT_COUNTRIES = {
-    "VN": ["vietnam", "vietnamese", "hanoi", "ho chi minh"],
-    "MY": ["malaysia", "malaysian", "kuala lumpur", "ringgit", "bursa"],
-    "ID": ["indonesia", "indonesian", "jakarta", "rupiah", "ihsg"],
-    "PH": ["philippines", "philippine", "manila", "pesos"],
-    "TH": ["thailand", "thai", "bangkok", "baht"],
-    "SG": ["singapore", "singaporean", "mas", "sgx"],
-}
-
 
 def score_article_lightweight(art: dict) -> dict:
     """Fast pure-Python cross-border & BT relevance scorer for 4-second Vercel live-fetch."""
@@ -582,18 +574,15 @@ def score_article_lightweight(art: dict) -> dict:
     except Exception:
         kw_topics = []
 
-    affected = [art["country"]]
-    for code, terms in LIGHTWEIGHT_COUNTRIES.items():
-        if code != art["country"] and any(t in text for t in terms):
-            affected.append(code)
-    if "asean" in text or "southeast asia" in text:
-        for c in ("VN", "MY", "ID", "PH", "TH", "SG"):
-            if c not in affected:
-                affected.append(c)
+    affected = detect_mentioned_countries(text, origin_country=art["country"])
 
     boost = sum(val for sig, val in LIGHTWEIGHT_SIGNALS.items() if sig in text)
-    cb_score = min(9.8, round(1.8 + (1.4 if kw_topics else 0.0) + max(0, len(affected) - 1) * 1.4 + boost * 0.65, 1))
-    bt_score = min(9.8, round(2.0 + (1.5 if kw_topics else 0.0) + (1.5 if "SG" in affected else 0.0) + boost * 0.65, 1))
+    asean_affected = [c for c in affected if c in ASEAN_6_CODES]
+    cb_score = min(9.8, round(1.8 + (1.4 if kw_topics else 0.0) + max(0, len(affected) - 1) * 2.4 + (0.6 if len(asean_affected) >= 2 else 0.0) + boost * 0.65, 1))
+    bt_score = min(9.8, round(2.0 + (1.5 if kw_topics else 0.0) + (1.5 if "SG" in affected else 0.0) + max(0, len(affected) - 1) * 2.0 + (0.5 if len(asean_affected) >= 2 else 0.0) + boost * 0.65, 1))
+    if len(affected) >= 2:
+        cb_score = max(cb_score, 7.4 if len(affected) >= 3 else (6.8 if len(asean_affected) >= 2 else 6.4))
+        bt_score = max(bt_score, 7.2 if len(affected) >= 3 else (6.6 if ("SG" in affected or len(asean_affected) >= 2) else 6.2))
 
     if not kw_topics and boost == 0.0 and len(affected) == 1:
         cb_score = min(cb_score, 2.0)
