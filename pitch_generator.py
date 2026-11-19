@@ -262,12 +262,6 @@ def build_concise_fallback_pitch(
         lead_for_s1 = max(cluster_articles, key=_s1_scope_score)
     lead_hl = _clean_hl(lead_for_s1)
 
-    # Collect body sentences strictly from cluster articles' full_text_en and summary_en
-    # (never mix external Google News RSS snippets which append publisher names)
-    event_candidates = []
-    discussion_candidates = []
-    seen_all_sents: List[str] = []
-
     sources_to_scan = [
         (a.get("id", str(idx)), _clean_hl(a), _clean_body_block(a.get("full_text_en") or "", _clean_hl(a)), 2)
         for idx, a in enumerate(cluster_articles)
@@ -275,6 +269,20 @@ def build_concise_fallback_pitch(
         (a.get("id", str(idx)) + "_sum", _clean_hl(a), _clean_body_block(a.get("summary_en") or "", _clean_hl(a)), 1)
         for idx, a in enumerate(cluster_articles)
     ]
+
+    event_candidates = []
+    discussion_candidates = []
+    seen_all_sents: List[str] = []
+
+    # Include external live_web_results only if they provide real discussion/insight beyond a bare headline+source
+    for idx, w in enumerate(live_web_results[:3]):
+        w_title = re.sub(r"\s+[-|]\s+[^-|]{2,45}$", "", (w.get("title") or "").strip()).rstrip(".").strip()
+        w_src = (w.get("source") or "").strip()
+        w_snip = _clean_body_block(w.get("snippet") or "", w_title)
+        if w_src:
+            w_snip = re.sub(rf"\s+{re.escape(w_src)}\.?$", "", w_snip, flags=re.I).strip()
+        if w_snip and len(w_snip) >= 55 and w_snip.rstrip(".").lower() != w_title.lower():
+            sources_to_scan.append((f"web_{idx}", w_title, w_snip, 0))
 
     for src_id, own_hl, block, src_priority in sources_to_scan:
         if not block:
