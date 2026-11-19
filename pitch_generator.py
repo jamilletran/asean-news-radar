@@ -119,13 +119,18 @@ def generate_pitch_with_gemini(
 
     prompt = (
         "You are the ASEAN Regional Editor at The Business Times (Singapore). "
-        "Write a concise cross-border story pitch email to regional colleagues based on the cluster of stories and web context below.\n"
-        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 220 words.\n"
+        "Write a concise cross-border pitch email to regional colleagues based on the stories and web context below.\n"
+        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 240 words.\n"
+        "EDITORIAL FOCUS RULE: Every angle MUST focus on The Business Times' ASEAN sweet spot — connecting multiple ASEAN countries (e.g. comparing or linking 2–4 specific ASEAN markets such as VN, MY, ID, PH, TH, SG rather than a single country). Frame significance for ASEAN businesses and investors in general (do NOT narrow it only to Singapore investors).\n"
         "Include these exact 4 short sections in `email_body`:\n"
-        "1. News Summary (2 sentences summarizing what happened across the connected countries)\n"
-        "2. Cross-Border Significance (1-2 sentences on why it matters across borders and for Singapore/BT readers)\n"
-        "3. Suggested Feature & Analytical Angles for The Business Times (3 to 4 distinct bullet points pitching deep-dive feature, analytical, winners-vs-losers, or corporate strategy angles enriched by the broader web context and BT coverage gap)\n"
-        "4. Related Stories Links (bulleted list of the source headlines and their URLs)\n\n"
+        "1. News Summary (1-2 concise sentences summarizing the core news; do NOT state which newspaper or outlet covered what)\n"
+        "2. Cross-Border Significance (1-2 sentences on why it matters across those ASEAN markets for regional businesses and investors)\n"
+        "3. Suggested ASEAN Angles & Multimedia Ideas for The Business Times (4 distinct, story-specific bullet points connecting 2–4 ASEAN markets. Every angle MUST state a clear editorial thesis/question and concrete story idea — NEVER write generic filler like 'compare how companies and regulators are responding' or 'highlight winners vs. losers':\n"
+        "   - Multi-Country BT Feature/Analysis (sharp thesis/tension + specific ASEAN companies, policy, or sector impact)\n"
+        "   - Special Project Blueprint (ONE crisp, story-specific line only — no multi-line breakdown — naming the exact interactive format [Scrollytelling Map / Interactive Scorecard / Policy Impact Matrix], the specific topic/entities, the 3–4 ASEAN countries, and the core regional takeaway)\n"
+        "   - Short Video / Reel (60–90s story-specific explainer with a clear narrative hook across those ASEAN markets)\n"
+        "   - Social Media Visual / Carousel (specific chart/graphic idea naming the exact metrics/comparison across those ASEAN countries))\n"
+        "4. Related Stories & Links (bulleted list embedding each URL into its title text as Markdown `[Headline](URL)`)\n\n"
         "Return strict JSON: {\"subject\": \"...\", \"email_body\": \"...\"}\n\n"
         f"Connected Markets: {json.dumps(affected_countries)}\n"
         f"Cluster Stories: {json.dumps(stories_payload, ensure_ascii=False)}\n"
@@ -190,17 +195,68 @@ def build_concise_fallback_pitch(
     markets_str = "/".join(affected_countries)
     subject = f"Pitch [{markets_str}]: {title_en[:70]}"
 
-    # 1. Short News Summary (2 sentences across cluster stories)
-    other_headlines = [
-        f"{a['country']}'s {a['source_name']} reports \"{re.sub(r' - [A-Za-z0-9 .]+$', '', a.get('title_en') or a['title'])}\""
-        for a in cluster_articles[1:3]
-    ]
-    summary_sentence_1 = f"{lead['country']}'s {lead['source_name']} reports on {title_en}."
-    summary_sentence_2 = (
-        f"In parallel, {'; and '.join(other_headlines)}."
-        if other_headlines
-        else "Regional outlets across ASEAN are tracking similar policy and market shifts."
-    )
+    # 1. Short News Summary (1–2 crisp, non-repetitive sentences, no outlet names)
+    def _clean_hl(art: dict) -> str:
+        t = (art.get("title_en") or art["title"] or "").strip()
+        while True:
+            nt = re.sub(r"\s+[-|]\s+[^-|]{2,45}$", "", t).strip()
+            if nt == t:
+                break
+            t = nt
+        t = re.sub(r"^(ASEAN-\d+|ASEAN\s+202\d|ASEAN\s+Summit(\s+Day\s+\d+)?|Video|DFA)\s*:\s*", "", t, flags=re.I).strip()
+        return t.rstrip(".")
+
+    def _is_redundant(a_text: str, b_text: str) -> bool:
+        wa = set(re.findall(r"[a-z0-9]{2,}", a_text.lower()))
+        wb = set(re.findall(r"[a-z0-9]{2,}", b_text.lower()))
+        if not wa or not wb:
+            return True
+        overlap = len(wa & wb) / max(1, min(len(wa), len(wb)))
+        return overlap >= 0.35
+
+    lead_hl = _clean_hl(lead)
+    lead_sum = re.sub(r"\s+", " ", (lead.get("summary_en") or "").strip())
+    lead_sum = re.sub(r"\s+(Astro Awani|VnExpress|Kontan|Antara|Philstar\.com|Rappler|Nikkei Asia|Bangkok Post|Inquirer\.net)\.?$", "", lead_sum, flags=re.I).strip()
+
+    s1 = f"{lead_hl}."
+    s2 = ""
+    # 1) Check other cluster headlines for a non-redundant second clause (e.g. ", but ...", ", while ...", ", as ...")
+    for other in cluster_articles[1:4]:
+        ohl = _clean_hl(other)
+        m_clause = re.search(r"(?:,\s*(?:but|while|as|amid)|;)\s+(.+)$", ohl, flags=re.I)
+        if m_clause:
+            tail = m_clause.group(1).strip().rstrip(".")
+            if len(tail) >= 12 and not _is_redundant(lead_hl, tail):
+                if re.search(r",\s*but\s+", ohl, flags=re.I):
+                    s2 = f"However, {tail}."
+                else:
+                    s2 = f"{tail[0].upper()}{tail[1:]}."
+                break
+
+    # 2) Otherwise look for a genuinely non-redundant sentence in summary_en, full_text_en, or another headline
+    if not s2:
+        candidate_texts = [lead_sum]
+        full_en = (lead.get("full_text_en") or "").strip()
+        if full_en:
+            cleaned_bullets = " ".join(
+                re.sub(r"^[•\-\*]\s*", "", ln.strip())
+                for ln in full_en.splitlines()
+                if ln.strip() and not ln.strip().startswith("KEY ")
+            )
+            candidate_texts.append(cleaned_bullets)
+        for other in cluster_articles[1:4]:
+            candidate_texts.append(_clean_hl(other) + ".")
+
+        for block in candidate_texts:
+            if not block or s2:
+                break
+            for sent in re.split(r"(?<=[.!?])\s+", block):
+                sent_clean = re.sub(r"^(ASEAN-\d+|ASEAN\s+202\d|Video|DFA)\s*:\s*", "", sent.strip(), flags=re.I)
+                if 28 <= len(sent_clean) <= 220 and not _is_redundant(lead_hl, sent_clean):
+                    s2 = sent_clean if sent_clean.endswith((".", "!", "?")) else f"{sent_clean}."
+                    break
+
+    news_summary = f"{s1} {s2}".strip() if s2 else s1
 
     # 2. Cross-Border Significance
     why_raw = re.sub(
@@ -211,71 +267,108 @@ def build_concise_fallback_pitch(
     )
     why_clean = why_raw.split(" — connects with")[0].strip().rstrip(".")
     significance = (
-        f"{why_clean}. This connects policy, capital flows, and supply-chain decisions across {', '.join(affected_countries)} with direct relevance to Singapore investors."
+        f"{why_clean}. This connects policy, capital flows, and supply-chain decisions across {', '.join(affected_countries)} with direct relevance to businesses and investors across ASEAN."
     )
 
-    # 3. Suggested Feature & Analytical Angles (3–4 tailored deep-dive angles)
-    markets_list = ", ".join(affected_countries[:4])
+    # 3. Suggested ASEAN Angles & Multimedia Ideas (sharp story thesis + ASEAN investor focus + 1-line Special Project Blueprint)
+    asean_focus = [c for c in affected_countries if c in ("VN", "MY", "ID", "PH", "TH", "SG")]
+    for fallback_c in ("MY", "ID", "VN", "TH", "PH", "SG"):
+        if len(asean_focus) >= 3:
+            break
+        if fallback_c not in asean_focus:
+            asean_focus.append(fallback_c)
+    markets_list = ", ".join(asean_focus[:4])
+    non_sg_str = ", ".join([c for c in asean_focus if c != "SG"][:3]) or markets_list
     title_low = title_en.lower()
+    if len(lead_hl) <= 95:
+        topic_focus = lead_hl
+    else:
+        cut = lead_hl[:85].rsplit(" ", 1)[0]
+        while True:
+            nc = re.sub(r"\s+(of|the|a|an|in|on|at|to|for|and|with|by)$", "", cut, flags=re.I).strip(" ,;:-")
+            if nc == cut:
+                break
+            cut = nc
+        topic_focus = cut
 
     if "mineral" in title_low or "nickel" in title_low or "supply chain" in title_low:
         angles = [
-            f"Analytical Deep-Dive (From Raw Ore to EV Hub): Can {markets_list} genuinely move up the critical minerals refining and battery value chain, or do power grids, ESG standards, and processing tech remain bottlenecks?",
-            f"Corporate & Capital Winners vs. Losers: Map which regional miners, smelters, and Singapore-based commodity traders/financiers stand to gain most from harmonized ASEAN mineral rules.",
-            f"Geopolitical Feature (Navigating US-China Supply Chains): How ASEAN resource holders ({', '.join([c for c in affected_countries if c != 'SG'][:3])}) are balancing Chinese processing dominance against Western off-take partnerships.",
-            f"Policy vs. Reality Check: Compare Indonesia's resource nationalism (export bans & hilirisasi) with the Philippines' new investment push — are ASEAN members partners or competitors for the same downstream FDI?",
+            f"Multi-Country Feature (From Raw Ore to EV Hub): Test whether {markets_list} can capture downstream refining margins in {topic_focus} despite power-grid, ESG, and processing bottlenecks.",
+            f"Special Project Blueprint (Scrollytelling Map): Base map of mineral & EV battery hubs across {markets_list} -> country-by-country supply-chain deep-dives on {topic_focus} -> who captures downstream value.",
+            f"Short Video (60–90s Explainer): Compare resource nationalism vs. foreign investor incentives across {non_sg_str} in the race for EV battery supply chains.",
+            f"Social Media Chart Card: Mineral value-chain flow graphic showing where {markets_list} sit from raw mining to refined battery components.",
         ]
     elif "digital economy" in title_low or "defa" in title_low or "e-commerce" in title_low:
         angles = [
-            f"Analytical Feature (Inside ASEAN's $2T Digital Pact): Beyond the summit signing, which cross-border friction points (data localization, customs, QR/FX settlement) will DEFA actually solve first for businesses in {markets_list}?",
-            f"Winners & Losers in Regional Tech: How big regional platforms (Grab, Sea, TikTok Shop) vs. local MSMEs in {', '.join([c for c in affected_countries if c != 'SG'][:3])} are positioning for unified digital trade rules.",
-            f"Singapore Hub Angle: What ASEAN digital trade harmonization means for Singapore-based fintechs, cloud/data-centre operators, and cross-border payment rails.",
-            f"Regulatory Deep-Dive: Compare readiness gaps across {', '.join([c for c in affected_countries if c != 'SG'][:3])} before the pact enters into force in 180 days.",
+            f"Multi-Country Analysis (Digital Integration Reality Check): Unpack which cross-border bottlenecks — data localisation, customs, or QR/FX payments — {topic_focus} actually solves first across {markets_list}.",
+            f"Special Project Blueprint (Interactive Policy Matrix): Side-by-side scorecard on {topic_focus} across {markets_list} -> what unified digital rules unlock first for ASEAN firms and investors.",
+            f"Short Video / Reel: 60-second explainer on how {topic_focus} reshapes competition between regional platforms (Grab, Sea) and local MSMEs across {markets_list}.",
+            f"Social Media Visual Card: Comparative chart ranking digital-trade readiness, e-commerce scale, and fintech adoption across {markets_list}.",
         ]
-    elif "nvidia" in title_low or "ai" in title_low or "gpu" in title_low or "megaspeed" in title_low:
+    elif "ai" in title_low or "gpu" in title_low or "chip" in title_low or "semiconductor" in title_low or "data cent" in title_low:
         angles = [
-            f"Investigative / Analytical Feature: How tightening scrutiny over AI chip flows and GPU supply chains is reshaping data-centre investments across {markets_list}.",
-            f"Market Analysis (AI Boom or Valuation Bubble?): Assess how institutional investors and sovereign funds in Singapore and ASEAN are hedging concentration risk in global AI hardware.",
-            f"Regulatory & Compliance Angle: Compare how authorities in {', '.join([c for c in affected_countries if c != 'SG'][:3])} and Singapore are policing transshipment and export-control compliance.",
-            f"Enterprise Adoption Feature: How ASEAN conglomerates and banks are balancing AI infrastructure spending against near-term ROI pressures.",
+            f"Multi-Country Tech Strategy: Can ASEAN turn AI compute demand into durable tech hubs? Examine how {topic_focus} tests power grids, chip access, and data-centre economics across {markets_list}.",
+            f"Special Project Blueprint (Scrollytelling Map): Base map of SEA data centres across {markets_list} -> country-by-country sections on {topic_focus} with charts/pix -> how curbs reshape SEA’s AI ambition.",
+            f"Short Video (Bureau Explainer): 75-second video showing where AI hardware capex is clustering across {markets_list} and the power/policy bottlenecks investors watch.",
+            f"Social Media Carousel: Data-centre MW capacity and capex chart comparing {markets_list} for regional tech and infrastructure investors.",
         ]
-    elif "currenc" in title_low or "ringgit" in title_low or "rupiah" in title_low or "bank" in title_low:
+    elif any(w in title_low for w in ("south china sea", "code of conduct", "myanmar", "ceasefire", "summit", "trump", "tariff", "apec", "diplom")):
         angles = [
-            f"Analytical Feature (ASEAN's Local-Currency Push): How central bank local-currency settlement across {markets_list} is changing corporate treasury and FX hedging costs.",
-            f"Banking & Fintech Deep-Dive: Which regional banks and cross-border payment players in Singapore and {', '.join([c for c in affected_countries if c != 'SG'][:3])} are capturing volume from intra-ASEAN trade?",
-            f"Macro Comparison: Weigh the limits of de-dollarisation in Southeast Asia when commodity pricing and sovereign debt remain USD-denominated.",
+            f"Multi-Country Geopolitics & Trade Angle: Can ASEAN keep shipping lanes and trade corridors insulated? Examine how businesses and investors in {markets_list} are pricing risk around {topic_focus}.",
+            f"Special Project Blueprint (Interactive Policy Matrix): Track where {markets_list} align or split on {topic_focus} -> trade & maritime exposure map -> what diplomatic sticking points mean for ASEAN dealmaking.",
+            f"Short Video (60–90s Explainer): Break down why the unresolved sticking points in {topic_focus} matter for ASEAN ports, energy routes, and cross-border supply chains.",
+            f"Social Media Stakes Card: Timeline and trade-exposure graphic showing what moved, what stalled, and which ASEAN sectors face the sharpest impact.",
+        ]
+    elif any(w in title_low for w in ("oil", "lng", "fuel", "energy", "power", "electricity", "solar", "green", "gold")):
+        angles = [
+            f"Multi-Country Commodity & Cost Angle: Cheap input or margin squeeze? Examine how {topic_focus} shifts import bills, state subsidies, and producer margins across {markets_list}.",
+            f"Special Project Blueprint (Interactive Scorecard): Commodity & cost-sensitivity tracker across {markets_list} -> which ASEAN airlines, utilities, manufacturers, and miners gain or lose from {topic_focus}.",
+            f"Short Video (60–90s Explainer): Visual breakdown of how {topic_focus} feeds into inflation, consumer purchasing power, and central bank rate expectations in {non_sg_str}.",
+            f"Social Media Chart Card: Side-by-side graphic comparing net importers vs. exporters and investor positioning across {markets_list}.",
+        ]
+    elif any(w in title_low for w in ("currenc", "ringgit", "rupiah", "baht", "bank", "rate", "gdp", "stock", "equity", "m&a", "ipo", "debt", "loan")):
+        angles = [
+            f"Multi-Country Markets & Finance Angle: Diverging rates, shared pressures — unpack how {topic_focus} is shifting borrowing costs, FX hedging, and foreign fund flows across {markets_list}.",
+            f"Special Project Blueprint (Interactive Scorecard): Comparative tracker of policy rates, FX moves, and equity flows around {topic_focus} across {markets_list} -> where investors are rotating next.",
+            f"Short Video Explainer: Quick 60s market briefing on how {topic_focus} affects corporate earnings and credit quality across ASEAN.",
+            f"Social Media Chart Card: Multi-market yield, currency, and valuation scorecard comparing {markets_list} for regional investors.",
         ]
     else:
         bt_context = (
-            f" (advancing beyond recent BT coverage: \"{re.sub(r' - [A-Za-z0-9 .]+$', '', bt_coverage_results[0]['title'])[:50]}\")"
+            f" (building beyond recent BT coverage: \"{re.sub(r' - [A-Za-z0-9 .]+$', '', bt_coverage_results[0]['title'])[:48]}\")"
             if bt_coverage_results
             else ""
         )
+        blueprint_kind = (
+            "Scrollytelling Map"
+            if any(w in title_low for w in ("rail", "port", "factory", "cable", "infrastructure", "abroad", "expansion", "brand", "steel"))
+            else "Interactive Scorecard"
+        )
         angles = [
-            f"Analytical Feature (The Big Picture): Unpack the structural drivers behind this {category.lower()} shift across {markets_list} and what it signals for regional integration{bt_context}.",
-            f"Corporate Winners & Losers: Identify which domestic champions in {', '.join([c for c in affected_countries if c != 'SG'][:3])} and Singapore-listed peers have the highest revenue or capex exposure.",
-            f"Comparative Policy Analysis: Contrast how regulators in {', '.join([c for c in affected_countries if c != 'SG'][:3])} are executing on this policy versus industry expectations on the ground.",
-            f"Singapore Capital & Trade Angle: Examine the spillover for Singapore banks, regional headquarters, and institutional investors financing ASEAN {category.lower()}.",
+            f"Multi-Country Corporate & Strategy Angle: Why ASEAN players are moving across borders — examine the capital, execution, and market-share stakes behind {topic_focus} across {markets_list}{bt_context}.",
+            f"Special Project Blueprint ({blueprint_kind}): Map cross-border footprint and investment corridors behind {topic_focus} across {markets_list} -> country-by-country reporting with charts/pix -> outlook for ASEAN investors.",
+            f"Short Video (60–90s Regional Briefing): On-the-ground story showing how {topic_focus} changes competition for consumers, suppliers, and rivals in {non_sg_str}.",
+            f"Social Media Visual / Carousel: Deal and market-footprint graphic comparing key numbers, partners, and regional competitors across {markets_list}.",
         ]
 
     angles_block = "\n".join(f"• {ang}" for ang in angles[:4])
 
-    # 4. Related Stories' Links
+    # 4. Related Stories & Links (embed links into title text)
     links_lines = [
-        f"• [{a['country']} — {a['source_name']}] {re.sub(r' - [A-Za-z0-9 .]+$', '', a.get('title_en') or a['title'])}\n  {a['link']}"
+        f"• [{a['country']}] [{_clean_hl(a)}]({a['link']})"
         for a in cluster_articles
     ]
     if live_web_results:
         w0 = live_web_results[0]
-        links_lines.append(f"• [Web Background — {w0['source']}] {w0['title']}\n  {w0['link']}")
+        links_lines.append(f"• [Web Background] [{w0['title']}]({w0['link']})")
 
     email_body = (
         f"Hi team,\n\n"
         f"NEWS SUMMARY\n"
-        f"{summary_sentence_1} {summary_sentence_2}\n\n"
+        f"{news_summary}\n\n"
         f"CROSS-BORDER SIGNIFICANCE\n"
         f"{significance}\n\n"
-        f"SUGGESTED FEATURE & ANALYTICAL ANGLES FOR THE BUSINESS TIMES\n"
+        f"SUGGESTED ASEAN ANGLES & MULTIMEDIA IDEAS FOR THE BUSINESS TIMES\n"
         f"{angles_block}\n\n"
         f"RELATED STORIES & LINKS\n"
         + "\n".join(links_lines)
@@ -286,6 +379,59 @@ def build_concise_fallback_pitch(
         "subject": subject,
         "email_body": email_body,
     }
+
+
+def fetch_thematic_country_articles(
+    lead_article: dict, existing_ids: List[str], db_path: Path = DB_PATH, max_extra: int = 2
+) -> List[str]:
+    """Pull 1-2 related stories from other ASEAN-6 markets on the same beat/theme when a cluster has < 3 countries."""
+    if not db_path.exists():
+        return []
+    conn = sqlite3.connect(db_path, timeout=5)
+    conn.row_factory = sqlite3.Row
+    try:
+        lead_cat = lead_article.get("ai_topic_category") or ""
+        lead_tokens = {
+            w for w in re.findall(r"[a-z]{4,}", (lead_article.get("title_en") or "").lower())
+            if w not in {
+                "with", "from", "that", "this", "have", "will", "more", "than", "after",
+                "about", "into", "over", "asean", "asia", "world", "global", "amid", "says",
+            }
+        }
+        rows = conn.execute(
+            """
+            SELECT id, country, title_en, cross_border_score
+            FROM articles
+            WHERE feed_id != 'sg-businesstimes-coverage'
+              AND country IN ('VN', 'MY', 'ID', 'PH', 'TH', 'SG')
+              AND country != ?
+              AND ai_topic_category = ?
+              AND cross_border_score >= 5.5
+            ORDER BY collected_at DESC, cross_border_score DESC
+            LIMIT 40
+            """,
+            (lead_article.get("country", ""), lead_cat),
+        ).fetchall()
+        scored_extra = []
+        used_countries = {lead_article.get("country", "")}
+        for r in rows:
+            if r["id"] in existing_ids or r["country"] in used_countries:
+                continue
+            r_tokens = set(re.findall(r"[a-z]{4,}", (r["title_en"] or "").lower()))
+            overlap = len(lead_tokens & r_tokens)
+            if overlap >= 2:
+                scored_extra.append((overlap, float(r["cross_border_score"] or 0), r["id"], r["country"]))
+        scored_extra.sort(reverse=True)
+        picked = []
+        for _, _, eid, ec in scored_extra:
+            if ec not in used_countries:
+                picked.append(eid)
+                used_countries.add(ec)
+            if len(picked) >= max_extra:
+                break
+        return picked
+    finally:
+        conn.close()
 
 
 def generate_editorial_pitch(
@@ -330,6 +476,16 @@ def generate_editorial_pitch(
         raise ValueError("Could not load cluster articles from database.")
 
     lead_article = cluster_articles[0]
+
+    # Enrich with thematic stories from other ASEAN-6 countries if fewer than 3 markets are represented
+    if len({a["country"] for a in cluster_articles}) < 3:
+        extra_ids = fetch_thematic_country_articles(
+            lead_article, [a["id"] for a in cluster_articles], db_path=db_path, max_extra=2
+        )
+        for eid in extra_ids:
+            extra_art = get_or_fetch_full_article(eid, db_path=db_path)
+            if extra_art:
+                cluster_articles.append(extra_art)
 
     try:
         affected = json.loads(lead_article.get("affected_countries") or "[]")

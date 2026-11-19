@@ -507,15 +507,15 @@
 
   <div class="container">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('feed', this)">📰 All Regional Stories</button>
-      <button class="tab-btn" onclick="switchTab('clusters', this)">🌏 Cross-Border Story Topics</button>
+      <button class="tab-btn active" onclick="switchTab('clusters', this)">🌏 Cross-Border Story Topics</button>
+      <button class="tab-btn" onclick="switchTab('feed', this)">📰 All Regional Stories</button>
       <button class="tab-btn" onclick="switchTab('feeds-admin', this)">⚙️ Manage News Sources</button>
     </div>
 
     <!-- TAB 1: CROSS-BORDER STORY TOPICS -->
-    <div id="tab-clusters" class="hidden">
+    <div id="tab-clusters">
       <p style="margin-bottom:14px; color:var(--muted); font-size:0.92rem;">
-        Stories being covered across two or more ASEAN countries at the same time. Click any headline to view an <strong>English summary of key points</strong>, click <strong>Read Full Original Story</strong> to visit the publisher's webpage, or click <strong>Draft Cross-Border Pitch Email</strong> to prepare a concise (&le;200 words) story pitch for the regional team.
+        Stories being covered across two or more ASEAN countries at the same time. Click any headline to view an <strong>English summary of key points</strong>, click <strong>Read Full Original Story</strong> to visit the publisher's webpage, or click <strong>Draft Cross-Border Pitch Email</strong> to see AI-suggested ASEAN-focused story angles and prepare a concise (&le;240 words) story pitch for the regional team.
       </p>
       <div class="filter-bar">
         <select id="clusterFilterCountry" onchange="applyClusterFilters()">
@@ -547,7 +547,7 @@
     </div>
 
     <!-- TAB 2: RANKED INDIVIDUAL STORIES -->
-    <div id="tab-feed">
+    <div id="tab-feed" class="hidden">
       <div class="filter-bar">
         <select id="filterCountry" onchange="loadRadar()">
           <option value="ALL">All ASEAN Markets (VN / MY / ID / PH / TH)</option>
@@ -1079,11 +1079,14 @@
         <div class="section-label">Email Subject Line</div>
         <input type="text" id="pitchSubjectInput" value="${escapeHtml(p.subject || '')}" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-weight:600;" />
 
+        <div class="section-label">Formatted Pitch Preview (With Embedded Story Links)</div>
+        <div id="pitchHtmlPreview" style="border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; background:#fff; font-size:0.88rem; line-height:1.55; white-space:pre-wrap; margin-bottom:12px;"></div>
+
         <div class="section-label">Draft Email to Regional Team (Editable Before Sending)</div>
-        <textarea id="pitchEmailTextarea" class="pitch-textarea">${escapeHtml(p.email_body || '')}</textarea>
+        <textarea id="pitchEmailTextarea" class="pitch-textarea" oninput="syncPitchPreview()">${escapeHtml(p.email_body || '')}</textarea>
 
         <div class="card-actions" style="margin-top:12px;">
-          <button class="btn btn-gold" onclick="copyPitchEmail()">📋 Copy Email Text</button>
+          <button class="btn btn-gold" onclick="copyPitchEmail()">📋 Copy Formatted Email</button>
           <a class="btn btn-navy" href="${mailtoHref}">📨 Open in Email App</a>
           <span id="copyConfirm" style="color:var(--green); font-size:0.85rem; font-weight:600; align-self:center;"></span>
         </div>
@@ -1093,12 +1096,38 @@
           ${webSourcesHtml || '<li>No additional external links found.</li>'}
         </ul>
       `;
+      syncPitchPreview();
     }
 
-    function copyPitchEmail() {
+    function pitchMarkdownToHtml(txt) {
+      const escaped = escapeHtml(txt || '');
+      return escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--blue); text-decoration:underline;">$1</a>');
+    }
+
+    function syncPitchPreview() {
+      const txt = document.getElementById('pitchEmailTextarea')?.value || '';
+      const prev = document.getElementById('pitchHtmlPreview');
+      if (prev) prev.innerHTML = pitchMarkdownToHtml(txt);
+    }
+
+    async function copyPitchEmail() {
       const txt = document.getElementById('pitchEmailTextarea').value;
-      navigator.clipboard.writeText(txt);
-      document.getElementById('copyConfirm').textContent = '✓ Copied to clipboard!';
+      const html = `<div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; white-space:pre-wrap;">${pitchMarkdownToHtml(txt)}</div>`;
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([html], { type: 'text/html' }),
+              'text/plain': new Blob([txt], { type: 'text/plain' }),
+            })
+          ]);
+        } else {
+          await navigator.clipboard.writeText(txt);
+        }
+      } catch (e) {
+        await navigator.clipboard.writeText(txt);
+      }
+      document.getElementById('copyConfirm').textContent = '✓ Copied with embedded links!';
     }
 
     async function submitNewFeed() {

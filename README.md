@@ -135,8 +135,8 @@ sequenceDiagram
 ```
 
 1. **Newsroom Dashboard (`templates/index.html`, `app.py`):**
-   - **Tab 1 (Default): `📰 All Regional Stories`** — Ranked cross-border stories with country/topic/score filters and **✉️ Draft Pitch Email from Topic** on every `Score 6+` story (even without a cluster).
-   - **Tab 2: `🌏 Cross-Border Story Topics`** — Multi-country story clusters with *Business Times* prior coverage checks.
+   - **Tab 1 (Default): `🌏 Cross-Border Story Topics`** — Multi-country story clusters with *Business Times* prior coverage checks.
+   - **Tab 2: `📰 All Regional Stories`** — Ranked cross-border stories with country/topic/score filters and **✉️ Draft Pitch Email from Topic** on every `Score 6+` story (even without a cluster).
    - **Tab 3: `⚙️ Manage News Sources`** — View, edit, validate, and suggest new RSS feeds.
 2. **4-Second Serverless Live-Fetch (`fast_serverless_refresh()` in `app.py`):**
    - On Vercel's read-only filesystem, clicking **Check for Latest Stories** (`POST /api/refresh`) concurrently fetches all 31 feeds (`ThreadPoolExecutor`), translates & scores new items via `score_article_lightweight()`, and saves the live snapshot to `/tmp`, updating the **Latest update: X ago** timestamp.
