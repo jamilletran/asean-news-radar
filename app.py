@@ -474,7 +474,7 @@ def api_generate_pitch():
                 sq = build_topic_search_query(broad_lead.get("title_en") or broad_lead["title"], broad_lead.get("ai_topic_category") or "")
                 web_res = search_live_web_context(sq, max_results=5)
                 bt_res = search_live_bt_coverage(sq, max_results=3)
-                root_facts = fetch_root_news_fact_online(sq, max_items=4)
+                root_facts = fetch_root_news_fact_online(sq, max_items=6)
                 openai_key = get_openai_api_key()
                 api_key = os.getenv("GEMINI_PITCH_API_KEY", "").strip() or get_gemini_api_key()
                 pitch = None

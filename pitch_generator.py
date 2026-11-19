@@ -61,8 +61,10 @@ def build_topic_search_query(title_en: str, category: str) -> str:
         "the", "and", "for", "with", "that", "this", "from", "into", "over", "after",
         "before", "about", "what", "why", "how", "are", "was", "were", "will", "has",
         "have", "had", "says", "said", "new", "more", "than", "first", "video", "news",
+        "set", "hit", "get", "puts", "put",
     }
-    tokens = [w for w in cleaned.split() if len(w) > 2 and w.lower() not in stop]
+    keep_short = {"us", "ai", "ev", "eu", "uk", "fx", "5g"}
+    tokens = [w for w in cleaned.split() if (len(w) > 2 or w.lower() in keep_short) and w.lower() not in stop]
     core = " ".join(tokens[:7])
     if "asean" not in core.lower() and "southeast asia" not in core.lower():
         core = f"{core} ASEAN"
@@ -111,28 +113,38 @@ def search_live_bt_coverage(query: str, max_results: int = 3) -> List[Dict[str, 
     return search_live_web_context(bt_query, max_results=max_results)
 
 
-def fetch_root_news_fact_online(query: str, max_items: int = 4) -> List[str]:
+def fetch_root_news_fact_online(query: str, max_items: int = 5) -> List[str]:
     """
     Query Bing News RSS for the cluster topic to retrieve clean 1-2 sentence factual
     wire excerpts identifying the root news event (dates, numbers, full country scope).
     """
     if not query.strip():
         return []
-    url = f"https://www.bing.com/news/search?q={quote_plus(query)}&format=rss"
+    queries = [query.strip()]
+    # Add a broader countries-focused query if the primary query is narrow or mentions ASEAN/regional
+    q_no_asean = re.sub(r"\b(asean|regional|economies)\b", "", query, flags=re.I).strip()
+    q_no_asean = re.sub(r"\s+", " ", q_no_asean)
+    if q_no_asean:
+        queries.append(f"{q_no_asean} countries")
+
     excerpts: List[str] = []
-    try:
-        resp = requests.get(url, headers=BROWSER_HEADERS, timeout=(3, 4))
-        if resp.status_code != 200:
-            return []
-        parsed = feedparser.parse(resp.content)
-        for entry in parsed.entries[:max_items]:
-            desc = clean_html_text(entry.get("summary") or entry.get("description") or "")
-            desc = re.sub(r"\s*Read more at [A-Za-z0-9 .]+$", "", desc).strip()
-            if len(desc) >= 45 and desc not in excerpts:
-                excerpts.append(desc)
-    except Exception:
-        pass
-    return excerpts
+    for q in queries:
+        url = f"https://www.bing.com/news/search?q={quote_plus(q)}&format=rss"
+        try:
+            resp = requests.get(url, headers=BROWSER_HEADERS, timeout=(3, 4))
+            if resp.status_code != 200:
+                continue
+            parsed = feedparser.parse(resp.content)
+            for entry in parsed.entries[:max_items]:
+                desc = clean_html_text(entry.get("summary") or entry.get("description") or "")
+                desc = re.sub(r"\s*Read more at [A-Za-z0-9 .]+$", "", desc).strip()
+                if len(desc) >= 45 and desc not in excerpts:
+                    excerpts.append(desc)
+        except Exception:
+            continue
+        if len(excerpts) >= max_items:
+            break
+    return excerpts[:max_items]
 
 
 def get_openai_api_key() -> Optional[str]:
@@ -184,7 +196,7 @@ def build_pitch_prompt(
         "(Bulleted list showing country code and publication name, embedding each URL into its title text as Markdown: `• [Country Code-Publication] [Headline](URL)`)\n\n"
         "Return strict JSON: {\"subject\": \"Pitch [Country/Codes]: <broad regional topic title>\", \"email_body\": \"...\"}\n\n"
         f"Coverage Footprint (where the newspapers are based): {json.dumps(affected_countries)}\n"
-        f"Root News Online Facts: {json.dumps((root_online_facts or [])[:4], ensure_ascii=False)}\n"
+        f"Root News Online Facts: {json.dumps((root_online_facts or [])[:6], ensure_ascii=False)}\n"
         f"Cluster Stories: {json.dumps(stories_payload, ensure_ascii=False)}\n"
         f"Broader Web Context: {json.dumps(live_web_results[:3], ensure_ascii=False)}\n"
         f"Prior BT Coverage: {json.dumps(bt_coverage_results[:2], ensure_ascii=False)}"
@@ -795,7 +807,7 @@ def generate_editorial_pitch(
     )
     live_web_results = search_live_web_context(search_query, max_results=5)
     bt_coverage_results = search_live_bt_coverage(search_query, max_results=3)
-    root_online_facts = fetch_root_news_fact_online(search_query, max_items=4)
+    root_online_facts = fetch_root_news_fact_online(search_query, max_items=6)
 
     openai_key = get_openai_api_key()
     api_key = os.getenv("GEMINI_PITCH_API_KEY", "").strip() or get_gemini_api_key()
