@@ -130,7 +130,7 @@ def generate_pitch_with_gemini(
         "   - Special Project Blueprint (ONE crisp, story-specific line only — no multi-line breakdown — naming the exact interactive format [Scrollytelling Map / Interactive Scorecard / Policy Impact Matrix], the specific topic/entities, the 3–4 ASEAN countries, and the core regional takeaway)\n"
         "   - Short Video / Reel (60–90s story-specific explainer with a clear narrative hook across those ASEAN markets)\n"
         "   - Social Media Visual / Carousel (specific chart/graphic idea naming the exact metrics/comparison across those ASEAN countries))\n"
-        "4. Related Stories & Links (bulleted list embedding each URL into its title text as Markdown `[Headline](URL)`)\n\n"
+        "4. Related Stories & Links (bulleted list showing country code and publication name, embedding each URL into its title text as Markdown: `• [Country Code-Publication] [Headline](URL)`)\n\n"
         "Return strict JSON: {\"subject\": \"...\", \"email_body\": \"...\"}\n\n"
         f"Connected Markets: {json.dumps(affected_countries)}\n"
         f"Cluster Stories: {json.dumps(stories_payload, ensure_ascii=False)}\n"
@@ -353,14 +353,14 @@ def build_concise_fallback_pitch(
 
     angles_block = "\n".join(f"• {ang}" for ang in angles[:4])
 
-    # 4. Related Stories & Links (embed links into title text)
+    # 4. Related Stories & Links (show [Country-Publication] + embed links into title text)
     links_lines = [
-        f"• [{a['country']}] [{_clean_hl(a)}]({a['link']})"
+        f"• [{a['country']}-{a['source_name']}] [{_clean_hl(a)}]({a['link']})"
         for a in cluster_articles
     ]
     if live_web_results:
         w0 = live_web_results[0]
-        links_lines.append(f"• [Web Background] [{w0['title']}]({w0['link']})")
+        links_lines.append(f"• [Web Background-{w0['source']}] [{w0['title']}]({w0['link']})")
 
     email_body = (
         f"Hi team,\n\n"
