@@ -238,12 +238,18 @@ def build_concise_fallback_pitch(
         candidate_texts = [lead_sum]
         full_en = (lead.get("full_text_en") or "").strip()
         if full_en:
-            cleaned_bullets = " ".join(
-                re.sub(r"^[•\-\*]\s*", "", ln.strip())
-                for ln in full_en.splitlines()
-                if ln.strip() and not ln.strip().startswith("KEY ")
-            )
-            candidate_texts.append(cleaned_bullets)
+            cleaned_lines = []
+            for ln in full_en.splitlines():
+                ln_clean = re.sub(r"^[•\-\*]\s*", "", ln.strip())
+                if not ln_clean:
+                    continue
+                if re.match(r"^(KEY\s+|Cross-Border Significance:|Key Headline:|Original Headline:|Source:|Markets:|Topic:)", ln_clean, flags=re.I):
+                    continue
+                if "— connects with" in ln_clean:
+                    continue
+                cleaned_lines.append(ln_clean)
+            if cleaned_lines:
+                candidate_texts.append(" ".join(cleaned_lines))
         for other in cluster_articles[1:4]:
             candidate_texts.append(_clean_hl(other) + ".")
 
