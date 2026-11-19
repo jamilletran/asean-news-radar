@@ -40,7 +40,7 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
     articles_rows = conn.execute(
         """
         SELECT id, feed_id, source_name, country, language,
-               title, summary, title_en, summary_en, full_text, full_text_en,
+               title, summary, title_en, summary_en,
                link, pub_date, collected_at, keyword_topics,
                cross_border_score, bt_relevance_score,
                ROUND((COALESCE(cross_border_score, 0) * 0.55 + COALESCE(bt_relevance_score, 0) * 0.45), 2) AS combined_rank,
@@ -49,7 +49,6 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
         WHERE feed_id != 'sg-businesstimes-coverage'
           AND cross_border_score IS NOT NULL
         ORDER BY pub_date DESC, combined_rank DESC
-        LIMIT 1500
         """
     ).fetchall()
 
@@ -84,7 +83,7 @@ def export_dashboard_snapshot(db_path: Path = DB_PATH, out_file: Path = SNAPSHOT
         extra_cluster_rows = conn.execute(
             f"""
             SELECT id, feed_id, source_name, country, language,
-                   title, summary, title_en, summary_en, full_text, full_text_en,
+                   title, summary, title_en, summary_en,
                    link, pub_date, collected_at, keyword_topics,
                    cross_border_score, bt_relevance_score,
                    ROUND((COALESCE(cross_border_score, 0) * 0.55 + COALESCE(bt_relevance_score, 0) * 0.45), 2) AS combined_rank,

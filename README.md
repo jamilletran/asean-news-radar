@@ -148,7 +148,7 @@ sequenceDiagram
    - Exposes `GET /api/usage` and `POST /api/usage/limits`, surfacing live meters, a top alert banner, editable thresholds in the **📊 Limits** modal, and optional `ALERT_WEBHOOK_URL` notifications.
 5. **Automated 2-Hour Pipeline & Snapshot Persistence (`pipeline.py`, `.github/workflows/radar_cron.yml`):**
    - GitHub Actions runs `pipeline.py` every 2 hours (`17 */2 * * *`) with `pip` and HuggingFace `~/.cache/huggingface` caching.
-   - `seed_db_from_snapshot()` seeds SQLite from `data/dashboard_snapshot.json` on fresh CI runners so articles accumulate across runs, then `export_dashboard_snapshot()` exports up to `1,500` stories + clusters + `data/sample_articles.csv` (`random_state=42`).
+   - `seed_db_from_snapshot()` seeds SQLite from `data/dashboard_snapshot.json` on fresh CI runners so articles accumulate across runs, then `export_dashboard_snapshot()` exports all scored stories (excluding `full_text` to keep the snapshot lightweight for Vercel) + clusters + `data/sample_articles.csv` (`random_state=42`).
 
 ---
 
@@ -170,7 +170,7 @@ asean-news-radar/
 ├── feeds.json                         # Configured RSS feeds across VN, MY, ID, PH, TH, SG
 ├── data/
 │   ├── sample_articles.csv            # Reproducible 50-article sample (random_state=42)
-│   └── dashboard_snapshot.json        # Precomputed snapshot for serverless deployment (up to 1,500 stories)
+│   └── dashboard_snapshot.json        # Lightweight precomputed snapshot for serverless deployment (without full_text)
 ├── .github/workflows/radar_cron.yml   # Scheduled GitHub Actions workflow (17 */2 * * * with HF & pip cache)
 ├── DATA_DICTIONARY.md                 # Complete database schema documentation
 ├── vercel.json                        # Vercel serverless deployment configuration
