@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-11-19T12:55:17.599512+00:00",
+  "generated_at": "2026-11-19T13:45:32.756002+00:00",
   "stats": {
-    "total_articles": 1934,
-    "high_priority_count": 946,
-    "vn_count": 566,
-    "my_count": 174,
-    "id_count": 316,
-    "ph_count": 179,
-    "th_count": 463,
+    "total_articles": 1970,
+    "high_priority_count": 964,
+    "vn_count": 581,
+    "my_count": 176,
+    "id_count": 319,
+    "ph_count": 182,
+    "th_count": 476,
     "sg_count": 236
   },
   "clusters": [
     {
-      "cluster_id": "cluster-157ebea306",
-      "cluster_title": "[PH • SG • TH • VN] Trump says he might meet with North Korea's Kim Jong Un in China",
+      "cluster_id": "cluster-c1abb272ea",
+      "cluster_title": "[ID • PH • SG • TH • VN] Trump's Asia Tour Highlights US Diplomacy with China, North Korea and ASEAN",
       "topic_category": "Tech & Digital Economy",
-      "countries_involved": "[\"PH\", \"SG\", \"TH\", \"VN\"]",
-      "article_ids": "[\"5760576704b65ea77f5fa597\", \"c9cca5c559e06e034baf5f64\", \"6b4ab545f04b6ede560cee79\", \"021f8f80b0bb7e34c0bc99ca\", \"259a2ff3caab8213030ff4cf\"]",
-      "article_count": 5,
+      "countries_involved": "[\"ID\", \"PH\", \"SG\", \"TH\", \"VN\"]",
+      "article_ids": "[\"c9cca5c559e06e034baf5f64\", \"5760576704b65ea77f5fa597\", \"6b4ab545f04b6ede560cee79\", \"021f8f80b0bb7e34c0bc99ca\", \"259a2ff3caab8213030ff4cf\", \"f540b7f0b9338aea40a5c9a2\"]",
+      "article_count": 6,
       "avg_cross_border_score": 9.8,
       "avg_bt_relevance_score": 9.8,
       "combined_rank_score": 11.66,
       "max_pair_similarity": 0.932,
-      "why_cluster_matters": "Parallel tech & digital economy coverage across PH, SG, TH, VN (5 connected stories from Rappler (Business, Governance & Foreign Policy) (PH), The Standard Thailand (Business & Current Affairs) (TH), The Straits Times (Asia & SE Asia Regional) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
-      "bt_prior_coverage": "Related BT coverage: \"Trump lands in China for historic three-way meeting with Xi and Putin\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "why_cluster_matters": "The articles report on former US President Donald Trump's visit to Southeast Asia, including meetings with North Korean leader Kim Jong Un in China and engagements with ASEAN leaders.",
+      "bt_prior_coverage": "Related BT coverage: \"Day 2 of Trump’s Asia tour: Putin’s handshake, fried chicken and high-stakes diplomacy\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-52e6c9639a",
@@ -38,15 +38,15 @@
       "combined_rank_score": 11.59,
       "max_pair_similarity": 0.895,
       "why_cluster_matters": "Parallel regional & asean policy coverage across PH, SG, TH (5 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), Prachachat Turakij (Business & Policy) (TH), Rappler (Business, Governance & Foreign Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
-      "bt_prior_coverage": "Related BT coverage: \"Here’s what Trump, Putin and Xi said at unprecedented sitdown\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "bt_prior_coverage": "Related BT coverage: \"Day 2 of Trump’s Asia tour: Putin’s handshake, fried chicken and high-stakes diplomacy\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-5a3250b036",
       "cluster_title": "[PH • SG • TH] China taps US AI models to train homegrown rivals as chip curbs bite",
       "topic_category": "Tech & Digital Economy",
       "countries_involved": "[\"PH\", \"SG\", \"TH\"]",
-      "article_ids": "[\"a024fb673330e5156d044e01\", \"ea4cacca797e7e5d30b279e7\", \"c35e41a8f751db09e15aee09\", \"fc3e5a68964e3aebaeee18ab\", \"5a7777a006a5e0ce6d757aae\"]",
+      "article_ids": "[\"ea4cacca797e7e5d30b279e7\", \"a024fb673330e5156d044e01\", \"c35e41a8f751db09e15aee09\", \"fc3e5a68964e3aebaeee18ab\", \"5a7777a006a5e0ce6d757aae\"]",
       "article_count": 5,
       "avg_cross_border_score": 9.8,
       "avg_bt_relevance_score": 9.8,
@@ -54,7 +54,7 @@
       "max_pair_similarity": 0.883,
       "why_cluster_matters": "Parallel tech & digital economy coverage across PH, SG, TH (5 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), Nikkei Asia (ASEAN & Asian Business) (SG), Prachachat Turakij (Business & Policy) (TH), Rappler (Business, Governance & Foreign Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"Trump-Xi-Putin talks: US-China relations, AI chips, Iran war among 5 things to watch\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-ee2eab15b8",
@@ -69,7 +69,7 @@
       "max_pair_similarity": 0.839,
       "why_cluster_matters": "Coverage across PH, VN on ASEAN's institutional updates and symbols marking Timor-Leste's full membership in the bloc (2 stories).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-859429cfb3",
@@ -84,7 +84,7 @@
       "max_pair_similarity": 0.837,
       "why_cluster_matters": "Parallel banking & finance coverage across PH, SG (4 connected stories from Philstar The Philippine Star (Business & National Policy) (PH), Rappler (Business, Governance & Foreign Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-44703c1311",
@@ -99,14 +99,14 @@
       "max_pair_similarity": 0.831,
       "why_cluster_matters": "Parallel investment & m&a coverage across ID, PH, SG, TH, VN (5 connected stories from Bangkok Post (Business & Policy) (TH), CNBC Indonesia Market, Ekonomi & Kebijakan (ID), Nikkei Asia (ASEAN & Asian Business) (SG), Rappler (Business, Governance & Foreign Policy) (PH), Tuoi Tre Kinh Doanh & Thoi Su (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Low-profile VCs set for US$100 billion windfall from Anthropic IPO\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-054bbeebbd",
       "cluster_title": "[ID • PH] ASEAN Critical Minerals Strategy & Regional Supply Chain Cooperation",
-      "topic_category": "Energy & Commodities",
+      "topic_category": "Trade & Supply Chain",
       "countries_involved": "[\"ID\", \"PH\"]",
-      "article_ids": "[\"d9924c1c75437b45a8d545e6\", \"de943d5c68a9a2d0f4c580ff\", \"3f8eb4ec07ccc56d9e4dd4b9\", \"267b28bf4362abadb3f1a630\"]",
+      "article_ids": "[\"de943d5c68a9a2d0f4c580ff\", \"d9924c1c75437b45a8d545e6\", \"3f8eb4ec07ccc56d9e4dd4b9\", \"267b28bf4362abadb3f1a630\"]",
       "article_count": 4,
       "avg_cross_border_score": 9.8,
       "avg_bt_relevance_score": 9.8,
@@ -114,7 +114,7 @@
       "max_pair_similarity": 0.804,
       "why_cluster_matters": "Coverage across ID, PH tracks ASEAN leaders' pact to build a regional critical minerals value chain—from mining and refining to EV battery processing (4 stories from Bisnis Indonesia (Ekonomi, Politik & Hilirisasi) (ID), Philippine Daily Inquirer (Business, Policy & ASEAN) (PH), Philippine News Agency PNA (National Policy, Economy & ASEAN) (PH), Republika Ekonomi & Nasional (ID)).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-81b8eb4a94",
@@ -129,7 +129,7 @@
       "max_pair_similarity": 0.748,
       "why_cluster_matters": "Parallel trade & supply chain coverage across SG, TH, VN (4 connected stories from Bangkok Post (Business & Policy) (TH), Matichon (Politics, Economy & Policy) (TH), The Straits Times (Asia & SE Asia Regional) (SG), Tuoi Tre Kinh Doanh & Thoi Su (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Trump hails ‘great’ ties with Xi, downplays Nvidia scandal\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-0628b1af27",
@@ -144,7 +144,7 @@
       "max_pair_similarity": 0.899,
       "why_cluster_matters": "Reports from ID, MY, PH, VN examine the newly signed ASEAN digital economy pact aimed at harmonising cross-border e-commerce, digital payments, and MSME market access (5 stories).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-d39f3cb407",
@@ -159,7 +159,7 @@
       "max_pair_similarity": 0.859,
       "why_cluster_matters": "Parallel regional & asean policy coverage across PH, SG (5 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), Philstar The Philippine Star (Business & National Policy) (PH), Rappler (Business, Governance & Foreign Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-088d687754",
@@ -174,22 +174,22 @@
       "max_pair_similarity": 0.75,
       "why_cluster_matters": "Parallel regional & asean policy coverage across TH, VN (4 connected stories from Nguoi Quan Sat (Markets, Business & Policy) (VN), The Standard Thailand (Business & Current Affairs) (TH), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"China airport greetings show how Xi views Trump, Putin, Takaichi\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-6495d21568",
       "cluster_title": "[SG • TH] Canada and China extend trade deals as Xi meets Carney ahead of APEC summit",
-      "topic_category": "Regional & ASEAN Policy",
+      "topic_category": "Trade & Supply Chain",
       "countries_involved": "[\"SG\", \"TH\"]",
-      "article_ids": "[\"44274fd7553ff75d82296907\", \"b38d975cfd078d1c15c73c14\"]",
+      "article_ids": "[\"b38d975cfd078d1c15c73c14\", \"44274fd7553ff75d82296907\"]",
       "article_count": 2,
       "avg_cross_border_score": 9.8,
       "avg_bt_relevance_score": 9.8,
       "combined_rank_score": 11.23,
       "max_pair_similarity": 0.715,
-      "why_cluster_matters": "Parallel regional & asean policy coverage across SG, TH (2 connected stories from Bangkok Post (Business & Policy) (TH), The Straits Times (Asia & SE Asia Regional) (SG)).",
+      "why_cluster_matters": "Parallel trade & supply chain coverage across SG, TH (2 connected stories from Bangkok Post (Business & Policy) (TH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-6573806852",
@@ -204,7 +204,7 @@
       "max_pair_similarity": 0.73,
       "why_cluster_matters": "Parallel regional & asean policy coverage across PH, SG (2 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong meets leaders of Vietnam, Chile and Peru on Apec sidelines\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-066f5f48f7",
@@ -219,7 +219,7 @@
       "max_pair_similarity": 0.712,
       "why_cluster_matters": "Parallel corporate & business coverage across SG, VN (5 connected stories from Dan Tri Kinh Doanh & Chinh Sach (VN), Nguoi Quan Sat (Markets, Business & Policy) (VN), Nikkei Asia (ASEAN & Asian Business) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong meets leaders of Vietnam, Chile and Peru on Apec sidelines\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-d720bd11f4",
@@ -234,11 +234,11 @@
       "max_pair_similarity": 0.783,
       "why_cluster_matters": "Parallel regional & asean policy coverage across ID, PH (5 connected stories from Bisnis Indonesia (Ekonomi, Politik & Hilirisasi) (ID), Philippine Daily Inquirer (Business, Policy & ASEAN) (PH)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong meets leaders of Vietnam, Chile and Peru on Apec sidelines\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-97409e62af",
-      "cluster_title": "[MY • SG • TH] Trade & Supply Chain Developments Across Malaysia & Singapore & Thailand",
+      "cluster_title": "[MY • SG • TH] US AI chip ban set to hit regional economies",
       "topic_category": "Trade & Supply Chain",
       "countries_involved": "[\"MY\", \"SG\", \"TH\"]",
       "article_ids": "[\"dae4bf8e1232cfdca77f1865\", \"ee5a9a9f976afafd6a136455\", \"d36d35a058ee36df34f02eec\", \"24a93992704861b6b5433086\", \"8efa51a4752505d852ea2d61\"]",
@@ -249,7 +249,7 @@
       "max_pair_similarity": 0.688,
       "why_cluster_matters": "Parallel trade & supply chain coverage across MY, SG, TH (5 connected stories from Bangkok Post (Business & Policy) (TH), Nikkei Asia (ASEAN & Asian Business) (SG), Prachachat Turakij (Business & Policy) (TH), The Edge Malaysia (Business, Markets & Policy) (MY)).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-b775e81a00",
@@ -264,7 +264,7 @@
       "max_pair_similarity": 0.657,
       "why_cluster_matters": "Parallel trade & supply chain coverage across SG, TH (3 connected stories from Bangkok Post (Business & Policy) (TH), Thairath (National News & Policy) (TH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-e77d41a5d1",
@@ -279,7 +279,7 @@
       "max_pair_similarity": 0.712,
       "why_cluster_matters": "Parallel trade & supply chain coverage across SG, VN (2 connected stories from CafeF Kinh Te Vi Mo & Thi Truong (Macro Policy & Markets) (VN), Nikkei Asia (ASEAN & Asian Business) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"Vietnam’s Long Thanh airport hits new snag as airlines seek to delay moving operations\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-88a83e27e3",
@@ -294,7 +294,7 @@
       "max_pair_similarity": 0.633,
       "why_cluster_matters": "Parallel regional & asean policy coverage across PH, TH (2 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), Matichon (Politics, Economy & Policy) (TH)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-1b30dd4b94",
@@ -309,7 +309,7 @@
       "max_pair_similarity": 0.63,
       "why_cluster_matters": "Parallel regional & asean policy coverage across PH, SG (2 connected stories from Nikkei Asia (ASEAN & Asian Business) (SG), Philippine News Agency PNA (National Policy, Economy & ASEAN) (PH)).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-4ac8210bc3",
@@ -324,7 +324,7 @@
       "max_pair_similarity": 0.614,
       "why_cluster_matters": "Parallel tech & digital economy coverage across SG, TH (2 connected stories from Bangkok Post (Business & Policy) (TH), Nikkei Asia (ASEAN & Asian Business) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"S&P 500, Nasdaq open higher as Nvidia forecast eases AI jitters\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-0079eadecb",
@@ -339,7 +339,7 @@
       "max_pair_similarity": 0.608,
       "why_cluster_matters": "Parallel regional & asean policy coverage across SG, VN (2 connected stories from The Straits Times (Asia & SE Asia Regional) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-426d26f948",
@@ -354,7 +354,7 @@
       "max_pair_similarity": 0.695,
       "why_cluster_matters": "Parallel banking & finance coverage across ID, SG (5 connected stories from CNBC Indonesia Market, Ekonomi & Kebijakan (ID), Nikkei Asia (ASEAN & Asian Business) (SG), Republika Ekonomi & Nasional (ID)).",
       "bt_prior_coverage": "Related BT coverage: \"Indonesia passes Bill after 18 years, paving way for recovery of assets linked to corruption, c\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-595a1ee4ae",
@@ -369,22 +369,22 @@
       "max_pair_similarity": 0.678,
       "why_cluster_matters": "Parallel tech & digital economy coverage across MY, TH, VN (5 connected stories from Astro Awani Bisnes & Dasar ASEAN (BM) (MY), The Standard Thailand (Business & Current Affairs) (TH), VnExpress Kinh Doanh (Business) (VN), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
-      "cluster_id": "cluster-e51ab5c367",
-      "cluster_title": "[SG • TH • VN] Leaders of Russia, China and the US held their first trilateral meeting today",
-      "topic_category": "Trade & Supply Chain",
-      "countries_involved": "[\"SG\", \"TH\", \"VN\"]",
-      "article_ids": "[\"6d73c69f61cdbea19b369c72\", \"c2ee5d2ae87c7adc1b7a1ef3\", \"f7a4a4d76e4b82c342ae7e4f\", \"387343ccdcc50c63e2d36778\", \"267ed257c6b9ee130e413777\"]",
+      "cluster_id": "cluster-ce644de221",
+      "cluster_title": "[MY • SG • TH] First time in history World Court rules Myanmar 'Genocide' of Rohingya",
+      "topic_category": "Tech & Digital Economy",
+      "countries_involved": "[\"MY\", \"SG\", \"TH\"]",
+      "article_ids": "[\"1c3c699e9b7b48666850508e\", \"c08fd461f419f82259323a1e\", \"18d1c163187503fdd48afd2c\", \"5989b7d50b71f2e5e2bf0f55\", \"3f739f4717c8efa8e2731648\"]",
       "article_count": 5,
-      "avg_cross_border_score": 9.12,
-      "avg_bt_relevance_score": 9.48,
-      "combined_rank_score": 10.89,
-      "max_pair_similarity": 0.804,
-      "why_cluster_matters": "Parallel trade & supply chain coverage across SG, TH, VN (5 connected stories from Matichon (Politics, Economy & Policy) (TH), Nikkei Asia (ASEAN & Asian Business) (SG), Thairath (National News & Policy) (TH), The Standard Thailand (Business & Current Affairs) (TH), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
-      "bt_prior_coverage": "Related BT coverage: \"Here’s what Trump, Putin and Xi said at unprecedented sitdown\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "avg_cross_border_score": 9.7,
+      "avg_bt_relevance_score": 8.58,
+      "combined_rank_score": 10.92,
+      "max_pair_similarity": 0.862,
+      "why_cluster_matters": "Parallel tech & digital economy coverage across MY, SG, TH (5 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), Matichon (Politics, Economy & Policy) (TH), The Standard Thailand (Business & Current Affairs) (TH), The Straits Times (Asia & SE Asia Regional) (SG)).",
+      "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-65e42fa73b",
@@ -399,7 +399,7 @@
       "max_pair_similarity": 0.611,
       "why_cluster_matters": "Parallel trade & supply chain coverage across MY, TH (2 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), Prachachat Turakij (Business & Policy) (TH)).",
       "bt_prior_coverage": "Related BT coverage: \"Day 2 of Trump’s Asia tour: Putin’s handshake, fried chicken and high-stakes diplomacy\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-f6599faca1",
@@ -414,7 +414,7 @@
       "max_pair_similarity": 0.57,
       "why_cluster_matters": "Parallel banking & finance coverage across ID, TH (2 connected stories from Bangkok Post (Business & Policy) (TH), Kontan Investasi & Kebijakan Nasional (ID)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-8299b8f0ff",
@@ -429,7 +429,22 @@
       "max_pair_similarity": 0.747,
       "why_cluster_matters": "Parallel regional & asean policy coverage across SG, VN (3 connected stories from Thanh Nien Kinh Te &Chinh Tri (VN), The Straits Times (Asia & SE Asia Regional) (SG), VnExpress Kinh Doanh (Business) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Vietnam’s Long Thanh airport hits new snag as airlines seek to delay moving operations\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
+    },
+    {
+      "cluster_id": "cluster-34dec546a3",
+      "cluster_title": "[SG • TH • VN] Leaders of Russia, China and the US held their first trilateral meeting today",
+      "topic_category": "Trade & Supply Chain",
+      "countries_involved": "[\"SG\", \"TH\", \"VN\"]",
+      "article_ids": "[\"6d73c69f61cdbea19b369c72\", \"c2ee5d2ae87c7adc1b7a1ef3\", \"0ff4fd7b20049ce233afc9ca\", \"f7a4a4d76e4b82c342ae7e4f\", \"387343ccdcc50c63e2d36778\"]",
+      "article_count": 5,
+      "avg_cross_border_score": 9.14,
+      "avg_bt_relevance_score": 9.08,
+      "combined_rank_score": 10.72,
+      "max_pair_similarity": 0.804,
+      "why_cluster_matters": "Parallel trade & supply chain coverage across SG, TH, VN (5 connected stories from Matichon (Politics, Economy & Policy) (TH), Nikkei Asia (ASEAN & Asian Business) (SG), The Standard Thailand (Business & Current Affairs) (TH), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
+      "bt_prior_coverage": "Related BT coverage: \"Trump, Xi and Putin hold first-ever three-way talks, discussing nuclear arms and the war in Ukr\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-c7c6315987",
@@ -444,7 +459,7 @@
       "max_pair_similarity": 0.635,
       "why_cluster_matters": "Parallel regional & asean policy coverage across PH, SG (4 connected stories from Philstar The Philippine Star (Business & National Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"Putin and Trump expected to hold bilateral talks at Apec summit\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-c4585f24ca",
@@ -459,7 +474,7 @@
       "max_pair_similarity": 0.681,
       "why_cluster_matters": "Parallel corporate & business coverage across SG, VN (3 connected stories from CafeF Kinh Te Vi Mo & Thi Truong (Macro Policy & Markets) (VN), Nguoi Quan Sat (Markets, Business & Policy) (VN), Nikkei Asia (ASEAN & Asian Business) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"US, Malaysia to strengthen sovereign AI cloud development\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-37dc2bcb46",
@@ -474,7 +489,7 @@
       "max_pair_similarity": 0.658,
       "why_cluster_matters": "Parallel regional & asean policy coverage across PH, SG (3 connected stories from Nikkei Asia (ASEAN & Asian Business) (SG), Philippine News Agency PNA (National Policy, Economy & ASEAN) (PH), Rappler (Business, Governance & Foreign Policy) (PH)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-ba42ffaeea",
@@ -489,7 +504,7 @@
       "max_pair_similarity": 0.732,
       "why_cluster_matters": "Parallel trade & supply chain coverage across SG, TH (5 connected stories from Matichon (Politics, Economy & Policy) (TH), Nikkei Asia (ASEAN & Asian Business) (SG), Prachachat Turakij (Business & Policy) (TH), Thairath (National News & Policy) (TH)).",
       "bt_prior_coverage": "Related BT coverage: \"Malaysia’s October CPI rises 1.9% y/y, slightly lower than forecast\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-f223316aa2",
@@ -504,7 +519,7 @@
       "max_pair_similarity": 0.582,
       "why_cluster_matters": "Parallel tech & digital economy coverage across TH, VN (2 connected stories from Prachachat Turakij (Business & Policy) (TH), Tuoi Tre Kinh Doanh & Thoi Su (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"US, Malaysia to strengthen sovereign AI cloud development\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-f36188f890",
@@ -519,7 +534,7 @@
       "max_pair_similarity": 0.697,
       "why_cluster_matters": "Coverage across ID, MY, PH, SG on proposals to establish a priority pipeline of ASEAN cross-border transport, power grid, and logistics infrastructure projects (6 stories).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-76aa41f14e",
@@ -534,7 +549,7 @@
       "max_pair_similarity": 0.618,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, VN (3 connected stories from Dan Tri Kinh Doanh & Chinh Sach (VN), Utusan Malaysia Ekonomi & Nasional (BM) (MY)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-7268edd835",
@@ -549,14 +564,14 @@
       "max_pair_similarity": 0.772,
       "why_cluster_matters": "Regional coverage across MY, PH, SG on ASEAN leaders' calls for an immediate ceasefire and diplomatic engagement in Myanmar (5 stories).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-95945fc392",
       "cluster_title": "[MY • PH] South China Sea Code of Conduct: ASEAN & China Negotiations",
       "topic_category": "Regional & ASEAN Policy",
       "countries_involved": "[\"MY\", \"PH\"]",
-      "article_ids": "[\"075ad3a00d756cb9c85ce660\", \"44828901810b5a961d805773\", \"d24658862141c50e0d45a0a4\", \"29616c56567cbed0cafc07a8\", \"98f4c34862bbdb7f7dc37a8b\"]",
+      "article_ids": "[\"44828901810b5a961d805773\", \"075ad3a00d756cb9c85ce660\", \"d24658862141c50e0d45a0a4\", \"29616c56567cbed0cafc07a8\", \"98f4c34862bbdb7f7dc37a8b\"]",
       "article_count": 5,
       "avg_cross_border_score": 9.3,
       "avg_bt_relevance_score": 8.62,
@@ -564,7 +579,7 @@
       "max_pair_similarity": 0.74,
       "why_cluster_matters": "Outlets in MY, PH report on ASEAN and China reaching provisional agreement on 80% of the South China Sea Code of Conduct text and maritime security discussions (5 stories).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong meets leaders of Vietnam, Chile and Peru on Apec sidelines\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-117703838a",
@@ -579,7 +594,7 @@
       "max_pair_similarity": 0.806,
       "why_cluster_matters": "Coverage across MY, PH highlighting the 2026 ASEAN Prize awarded at the Manila Summit (3 stories).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-c5e68913fe",
@@ -594,7 +609,7 @@
       "max_pair_similarity": 0.786,
       "why_cluster_matters": "Parallel tech & digital economy coverage across SG, VN (5 connected stories from Nikkei Asia (ASEAN & Asian Business) (SG), The Straits Times (Asia & SE Asia Regional) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Day 2 of Trump’s Asia tour: Putin’s handshake, fried chicken and high-stakes diplomacy\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-c1d3501db5",
@@ -609,7 +624,7 @@
       "max_pair_similarity": 0.637,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, PH (4 connected stories from Astro Awani Bisnes & Dasar ASEAN (BM) (MY), Philippine News Agency PNA (National Policy, Economy & ASEAN) (PH), Philstar The Philippine Star (Business & National Policy) (PH)).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-f1d6dc56b0",
@@ -624,7 +639,7 @@
       "max_pair_similarity": 0.882,
       "why_cluster_matters": "Parallel tech & digital economy coverage across PH, SG (4 connected stories from Rappler (Business, Governance & Foreign Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"Trump pushes for reluctant Xi to curb China’s nuclear arsenal\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-3f6b40bb51",
@@ -639,37 +654,22 @@
       "max_pair_similarity": 0.66,
       "why_cluster_matters": "Parallel trade & supply chain coverage across MY, TH (4 connected stories from Astro Awani Bisnes & Dasar ASEAN (BM) (MY), Matichon (Politics, Economy & Policy) (TH), The Standard Thailand (Business & Current Affairs) (TH)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
-      "cluster_id": "cluster-290fd565cb",
-      "cluster_title": "[PH • VN] 90% of businesses use AI, only 4% achieve expected results",
+      "cluster_id": "cluster-668155087c",
+      "cluster_title": "[MY • TH • VN] AI boom or bubble? Investors confront risks versus rewards",
       "topic_category": "Tech & Digital Economy",
-      "countries_involved": "[\"PH\", \"VN\"]",
-      "article_ids": "[\"e65c583b887763d990e892a3\", \"0fa5dd07015e6471146fb344\", \"17eb7672f3c48fd80ff23a0c\", \"231cdd0ea26c09778de1e59b\"]",
+      "countries_involved": "[\"MY\", \"TH\", \"VN\"]",
+      "article_ids": "[\"5d4369ce0e22eccff5eb5ec1\", \"bea43238e207035d33993116\", \"b04ade745d6c98fb50797b80\", \"5d3fd25343852d9df5ba03f7\"]",
       "article_count": 4,
-      "avg_cross_border_score": 9.3,
-      "avg_bt_relevance_score": 8.93,
-      "combined_rank_score": 10.39,
-      "max_pair_similarity": 0.63,
-      "why_cluster_matters": "Parallel tech & digital economy coverage across PH, VN (4 connected stories from CafeF Kinh Te Vi Mo & Thi Truong (Macro Policy & Markets) (VN), Dan Tri Kinh Doanh & Chinh Sach (VN), Rappler (Business, Governance & Foreign Policy) (PH)).",
-      "bt_prior_coverage": "Related BT coverage: \"US, Malaysia to strengthen sovereign AI cloud development\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
-    },
-    {
-      "cluster_id": "cluster-4cd7a7841f",
-      "cluster_title": "[MY • SG • TH] First time in history World Court rules Myanmar 'Genocide' of Rohingya",
-      "topic_category": "Tech & Digital Economy",
-      "countries_involved": "[\"MY\", \"SG\", \"TH\"]",
-      "article_ids": "[\"18d1c163187503fdd48afd2c\", \"c08fd461f419f82259323a1e\", \"3f739f4717c8efa8e2731648\", \"5989b7d50b71f2e5e2bf0f55\", \"635e19af89c95180c1058505\"]",
-      "article_count": 5,
-      "avg_cross_border_score": 9.02,
-      "avg_bt_relevance_score": 8.16,
-      "combined_rank_score": 10.3,
-      "max_pair_similarity": 0.833,
-      "why_cluster_matters": "Parallel tech & digital economy coverage across MY, SG, TH (5 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), The Standard Thailand (Business & Current Affairs) (TH), The Straits Times (Asia & SE Asia Regional) (SG)).",
-      "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "avg_cross_border_score": 9.05,
+      "avg_bt_relevance_score": 8.55,
+      "combined_rank_score": 10.35,
+      "max_pair_similarity": 0.762,
+      "why_cluster_matters": "Parallel tech & digital economy coverage across MY, TH, VN (4 connected stories from Bangkok Post (Business & Policy) (TH), Nguoi Quan Sat (Markets, Business & Policy) (VN), The Edge Malaysia (Google News RSS) (MY)).",
+      "bt_prior_coverage": "Related BT coverage: \"S&P 500, Nasdaq open higher as Nvidia forecast eases AI jitters\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-9ed6eef355",
@@ -684,7 +684,7 @@
       "max_pair_similarity": 0.648,
       "why_cluster_matters": "Regional commentary across MY, PH assessing structural hurdles, non-tariff barriers, and institutional reform proposals for deeper ASEAN economic integration (2 stories).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-c5bdc59175",
@@ -699,7 +699,7 @@
       "max_pair_similarity": 0.758,
       "why_cluster_matters": "Parallel trade & supply chain coverage across ID, TH, VN (5 connected stories from Bangkok Post (Business & Policy) (TH), Dan Tri Kinh Doanh & Chinh Sach (VN), Kontan Investasi & Kebijakan Nasional (ID), Prachachat Turakij (Business & Policy) (TH)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-5cbbfb6c51",
@@ -714,7 +714,7 @@
       "max_pair_similarity": 0.642,
       "why_cluster_matters": "Parallel regional & asean policy coverage across ID, MY (2 connected stories from Astro Awani Bisnes & Dasar ASEAN (BM) (MY), Bisnis Indonesia (Ekonomi, Politik & Hilirisasi) (ID)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-72e4deef9c",
@@ -728,8 +728,8 @@
       "combined_rank_score": 10.21,
       "max_pair_similarity": 0.608,
       "why_cluster_matters": "Parallel regional & asean policy coverage across ID, PH (2 connected stories from Philstar The Philippine Star (Business & National Policy) (PH), Republika Ekonomi & Nasional (ID)).",
-      "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "bt_prior_coverage": "Related BT coverage: \"Indonesia passes long-awaited Bill on recovery of assets linked to graft, crimes\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-60fbbee57d",
@@ -743,8 +743,8 @@
       "combined_rank_score": 10.2,
       "max_pair_similarity": 0.607,
       "why_cluster_matters": "Parallel tech & digital economy coverage across SG, VN (2 connected stories from Nikkei Asia (ASEAN & Asian Business) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
-      "bt_prior_coverage": "Related BT coverage: \"China’s Xi greets Trump at Shenzhen at airport in rare move\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "bt_prior_coverage": "Related BT coverage: \"PM Wong meets leaders of Vietnam, Chile and Peru on Apec sidelines\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-5c8d24b606",
@@ -759,7 +759,7 @@
       "max_pair_similarity": 0.892,
       "why_cluster_matters": "Parallel investment & m&a coverage across MY, VN (3 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), Nguoi Quan Sat (Markets, Business & Policy) (VN), VnExpress Kinh Doanh (Business) (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-9a1590f5c1",
@@ -774,7 +774,7 @@
       "max_pair_similarity": 0.917,
       "why_cluster_matters": "Parallel corporate & business coverage across MY, PH, SG, TH, VN (5 connected stories from Dan Tri Kinh Doanh & Chinh Sach (VN), Malaysiakini (Politics, Policy & Business - BM) (MY), Nikkei Asia (ASEAN & Asian Business) (SG), Rappler (Business, Governance & Foreign Policy) (PH), Thairath (National News & Policy) (TH)).",
       "bt_prior_coverage": "Related BT coverage: \"Arm CEO Haas approached by Nvidia board’s recruitment firm to replace Jensen Huang\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-073f11a237",
@@ -789,7 +789,22 @@
       "max_pair_similarity": 0.83,
       "why_cluster_matters": "Parallel tech & digital economy coverage across SG, VN (2 connected stories from The Straits Times (Asia & SE Asia Regional) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
+    },
+    {
+      "cluster_id": "cluster-796488648b",
+      "cluster_title": "[PH • VN] 90% of businesses have applied AI, but only 4% have achieved expected results",
+      "topic_category": "Tech & Digital Economy",
+      "countries_involved": "[\"PH\", \"VN\"]",
+      "article_ids": "[\"e65c583b887763d990e892a3\", \"0fa5dd07015e6471146fb344\", \"17eb7672f3c48fd80ff23a0c\", \"0ff9cd8e065a0c65ee01d6c7\", \"231cdd0ea26c09778de1e59b\"]",
+      "article_count": 5,
+      "avg_cross_border_score": 9.1,
+      "avg_bt_relevance_score": 8.46,
+      "combined_rank_score": 10.07,
+      "max_pair_similarity": 0.63,
+      "why_cluster_matters": "Parallel tech & digital economy coverage across PH, VN (5 connected stories from CafeF Kinh Te Vi Mo & Thi Truong (Macro Policy & Markets) (VN), Dan Tri Kinh Doanh & Chinh Sach (VN), Nguoi Quan Sat (Markets, Business & Policy) (VN), Rappler (Business, Governance & Foreign Policy) (PH)).",
+      "bt_prior_coverage": "Related BT coverage: \"US, Malaysia to strengthen sovereign AI cloud development\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-85a3693635",
@@ -804,7 +819,7 @@
       "max_pair_similarity": 0.819,
       "why_cluster_matters": "Parallel regional & asean policy coverage across ID, SG (2 connected stories from Bisnis Indonesia (Ekonomi, Politik & Hilirisasi) (ID), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"Indonesia passes Bill after 18 years, paving way for recovery of assets linked to corruption, c\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-60cb6ff5df",
@@ -819,22 +834,7 @@
       "max_pair_similarity": 0.754,
       "why_cluster_matters": "Reports across PH, SG on ASEAN leaders' calls for economic solidarity and coordinated energy security buffers amid global geopolitical tensions (5 stories).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
-    },
-    {
-      "cluster_id": "cluster-5a6ec941c9",
-      "cluster_title": "[MY • TH • VN] AI boom or bubble? Investors confront risks versus rewards",
-      "topic_category": "Tech & Digital Economy",
-      "countries_involved": "[\"MY\", \"TH\", \"VN\"]",
-      "article_ids": "[\"5d3fd25343852d9df5ba03f7\", \"bea43238e207035d33993116\", \"b04ade745d6c98fb50797b80\"]",
-      "article_count": 3,
-      "avg_cross_border_score": 8.8,
-      "avg_bt_relevance_score": 8.13,
-      "combined_rank_score": 9.86,
-      "max_pair_similarity": 0.681,
-      "why_cluster_matters": "Parallel tech & digital economy coverage across MY, TH, VN (3 connected stories from Bangkok Post (Business & Policy) (TH), Nguoi Quan Sat (Markets, Business & Policy) (VN), The Edge Malaysia (Google News RSS) (MY)).",
-      "bt_prior_coverage": "Related BT coverage: \"S&P 500, Nasdaq open higher as Nvidia forecast eases AI jitters\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-e6a6ccb1d7",
@@ -849,7 +849,7 @@
       "max_pair_similarity": 0.782,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, SG (4 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"Malaysia to review leaked Deutsche Bank 1MDB files, task force official says\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-88264013a6",
@@ -864,7 +864,7 @@
       "max_pair_similarity": 0.924,
       "why_cluster_matters": "Parallel tech & digital economy coverage across PH, SG, TH, VN (5 connected stories from Nguoi Quan Sat (Markets, Business & Policy) (VN), Prachachat Turakij (Business & Policy) (TH), Rappler (Business, Governance & Foreign Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-ca0802987d",
@@ -879,7 +879,7 @@
       "max_pair_similarity": 0.558,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, VN (2 connected stories from Dan Tri Kinh Doanh & Chinh Sach (VN), The Edge Malaysia (Business, Markets & Policy) (MY)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-117c5c59f2",
@@ -894,7 +894,7 @@
       "max_pair_similarity": 0.812,
       "why_cluster_matters": "Reports across MY, VN tracking investigations into Singapore-based Nvidia partner Megaspeed, former executive Alice Huang, and regional subsidiaries (3 stories).",
       "bt_prior_coverage": "Related BT coverage: \"Arm CEO Haas approached by Nvidia board’s recruitment firm to replace Jensen Huang\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-e06f0a2040",
@@ -909,7 +909,7 @@
       "max_pair_similarity": 0.672,
       "why_cluster_matters": "Parallel trade & supply chain coverage across MY, SG, VN (3 connected stories from Berita Harian Bisnes (MY), The Straits Times (Asia & SE Asia Regional) (SG), VnExpress Kinh Doanh (Business) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"PM Wong urges Apec leaders to keep Asia-Pacific from splitting into ‘competing economic blocs’\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-c9ba05d635",
@@ -924,22 +924,37 @@
       "max_pair_similarity": 0.6,
       "why_cluster_matters": "Parallel regional & asean policy coverage across SG, TH, VN (3 connected stories from Matichon (Politics, Economy & Policy) (TH), The Straits Times (Asia & SE Asia Regional) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Trump says he wouldn’t make deals with Putin without Ukraine\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
-      "cluster_id": "cluster-a02b3c8734",
-      "cluster_title": "[PH • TH • VN] The 7-phase campaign helped Ukraine destroy part of the Crimea bridge",
+      "cluster_id": "cluster-262ac024e0",
+      "cluster_title": "[PH • SG • TH • VN] The 7-phase campaign helped Ukraine destroy part of the Crimea bridge",
       "topic_category": "Energy & Commodities",
-      "countries_involved": "[\"PH\", \"TH\", \"VN\"]",
-      "article_ids": "[\"4c54108d10d2533665a469c8\", \"dab1ad1c662ec99991d87a16\", \"1135953ec75c214c380062ee\", \"d20347411f378513b005fee9\", \"50731f209633ae53d59ab162\"]",
+      "countries_involved": "[\"PH\", \"SG\", \"TH\", \"VN\"]",
+      "article_ids": "[\"4c54108d10d2533665a469c8\", \"dab1ad1c662ec99991d87a16\", \"1135953ec75c214c380062ee\", \"008a14a2176756e751e605f3\", \"d20347411f378513b005fee9\"]",
       "article_count": 5,
       "avg_cross_border_score": 8.56,
       "avg_bt_relevance_score": 7.8,
       "combined_rank_score": 9.66,
       "max_pair_similarity": 0.723,
-      "why_cluster_matters": "Parallel energy & commodities coverage across PH, TH, VN (5 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), Nguoi Quan Sat (Markets, Business & Policy) (VN), Thairath (National News & Policy) (TH), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
-      "bt_prior_coverage": "Related BT coverage: \"Trump meets Putin for first time in 15 months, talks Ukraine\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "why_cluster_matters": "Parallel energy & commodities coverage across PH, SG, TH, VN (5 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), Thairath (National News & Policy) (TH), The Straits Times (Asia & SE Asia Regional) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
+      "bt_prior_coverage": "Related BT coverage: \"Trump says he wouldn’t make deals with Putin without Ukraine\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
+    },
+    {
+      "cluster_id": "cluster-4b5e01b65a",
+      "cluster_title": "[SG • VN] General Secretary and President To Lam meets President Trump",
+      "topic_category": "Trade & Supply Chain",
+      "countries_involved": "[\"SG\", \"VN\"]",
+      "article_ids": "[\"672ff764a66d26fea3e09003\", \"e32c03ab3562c2e351aadb58\"]",
+      "article_count": 2,
+      "avg_cross_border_score": 7.9,
+      "avg_bt_relevance_score": 9.05,
+      "combined_rank_score": 9.62,
+      "max_pair_similarity": 0.604,
+      "why_cluster_matters": "Parallel trade & supply chain coverage across SG, VN (2 connected stories from Nikkei Asia (ASEAN & Asian Business) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
+      "bt_prior_coverage": "Related BT coverage: \"PM Wong meets leaders of Vietnam, Chile and Peru on Apec sidelines\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-375c14ebe6",
@@ -954,14 +969,14 @@
       "max_pair_similarity": 0.629,
       "why_cluster_matters": "Parallel banking & finance coverage across ID, VN (4 connected stories from CNBC Indonesia Market, Ekonomi & Kebijakan (ID), Dan Tri Kinh Doanh & Chinh Sach (VN), Tuoi Tre Kinh Doanh & Thoi Su (VN), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-d34a199465",
       "cluster_title": "[ID • SG] Inspector General Eko Hadi Santoso Fired by the National Police in the Presidentia",
       "topic_category": "Regional & ASEAN Policy",
       "countries_involved": "[\"ID\", \"SG\"]",
-      "article_ids": "[\"6cf09d90334e455bec25e60d\", \"e310b3cedfcb7eff02dd7d27\"]",
+      "article_ids": "[\"e310b3cedfcb7eff02dd7d27\", \"6cf09d90334e455bec25e60d\"]",
       "article_count": 2,
       "avg_cross_border_score": 8.55,
       "avg_bt_relevance_score": 7.7,
@@ -969,7 +984,7 @@
       "max_pair_similarity": 0.686,
       "why_cluster_matters": "Parallel regional & asean policy coverage across ID, SG (2 connected stories from Bisnis Indonesia (Ekonomi, Politik & Hilirisasi) (ID), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-37355b9a2f",
@@ -984,7 +999,7 @@
       "max_pair_similarity": 0.625,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, VN (2 connected stories from Utusan Malaysia Ekonomi & Nasional (BM) (MY), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-004648857f",
@@ -999,7 +1014,7 @@
       "max_pair_similarity": 0.885,
       "why_cluster_matters": "Parallel tech & digital economy coverage across PH, SG (3 connected stories from Philstar The Philippine Star (Business & National Policy) (PH), Rappler (Business, Governance & Foreign Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-5c461e5271",
@@ -1014,7 +1029,7 @@
       "max_pair_similarity": 0.727,
       "why_cluster_matters": "Parallel energy & commodities coverage across MY, SG (2 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-a917929833",
@@ -1029,7 +1044,7 @@
       "max_pair_similarity": 0.57,
       "why_cluster_matters": "Parallel corporate & business coverage across TH, VN (2 connected stories from CafeF Kinh Te Vi Mo & Thi Truong (Macro Policy & Markets) (VN), Prachachat Turakij (Business & Policy) (TH)).",
       "bt_prior_coverage": "Related BT coverage: \"Low-profile VCs set for US$100 billion windfall from Anthropic IPO\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-26d34102c8",
@@ -1043,8 +1058,8 @@
       "combined_rank_score": 9.33,
       "max_pair_similarity": 0.589,
       "why_cluster_matters": "Parallel banking & finance coverage across ID, VN (2 connected stories from Republika Ekonomi & Nasional (ID), Tuoi Tre Kinh Doanh (VN)).",
-      "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "bt_prior_coverage": "Related BT coverage: \"Indonesia passes long-awaited Bill on recovery of assets linked to graft, crimes\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-7a29908a21",
@@ -1059,7 +1074,7 @@
       "max_pair_similarity": 0.721,
       "why_cluster_matters": "Parallel regional & asean policy coverage across SG, VN (2 connected stories from CafeF Kinh Te Vi Mo & Thi Truong (Macro Policy & Markets) (VN), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-f24571163b",
@@ -1073,8 +1088,8 @@
       "combined_rank_score": 9.28,
       "max_pair_similarity": 0.571,
       "why_cluster_matters": "Parallel regional & asean policy coverage across SG, TH (3 connected stories from Thairath (National News & Policy) (TH), The Straits Times (Asia & SE Asia Regional) (SG)).",
-      "bt_prior_coverage": "Related BT coverage: \"Indonesia passes Bill after 18 years, paving way for recovery of assets linked to corruption, c\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "bt_prior_coverage": "Related BT coverage: \"Indonesia passes long-awaited Bill on recovery of assets linked to graft, crimes\"",
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-9f314ab441",
@@ -1089,7 +1104,7 @@
       "max_pair_similarity": 0.687,
       "why_cluster_matters": "Parallel trade & supply chain coverage across MY, PH (2 connected stories from Astro Awani Bisnes & Dasar ASEAN (BM) (MY), Philstar The Philippine Star (Business & National Policy) (PH)).",
       "bt_prior_coverage": "Related BT coverage: \"US-based Cequence Security opens Singapore office as it eyes Asia-Pacific growth\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-643871798a",
@@ -1104,7 +1119,7 @@
       "max_pair_similarity": 0.889,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, SG (5 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-242f42e528",
@@ -1119,7 +1134,7 @@
       "max_pair_similarity": 0.681,
       "why_cluster_matters": "Parallel energy & commodities coverage across PH, TH, VN (5 connected stories from Dan Tri Kinh Doanh & Chinh Sach (VN), Philstar The Philippine Star (Business & National Policy) (PH), Thairath (National News & Policy) (TH), Thanh Nien Kinh Te &Chinh Tri (VN), Tuoi Tre Kinh Doanh & Thoi Su (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-7d94b49fe3",
@@ -1134,7 +1149,7 @@
       "max_pair_similarity": 0.703,
       "why_cluster_matters": "Parallel tech & digital economy coverage across SG, VN (2 connected stories from Nikkei Asia (ASEAN & Asian Business) (SG), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"China airport greetings show how Xi views Trump, Putin, Takaichi\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-eb0d8076ee",
@@ -1149,7 +1164,7 @@
       "max_pair_similarity": 0.736,
       "why_cluster_matters": "Parallel tech & digital economy coverage across PH, VN (5 connected stories from Rappler (Business, Governance & Foreign Policy) (PH), VnExpress Kinh Doanh (Business) (VN), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Nuclear arms and ending wars in Iran and Ukraine will top the agenda at Trump-Xi-Putin meeting\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-d87396b42f",
@@ -1164,7 +1179,7 @@
       "max_pair_similarity": 0.691,
       "why_cluster_matters": "Parallel tech & digital economy coverage across SG, VN (5 connected stories from Dan Tri Kinh Doanh (VN), Nikkei Asia (ASEAN & Asian Business) (SG), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-41128cfbd9",
@@ -1179,7 +1194,7 @@
       "max_pair_similarity": 0.722,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, SG (4 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-098f7e6062",
@@ -1194,7 +1209,7 @@
       "max_pair_similarity": 0.557,
       "why_cluster_matters": "Parallel corporate & business coverage across ID, TH (3 connected stories from CNBC Indonesia Market, Ekonomi & Kebijakan (ID), Prachachat Turakij (Business & Policy) (TH), Republika Ekonomi & Nasional (ID)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-d465b5677d",
@@ -1209,7 +1224,7 @@
       "max_pair_similarity": 0.558,
       "why_cluster_matters": "Parallel trade & supply chain coverage across ID, TH (2 connected stories from CNBC Indonesia Market, Ekonomi & Kebijakan (ID), Prachachat Turakij (Business & Policy) (TH)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-e3071e9898",
@@ -1224,7 +1239,7 @@
       "max_pair_similarity": 0.92,
       "why_cluster_matters": "Market reports across ID, TH, VN tracking revised institutional gold price projections and regional safe-haven demand (5 stories).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-1b7230f33f",
@@ -1239,7 +1254,7 @@
       "max_pair_similarity": 0.559,
       "why_cluster_matters": "Parallel banking & finance coverage across ID, VN (4 connected stories from Bisnis Indonesia (Ekonomi, Politik & Hilirisasi) (ID), Dan Tri Kinh Doanh & Chinh Sach (VN), Thanh Nien Kinh Te &Chinh Tri (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-8b24576b83",
@@ -1254,7 +1269,7 @@
       "max_pair_similarity": 0.772,
       "why_cluster_matters": "Parallel investment & m&a coverage across ID, MY, TH, VN (5 connected stories from Dan Tri Kinh Doanh (VN), Kontan Investasi & Kebijakan Nasional (ID), Prachachat Turakij (Business & Policy) (TH), The Edge Malaysia (Business, Markets & Policy) (MY)).",
       "bt_prior_coverage": "Related BT coverage: \"Malaysia’s October CPI rises 1.9% y/y, slightly lower than forecast\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-958843f990",
@@ -1269,11 +1284,11 @@
       "max_pair_similarity": 0.656,
       "why_cluster_matters": "Parallel trade & supply chain coverage across SG, VN (3 connected stories from Nguoi Quan Sat (Markets, Business & Policy) (VN), Nikkei Asia (ASEAN & Asian Business) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-7c691ea194",
-      "cluster_title": "[TH • VN] Oil prices today (18 Nov. '26) Check the latest diesel-gasohol prices.",
+      "cluster_title": "[TH • VN] Regional Fuel Price Updates Across Thailand and Vietnam",
       "topic_category": "Energy & Commodities",
       "countries_involved": "[\"TH\", \"VN\"]",
       "article_ids": "[\"e97c11f802b37708866d9090\", \"3338887e5a5f562863fc307f\", \"9ad52ccfb4e2dfb3a776a8d7\"]",
@@ -1282,9 +1297,9 @@
       "avg_bt_relevance_score": 7.0,
       "combined_rank_score": 8.62,
       "max_pair_similarity": 0.554,
-      "why_cluster_matters": "Parallel energy & commodities coverage across TH, VN (3 connected stories from Prachachat Turakij (Business & Policy) (TH), VnExpress Kinh Doanh (Business) (VN)).",
+      "why_cluster_matters": "The pieces provide daily updates on oil, diesel‑gasohol and gasoline prices in Thailand and Vietnam.",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-a27fd503ab",
@@ -1299,11 +1314,11 @@
       "max_pair_similarity": 0.625,
       "why_cluster_matters": "Parallel investment & m&a coverage across ID, VN (5 connected stories from CNBC Indonesia Market, Ekonomi & Kebijakan (ID), CafeF Kinh Te Vi Mo & Thi Truong (Macro Policy & Markets) (VN), CafeF Thi Truong (VN), Kontan Investasi (ID)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-4ff4e53ab8",
-      "cluster_title": "[ID • TH] Cyber ​​Threats Increase, Insurance Industry Demanded to Strengthen Customer Data",
+      "cluster_title": "[ID • TH] AI‑Driven Cyber Threats Target Insurance Sector in Indonesia and Thailand",
       "topic_category": "Corporate & Business",
       "countries_involved": "[\"ID\", \"TH\"]",
       "article_ids": "[\"9256d859f74d60e124ff8c21\", \"8888274e2c676d5bbbc2489c\"]",
@@ -1312,9 +1327,9 @@
       "avg_bt_relevance_score": 6.7,
       "combined_rank_score": 8.55,
       "max_pair_similarity": 0.552,
-      "why_cluster_matters": "Parallel corporate & business coverage across ID, TH (2 connected stories from Prachachat Turakij (Business & Policy) (TH), Republika Ekonomi & Nasional (ID)).",
+      "why_cluster_matters": "The reports highlight increasing AI‑powered cyber attacks on insurers and a joint effort with OIC‑Bank to strengthen data security.",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-1f8ac16aab",
@@ -1329,7 +1344,7 @@
       "max_pair_similarity": 0.685,
       "why_cluster_matters": "Parallel trade & supply chain coverage across SG, VN (3 connected stories from Dan Tri Kinh Doanh & Chinh Sach (VN), Nikkei Asia (ASEAN & Asian Business) (SG), VnExpress Kinh Doanh (Business) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Malaysia’s October CPI rises 1.9% y/y, slightly lower than forecast\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-c6ae28be40",
@@ -1344,11 +1359,11 @@
       "max_pair_similarity": 0.613,
       "why_cluster_matters": "Parallel energy & commodities coverage across MY, SG (2 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-5dd7c2eae6",
-      "cluster_title": "[ID • VN] Hot: The US attacked Iran's strategic island, oil prices increased",
+      "cluster_title": "[ID • VN] US‑Iran Tensions Escalate, Impacting Oil Markets in Indonesia and Vietnam",
       "topic_category": "Energy & Commodities",
       "countries_involved": "[\"ID\", \"VN\"]",
       "article_ids": "[\"c39f51fa49e4b353999f4fc3\", \"47f9eef5fb916faf591ae3d3\"]",
@@ -1357,9 +1372,9 @@
       "avg_bt_relevance_score": 6.5,
       "combined_rank_score": 7.88,
       "max_pair_similarity": 0.553,
-      "why_cluster_matters": "Parallel energy & commodities coverage across ID, VN (2 connected stories from CNBC Indonesia Market, Ekonomi & Kebijakan (ID), Nguoi Quan Sat (Markets, Business & Policy) (VN)).",
+      "why_cluster_matters": "The articles describe recent military clashes between the United States and Iran, noting rising oil prices and regional instability.",
       "bt_prior_coverage": "Related BT coverage: \"Trump-Xi-Putin talks: US-China relations, AI chips, Iran war among 5 things to watch\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-a09c48186e",
@@ -1374,11 +1389,11 @@
       "max_pair_similarity": 0.58,
       "why_cluster_matters": "Parallel tech & digital economy coverage across MY, TH (2 connected stories from Berita Harian Bisnes & Nasional (MY), Matichon (Politics, Economy & Policy) (TH)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-b2ca9243c7",
-      "cluster_title": "[TH • VN] Messi has a rift with the Argentine Football Federation",
+      "cluster_title": "[TH • VN] Messi's National Team Rift Sparks Regional Football Discussion",
       "topic_category": "Trade & Supply Chain",
       "countries_involved": "[\"TH\", \"VN\"]",
       "article_ids": "[\"1b9abcd347448c09b03d37f9\", \"9fad484332ef03f6516c734e\"]",
@@ -1387,9 +1402,9 @@
       "avg_bt_relevance_score": 6.6,
       "combined_rank_score": 7.82,
       "max_pair_similarity": 0.555,
-      "why_cluster_matters": "Parallel trade & supply chain coverage across TH, VN (2 connected stories from Matichon (Politics, Economy & Policy) (TH), VnExpress Kinh Doanh (Business) (VN)).",
+      "why_cluster_matters": "The articles report on Messi's strained relationship with the Argentine Football Federation and his desire to play without pressure as a potential successor.",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-4629988d97",
@@ -1404,7 +1419,7 @@
       "max_pair_similarity": 0.671,
       "why_cluster_matters": "Parallel energy & commodities coverage across SG, TH (5 connected stories from Matichon (Politics, Economy & Policy) (TH), Prachachat Turakij (Business & Policy) (TH), The Standard Thailand (Business & Current Affairs) (TH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-2e037a1438",
@@ -1419,7 +1434,7 @@
       "max_pair_similarity": 0.612,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, TH (4 connected stories from Berita Harian Bisnes & Nasional (MY), Matichon (Politics, Economy & Policy) (TH), Thairath (National News & Policy) (TH), The Edge Malaysia (Business, Markets & Policy) (MY)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-d0d4df58a8",
@@ -1434,7 +1449,7 @@
       "max_pair_similarity": 0.645,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, SG (2 connected stories from Nikkei Asia (ASEAN & Asian Business) (SG), Utusan Malaysia Ekonomi & Nasional (BM) (MY)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-a25f804fd6",
@@ -1449,7 +1464,7 @@
       "max_pair_similarity": 0.803,
       "why_cluster_matters": "Parallel energy & commodities coverage across MY, SG (3 connected stories from Malaysiakini (Politics, Policy & Business - BM) (MY), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-fafebe0240",
@@ -1464,7 +1479,7 @@
       "max_pair_similarity": 0.617,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, VN (2 connected stories from Berita Harian Bisnes (MY), Nguoi Quan Sat (Markets, Business & Policy) (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-7ded4909cd",
@@ -1479,7 +1494,7 @@
       "max_pair_similarity": 0.706,
       "why_cluster_matters": "Parallel trade & supply chain coverage across PH, SG (2 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), The Straits Times (Asia & SE Asia Regional) (SG)).",
       "bt_prior_coverage": "Related BT coverage: \"Trump-Xi-Putin talks: US-China relations, AI chips, Iran war among 5 things to watch\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-6504259d70",
@@ -1494,7 +1509,7 @@
       "max_pair_similarity": 0.558,
       "why_cluster_matters": "Parallel tech & digital economy coverage across MY, TH (2 connected stories from Astro Awani Bisnes & Dasar ASEAN (BM) (MY), Thairath (National News & Policy) (TH)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-40e4a70242",
@@ -1509,7 +1524,7 @@
       "max_pair_similarity": 0.68,
       "why_cluster_matters": "Parallel trade & supply chain coverage across PH, VN (2 connected stories from Rappler (Business, Governance & Foreign Policy) (PH), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Related BT coverage: \"Nuclear arms and ending wars in Iran and Ukraine will top the agenda at Trump-Xi-Putin meeting\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-e45ea899a8",
@@ -1524,7 +1539,7 @@
       "max_pair_similarity": 0.64,
       "why_cluster_matters": "Parallel regional & asean policy coverage across MY, PH (5 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), Rappler (Business, Governance & Foreign Policy) (PH), The Edge Malaysia (Google News RSS) (MY), Utusan Malaysia Ekonomi (Bahasa Malaysia) (MY)).",
       "bt_prior_coverage": "Related BT coverage: \"Surge in software patches likely behind recent tech outages, experts say\"",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-3d062f6883",
@@ -1539,7 +1554,7 @@
       "max_pair_similarity": 0.618,
       "why_cluster_matters": "Parallel energy & commodities coverage across TH, VN (2 connected stories from Matichon (Politics, Economy & Policy) (TH), Thanh Nien Kinh Te &Chinh Tri (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     },
     {
       "cluster_id": "cluster-853308f354",
@@ -1554,7 +1569,7 @@
       "max_pair_similarity": 0.63,
       "why_cluster_matters": "Parallel tech & digital economy coverage across PH, VN (2 connected stories from BusinessWorld Online Philippines (Economy & Policy) (PH), VnExpress The Gioi & Thoi Su (Politics/Diplomacy) (VN)).",
       "bt_prior_coverage": "Not yet covered by The Business Times — potential fresh angle",
-      "created_at": "2026-11-19T12:55:12.307088+00:00"
+      "created_at": "2026-11-19T13:45:15.966194+00:00"
     }
   ],
   "articles": [
@@ -1616,10 +1631,494 @@
       "pub_date": "2026-11-19T13:52:23+00:00",
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
+      "cross_border_score": 2.0,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.91,
+      "affected_countries": "[\"PH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "139a334cc36a4c6b62debd75",
+      "feed_id": "th-prachachat-turakij",
+      "source_name": "Prachachat Turakij (Business & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "CP ยืนกรานขอสิ้นสุดสัญญาไฮสปีดเชื่อม 3 สนามบิน รถไฟหารืออัยการเตรียมสู้",
+      "summary": "CP ยืนกรานขอสิ้นสุดสัญญาไฮสปีดเชื่อม 3 สนามบิน รถไฟหารืออัยการเตรียมสู้ นายอนันต์ โพธิ์นิ่มแดง ผู้ว่าการรถไฟแห่งประเทศไทย (ร.ฟ.ท.) เปิดเผยว่า ขณะนี้ร.ฟ.ท. แบ่งการดำเนินงานโครงการรถไฟความเร็วสูงเชื่อม 3 สนามบิน (ดอนเมือง-สุวรรณภูมิ-อู่ตะเภา ระยะทาง 22 … อ่านข่าวต้นฉบับ: CP ยืนกรานขอสิ้นสุดสัญญาไฮสปีดเชื่อม 3 สนามบิน รถไฟหารืออัยการเตรียมสู้",
+      "title_en": "CP insists on ending the high-speed contract connecting 3 airports. Railways discuss with prosecutors and prepare to fight.",
+      "summary_en": "CP insists on ending the high-speed contract linking 3 airports. Railway discusses with prosecutors and prepares to fight. Mr. Anant Phonim Daeng, Governor of the State Railway of Thailand (SRT), revealed that currently SRT is dividing the operations of the high-speed train project linking 3 airports (Don Mueang-Suvarnabhumi-U-Tapao, distance 22... Read the original news: CP insists on ending the high-speed contract connecting 3 airports. Railway discusses with prosecutors and prepares to fight.",
+      "link": "https://www.prachachat.net/real-estate/news-2099386",
+      "pub_date": "2026-11-19T13:36:28+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Regional & ASEAN Policy\"]",
+      "cross_border_score": 5.3,
+      "bt_relevance_score": 6.0,
+      "combined_rank": 5.62,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Regional & ASEAN Policy",
+      "why_it_matters": "Regional rail connectivity and cross-border transport infrastructure in TH relevant to regional regional & asean policy coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "008a14a2176756e751e605f3",
+      "feed_id": "sg-straitstimes-asia",
+      "source_name": "The Straits Times (Asia & SE Asia Regional)",
+      "country": "SG",
+      "language": "en",
+      "title": "Putin rules out Black Sea, energy truce after Crimea bridge strike",
+      "summary": "MOSCOW, Nov 19 - Russian President Vladimir Putin said on Thursday that Moscow would no longer consider a moratorium on strikes in the Black Sea or on energy infrastructure following Ukraine's attacks on the bridge linking Russia and Crimea, vowing a harsh response.",
+      "title_en": "Putin rules out Black Sea, energy truce after Crimea bridge strike",
+      "summary_en": "MOSCOW, Nov 19 - Russian President Vladimir Putin said on Thursday that Moscow would no longer consider a moratorium on strikes in the Black Sea or on energy infrastructure following Ukraine's attacks on the bridge linking Russia and Crimea, vowing a harsh response.",
+      "link": "https://www.straitstimes.com/asia/putin-rules-out-black-sea-energy-truce-after-crimea-bridge-strike",
+      "pub_date": "2026-11-19T13:35:15+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 9.8,
+      "bt_relevance_score": 9.8,
+      "combined_rank": 9.8,
+      "affected_countries": "[\"SG\", \"RU\", \"VN\", \"PH\"]",
+      "ai_topic_category": "Energy & Commodities",
+      "why_it_matters": "Major transport, energy, or logistics infrastructure investment — connects with VN coverage (\"Ukraine attacked Crimea for the third time in a row in a week\").",
+      "cluster_id": "cluster-262ac024e0"
+    },
+    {
+      "id": "3533883fe4d48ca757a4063f",
+      "feed_id": "th-thestandard",
+      "source_name": "The Standard Thailand (Business & Current Affairs)",
+      "country": "TH",
+      "language": "th",
+      "title": "ชี้แจง กกต. เลือกตั้งบอร์ดประกันสังคม คือคนละชุดกับ กกต. องค์กรอิสระ หวั่นประชาชนสับสน",
+      "summary": "วันนี้ (19 พฤศจิกายน) สำนักงานคณะกรรมการการเลือกตั้ง (ก […] The post ชี้แจง กกต. เลือกตั้งบอร์ดประกันสังคม คือคนละชุดกับ กกต. องค์กรอิสระ หวั่นประชาชนสับสน appeared first on THE STANDARD .",
+      "title_en": "Clarifying the Election Commission of the Social Security Board It is a different set from the Election Commission, an independent organization, fearing that people will be confused.",
+      "summary_en": "Today (November 19) the Office of the Election Commission (A […] The post explains the Election Commission of the Social Security Board. It is a different set from the Election Commission, an independent organization that fears people will be confused. Appeared first on THE STANDARD .",
+      "link": "https://thestandard.co/the-election-commission-of-thailand-ect-clarifies-that/",
+      "pub_date": "2026-11-19T13:35:13+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\"]",
+      "cross_border_score": 3.3,
+      "bt_relevance_score": 3.3,
+      "combined_rank": 3.3,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Corporate & Business development in TH in TH relevant to regional corporate & business coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "42e63ec9ca27f052d44f5b73",
+      "feed_id": "id-bisnis-indonesia",
+      "source_name": "Bisnis Indonesia (Ekonomi, Politik & Hilirisasi)",
+      "country": "ID",
+      "language": "id",
+      "title": "AKRA Akuisisi Vivo, Konsolidasi Bisnis SPBU RI Kian Terbuka - Bisnis.com - Ekonomi",
+      "summary": "AKRA Akuisisi Vivo, Konsolidasi Bisnis SPBU RI Kian Terbuka Bisnis.com - Ekonomi",
+      "title_en": "AKRA Acquires Vivo, Consolidates RI Gas Station Business Increasingly Open - Bisnis.com - Economy",
+      "summary_en": "AKRA Acquires Vivo, Consolidates RI Gas Station Business Increasingly Open Bisnis.com - Economy",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNSlk0S0RFYXZCTU9IZGtxQmFidFFKcjZQTVFtblM5RFlfdU0wcU1MSWMxcVdJSlhYVnVaT2FmZktyUG83WXI0QVM0RWFQUWp3SWVjdk9aMHgwLVNVek1TNW1IQUhxdF8yZkJ3LURwRjl1ejZ0MHR2ekJGTnhUYXpHMU9MbDE1S0VxcE50Q2RQSFJrSnRGMUlLNzVFTk5ITmVVV1gtSmlQSUIyLTdFQ1Ew?oc=5",
+      "pub_date": "2026-11-19T13:35:00+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Investment & M&A\"]",
+      "cross_border_score": 4.3,
+      "bt_relevance_score": 4.6,
+      "combined_rank": 4.44,
+      "affected_countries": "[\"ID\"]",
+      "ai_topic_category": "Investment & M&A",
+      "why_it_matters": "Cross-border corporate acquisition and consolidation in ID relevant to regional investment & m&a coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "926b3ada135af4c03b784d38",
+      "feed_id": "my-malaysiakini-ms",
+      "source_name": "Malaysiakini (Politics, Policy & Business - BM)",
+      "country": "MY",
+      "language": "ms",
+      "title": "Anwar ingatkan anggota kerajaan akan adab, wajar letak jawatan jika langgar",
+      "summary": "PM juga sambut baik tindakan Timbalan Menteri Kerja Raya tulis surat minta maaf kerana ucap perkataan tak wajar di Dewan Rakyat.…",
+      "title_en": "Anwar reminded members of the government to be polite, it is appropriate to resign if they violate it",
+      "summary_en": "The PM also welcomed the action of the Deputy Minister of Public Works writing a letter apologizing for saying inappropriate words in the Dewan Rakyat.",
+      "link": "https://www.malaysiakini.com/news/889470-anwar-ingatkan-anggota-kerajaan-akan-adab-wajar-letak-jawatan-jika-langgar",
+      "pub_date": "2026-11-19T13:33:06+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 3.1,
+      "bt_relevance_score": 3.0,
+      "combined_rank": 3.06,
+      "affected_countries": "[\"MY\"]",
+      "ai_topic_category": "Banking & Finance",
+      "why_it_matters": "Central bank monetary policy rate decision affecting regional yield differentials in MY relevant to regional banking & finance coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "d2b82b18f2d5ad7bc23e2b44",
+      "feed_id": "th-thestandard",
+      "source_name": "The Standard Thailand (Business & Current Affairs)",
+      "country": "TH",
+      "language": "th",
+      "title": "‘นิกร-สุดาวรรณ’ ฉลองมงคลสมรส ‘ทักษิณ’ ประธานพิธีหมั้น ‘แพทองธาร’ นำงานเลี้ยงช่วงเย็น",
+      "summary": "วันนี้ (19 พฤศจิกายน) ผู้สื่อข่าวรายงานว่า นิกร โสมกลาง […] The post ‘นิกร-สุดาวรรณ’ ฉลองมงคลสมรส ‘ทักษิณ’ ประธานพิธีหมั้น ‘แพทองธาร’ นำงานเลี้ยงช่วงเย็น appeared first on THE STANDARD .",
+      "title_en": "'Nikorn-Sudawan' celebrates the wedding of Thaksin, chairman of the engagement ceremony, 'Pae Thongthan' leads the evening party.",
+      "summary_en": "Today (November 19) the reporter reported that Nikorn Somklang […] The post 'Nikorn-Sudawan' celebrates the wedding ceremony of 'Thaksin', chairman of the engagement ceremony, 'Pae Thongthan' leads the evening party, appeared first on THE STANDARD .",
+      "link": "https://thestandard.co/nikorn-sudawan-wedding-reception-thaksin-paetongtarn/",
+      "pub_date": "2026-11-19T13:26:51+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 1.8,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.8,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "1c3c699e9b7b48666850508e",
+      "feed_id": "th-matichon",
+      "source_name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "ศาลโลกมีมติ 9 ต่อ 6 ชี้เมียนมาฆ่าล้างเผ่าพันธุ์โรฮิงญา เผยครั้งแรกที่วินิจฉัยว่ารัฐเป็นผู้กระทำ",
+      "summary": "ศาลโลกมีมติ 9 ต่อ 6 ชี้เมียนมาฆ่าล้างเผ่าพันธุ์โรฮิงญา […]",
+      "title_en": "The International Court of Justice ruled 9 to 6 that Myanmar had committed genocide against the Rohingya. Revealing the first time it was determined that the state committed the crime.",
+      "summary_en": "The International Court of Justice ruled 9 to 6 that Myanmar committed genocide against the Rohingya […]",
+      "link": "https://www.matichon.co.th/foreign/news_5982821",
+      "pub_date": "2026-11-19T13:21:10+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 9.8,
+      "bt_relevance_score": 8.7,
+      "combined_rank": 9.3,
+      "affected_countries": "[\"TH\", \"SG\", \"MY\"]",
+      "ai_topic_category": "Energy & Commodities",
+      "why_it_matters": "International business expansion and cross-border trade — connects with SG coverage (\"Reactions as top UN court finds Myanmar guilty of genocide agains\").",
+      "cluster_id": "cluster-ce644de221"
+    },
+    {
+      "id": "858f80e1a32121b68247a0c6",
+      "feed_id": "ph-rappler-business-governance",
+      "source_name": "Rappler (Business, Governance & Foreign Policy)",
+      "country": "PH",
+      "language": "en",
+      "title": "Defense witness grilled over ‘useless’ testimony",
+      "summary": "Lawyer Rainer Dela Fuente cites confidentiality to explain why he did not review prosecution witness Alex Cabrera's forensic report, prompting criticisms from several senator-judges",
+      "title_en": "Defense witness grilled over ‘useless’ testimony",
+      "summary_en": "Lawyer Rainer Dela Fuente cites confidentiality to explain why he did not review prosecution witness Alex Cabrera's forensic report, prompting criticisms from several senator-judges",
+      "link": "https://www.rappler.com/philippines/defense-witness-rainer-dela-fuente-grilled-useless-testimony/",
+      "pub_date": "2026-11-19T13:17:56+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 1.9,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.85,
+      "affected_countries": "[\"PH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "a1161dd9686ce1d531040631",
+      "feed_id": "th-matichon",
+      "source_name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "องคมนตรีประยุทธ์ เป็นประธานในพิธีมอบความช่วยเหลือพระราชทานในโครงการสืบสานพระราชปณิธาน",
+      "summary": "องคมนตรีประยุทธ์ เป็นประธานในพิธีมอบความช่วยเหลือพระราช […]",
+      "title_en": "Privy Councilor Prayut Presiding over the ceremony of granting royal assistance in the project to continue the royal wishes.",
+      "summary_en": "Privy Councilor Prayut Presiding over the royal assistance ceremony […]",
+      "link": "https://www.matichon.co.th/politics/news_5982838",
+      "pub_date": "2026-11-19T13:13:13+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
       "cross_border_score": 1.5,
       "bt_relevance_score": 1.8,
       "combined_rank": 1.64,
-      "affected_countries": "[\"PH\"]",
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "ed59e02077081d3542a14ce8",
+      "feed_id": "th-matichon",
+      "source_name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "ศาลฎีกา ยืนคุก 2 ปี พิมชนก โพสต์คำ ‘สถาบัน’ ชี้มีเจตนาหมิ่น แม้ถ้อยคำไม่ชัด",
+      "summary": "ศาลฎีกา ยืนคุก 2 ปี พิมชนก โพสต์คำ ‘สถาบัน’ […]",
+      "title_en": "Supreme Court upholds 2-year prison sentence for Pimchanok for posting 'institute' words, indicating intent to insult Even though the words are unclear",
+      "summary_en": "Supreme Court upholds 2-year prison sentence for Pimchanok for posting words 'institution' […]",
+      "link": "https://www.matichon.co.th/local/crime/news_5982856",
+      "pub_date": "2026-11-19T13:12:24+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 2.0,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.91,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "3dec86c6de89a53c6a226b47",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Trước ngày trở lại Việt Nam vào tháng 12, Mitsubishi Outlander 2026 hé lộ cấu hình hybrid 48V tiết kiệm nhiên liệu hơn Mazda CX-5 và Ford Territory",
+      "summary": "Mitsubishi Outlander 2026 vừa lộ hồ sơ đăng kiểm tại Việt Nam với động cơ hybrid 48V, mức tiêu thụ từ 6,71 lít/100 km, tiết kiệm hơn Mazda CX-5 trước ngày ra mắt tháng 12.",
+      "title_en": "Before returning to Vietnam in December, the 2026 Mitsubishi Outlander revealed a 48V hybrid configuration that is more fuel efficient than the Mazda CX-5 and Ford Territory.",
+      "summary_en": "Mitsubishi Outlander 2026 has just revealed its registration records in Vietnam with a 48V hybrid engine, consumption from 6.71 liters/100 km, more economical than the Mazda CX-5 before its December launch.",
+      "link": "https://nguoiquansat.vn/truoc-ngay-tro-lai-viet-nam-vao-thang-12-mitsubishi-outlander-2026-he-lo-cau-hinh-hybrid-48v-tiet-kiem-nhien-lieu-hon-mazda-cx-5-va-ford-territory-329103.html",
+      "pub_date": "2026-11-19T13:11:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 2.8,
+      "bt_relevance_score": 2.8,
+      "combined_rank": 2.8,
+      "affected_countries": "[\"VN\"]",
+      "ai_topic_category": "Energy & Commodities",
+      "why_it_matters": "Regional fuel supply, pricing, and energy subsidy dynamics in VN relevant to regional energy & commodities coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "860f0ea531782e981744146a",
+      "feed_id": "sg-straitstimes-asia",
+      "source_name": "The Straits Times (Asia & SE Asia Regional)",
+      "country": "SG",
+      "language": "en",
+      "title": "Indonesian daycare principal jailed for child abuse",
+      "summary": "She was also ordered to pay 510 million rupiah (S$36,000) in fines.",
+      "title_en": "Indonesian daycare principal jailed for child abuse",
+      "summary_en": "She was also ordered to pay 510 million rupiah (S$36,000) in fines.",
+      "link": "https://www.straitstimes.com/asia/se-asia/indonesian-daycare-principal-jailed-for-child-abuse",
+      "pub_date": "2026-11-19T13:04:00+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Banking & Finance\"]",
+      "cross_border_score": 7.1,
+      "bt_relevance_score": 8.0,
+      "combined_rank": 7.51,
+      "affected_countries": "[\"SG\", \"ID\"]",
+      "ai_topic_category": "Banking & Finance",
+      "why_it_matters": "Banking & Finance development in SG with cross-border implications across SG, ID.",
+      "cluster_id": null
+    },
+    {
+      "id": "b3f06e3d00c490a3eee6a1bf",
+      "feed_id": "vn-thanhnien-kinhte",
+      "source_name": "Thanh Nien Kinh Te &Chinh Tri",
+      "country": "VN",
+      "language": "vi",
+      "title": "Bật mí dàn hoa hậu tham gia bảo vệ san hô và đại dương tại Côn Đảo",
+      "summary": "Ba hoa hậu là H'Hen Niê, Nguyễn Phương Khánh, Nguyễn Thanh Thảo và nhiều ca sĩ, người mẫu sẽ cùng tham gia hoạt động bảo vệ san hô và đại dương tại đặc khu Côn Đảo.",
+      "title_en": "Revealing the beauty queens participating in protecting corals and oceans in Con Dao",
+      "summary_en": "Three beauty queens, H'Hen Nie, Nguyen Phuong Khanh, Nguyen Thanh Thao and many singers and models, will participate in activities to protect coral and oceans in Con Dao special zone.",
+      "link": "https://thanhnien.vn/bat-mi-dan-hoa-hau-tham-gia-bao-ve-san-ho-va-dai-duong-tai-con-dao-185261119194625576.htm",
+      "pub_date": "2026-11-19T13:03:00+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 1.5,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.64,
+      "affected_countries": "[\"VN\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "3474135f0fe011a63151974f",
+      "feed_id": "th-matichon",
+      "source_name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "ฟีฟ่าคอนเฟิร์ม 3 ผู้สมัครชิงเก้าอี้ประธานต้นปีหน้า เวก้าหลุดโผ",
+      "summary": "ฟีฟ่าคอนเฟิร์ม 3 ผู้สมัครชิงเก้าอี้ประธานต้นปีหน้า เวก้ […]",
+      "title_en": "FIFA confirms 3 candidates for president early next year, Vega dropped from list",
+      "summary_en": "FIFA confirms 3 candidates for president early next year, Vega […]",
+      "link": "https://www.matichon.co.th/sport/footballinter/news_5982809",
+      "pub_date": "2026-11-19T13:02:06+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 1.5,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.64,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "0ff4fd7b20049ce233afc9ca",
+      "feed_id": "th-thestandard",
+      "source_name": "The Standard Thailand (Business & Current Affairs)",
+      "country": "TH",
+      "language": "th",
+      "title": "เปิดเนื้อหาการประชุมไตรภาคีครั้งประวัติศาสตร์ ทรัมป์-สี-ปูติน กับคำมั่น ‘รักษาเสถียรภาพโลก’",
+      "summary": "ประธานาธิบดีโดนัลด์ ทรัมป์ ของสหรัฐฯ พร้อมด้วยประธานาธิ […] The post เปิดเนื้อหาการประชุมไตรภาคีครั้งประวัติศาสตร์ ทรัมป์-สี-ปูติน กับคำมั่น ‘รักษาเสถียรภาพโลก’ appeared first on THE STANDARD .",
+      "title_en": "Opening the contents of the historic Trilateral Meeting Trump-Xi-Putin vow to 'maintain world stability'",
+      "summary_en": "President Donald Trump of the United States, along with the president […] The post reveals the contents of the historic trilateral meeting. Trump-Xi-Putin and their pledge to 'maintain world stability' appeared first on THE STANDARD .",
+      "link": "https://thestandard.co/trump-xi-putin-historic-trilateral-meeting-2/",
+      "pub_date": "2026-11-19T13:00:14+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 9.0,
+      "bt_relevance_score": 8.7,
+      "combined_rank": 8.87,
+      "affected_countries": "[\"TH\", \"US\", \"SG\"]",
+      "ai_topic_category": "Energy & Commodities",
+      "why_it_matters": "Energy & Commodities development in TH — connects with SG coverage (\"Trump, Xi and Putin hold historic trilateral meeting\").",
+      "cluster_id": "cluster-34dec546a3"
+    },
+    {
+      "id": "2426c1a10a3df8e8c62164d4",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Quảng Trị đề xuất nhiều thay đổi với sân bay Đồng Hới, Bộ Xây dựng phản hồi",
+      "summary": "Bộ Xây dựng cho biết chưa thể cân đối nguồn vốn ngân sách để đầu tư các công trình trong sân bay tại Cảng hàng không Đồng Hới, đồng thời đề nghị Tổng công ty Cảng hàng không Việt Nam (ACV) nghiên cứu phương án đầu tư phù hợp trên cơ sở quy hoạch được phê duyệt.",
+      "title_en": "Quang Tri proposed many changes to Dong Hoi airport, the Ministry of Construction responded",
+      "summary_en": "The Ministry of Construction said that it is not possible to balance budget capital to invest in airport projects at Dong Hoi Airport, and at the same time requested Airports Corporation of Vietnam (ACV) to research appropriate investment plans on the basis of approved planning.",
+      "link": "https://nguoiquansat.vn/quang-tri-de-xuat-nhieu-thay-doi-voi-san-bay-dong-hoi-bo-xay-dung-phan-hoi-329094.html",
+      "pub_date": "2026-11-19T13:00:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\"]",
+      "cross_border_score": 9.8,
+      "bt_relevance_score": 9.8,
+      "combined_rank": 9.8,
+      "affected_countries": "[\"VN\", \"SG\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Cross-border capital deployment and direct investment — connects with SG coverage (\"Vietnam’s new airport hits another snag as airlines seek to delay\").",
+      "cluster_id": null
+    },
+    {
+      "id": "472f4772f6c90c12f98bee97",
+      "feed_id": "vn-dantri-kinhdoanh",
+      "source_name": "Dan Tri Kinh Doanh & Chinh Sach",
+      "country": "VN",
+      "language": "vi",
+      "title": "Hiệp hội logistics lo chi phí tăng nếu sớm dời sang sân bay Long Thành",
+      "summary": "(Dân trí) - Do hạng mục kho chuyên dụng tại sân bay Long Thành chưa được xây dựng, các doanh nghiệp đánh giá việc chuyển hoạt động chuyển phát nhanh sang sân bay này từ mùa hè 2027 là chưa khả thi.",
+      "title_en": "The logistics association is worried about increased costs if it moves to Long Thanh airport soon",
+      "summary_en": "(Dan Tri) - Because the specialized warehouse at Long Thanh airport has not been built, businesses assess that moving express delivery operations to this airport from summer 2027 is not feasible.",
+      "link": "https://dantri.com.vn/kinh-doanh/hiep-hoi-logistics-lo-chi-phi-tang-neu-som-doi-sang-san-bay-long-thanh-20261119175457266.htm",
+      "pub_date": "2026-11-19T13:00:00+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\"]",
+      "cross_border_score": 8.6,
+      "bt_relevance_score": 9.8,
+      "combined_rank": 9.14,
+      "affected_countries": "[\"VN\", \"SG\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Major ASEAN aviation hub infrastructure competing for regional transit traffic — connects with SG coverage (\"Vietnam’s new airport hits another snag as airlines seek to delay\").",
+      "cluster_id": null
+    },
+    {
+      "id": "d26bc1f03d4994cda2f668b9",
+      "feed_id": "vn-dantri-kinhdoanh",
+      "source_name": "Dan Tri Kinh Doanh & Chinh Sach",
+      "country": "VN",
+      "language": "vi",
+      "title": "FrieslandCampina Việt Nam vào Top 50 nhà tuyển dụng hấp dẫn nhất năm 2026",
+      "summary": "(Dân trí) - FrieslandCampina Việt Nam (FCV) vừa được vinh danh trong Top 50 thương hiệu nhà tuyển dụng hấp dẫn nhất đối với sinh viên Việt Nam năm 2026, theo kết quả khảo sát toàn quốc của Anphabe.",
+      "title_en": "FrieslandCampina Vietnam is in the Top 50 most attractive employers in 2026",
+      "summary_en": "(Dan Tri) - FrieslandCampina Vietnam (FCV) has just been honored in the Top 50 most attractive employer brands for Vietnamese students in 2026, according to Anphabe's nationwide survey results.",
+      "link": "https://dantri.com.vn/kinh-doanh/frieslandcampina-viet-nam-vao-top-50-nha-tuyen-dung-hap-dan-nhat-nam-2026-20261119163024559.htm",
+      "pub_date": "2026-11-19T13:00:00+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 6.8,
+      "bt_relevance_score": 6.8,
+      "combined_rank": 6.8,
+      "affected_countries": "[\"VN\", \"SG\"]",
+      "ai_topic_category": "Trade & Supply Chain",
+      "why_it_matters": "Trade & Supply Chain development in VN — connects with SG coverage (\"More Vietnamese consumer brands venture abroad in search for grow\").",
+      "cluster_id": null
+    },
+    {
+      "id": "5e954d032b224baa5f6cf218",
+      "feed_id": "th-matichon",
+      "source_name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "รวบหนุ่มเกาหลีหนีหมายจับข้ามชาติ โยงคดีล่วงละเมิดทางเพศ หลังหนีซุกพัทยา",
+      "summary": "ตม.ล่าโอปป้าหื่น! รวบหนุ่มเกาหลีหนีหมายจับข้ามชาติ 2 หม […]",
+      "title_en": "Arrest of young Korean man fleeing international arrest warrant Link to sexual harassment case After escaping from Pattaya",
+      "summary_en": "Immigration officers hunt for lustful oppa! Arrest of young Korean man escaping international arrest warrant [...]",
+      "link": "https://www.matichon.co.th/local/crime/news_5982820",
+      "pub_date": "2026-11-19T12:59:15+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 9.2,
+      "bt_relevance_score": 9.5,
+      "combined_rank": 9.34,
+      "affected_countries": "[\"TH\", \"KR\", \"PH\", \"SG\"]",
+      "ai_topic_category": "Trade & Supply Chain",
+      "why_it_matters": "International business expansion and cross-border trade — connects with PH coverage (\"FACT CHECK: Trump didn’t issue an arrest warrant against Marcos\").",
+      "cluster_id": null
+    },
+    {
+      "id": "f540b7f0b9338aea40a5c9a2",
+      "feed_id": "id-cnbcindonesia-market",
+      "source_name": "CNBC Indonesia Market, Ekonomi & Kebijakan",
+      "country": "ID",
+      "language": "id",
+      "title": "Prabowo-Putin Bertemu 4 Mata di China, Ternyata Bahas Ini",
+      "summary": "Presiden Prabowo Subianto dan Vladimir Putin bertemu di KTT APEC 2026. Mereka membahas kerja sama ekonomi, menegaskan posisi strategis Indonesia di dunia.",
+      "title_en": "Prabowo-Putin Meet 4 Eyes in China, Apparently Discuss This",
+      "summary_en": "President Prabowo Subianto and Vladimir Putin met at the 2026 APEC Summit. They discussed economic cooperation, emphasizing Indonesia's strategic position in the world.",
+      "link": "https://www.cnbcindonesia.com/market/20261119195213-17-786780/prabowo-putin-bertemu-4-mata-di-china-ternyata-bahas-ini",
+      "pub_date": "2026-11-19T12:57:12+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Regional & ASEAN Policy\"]",
+      "cross_border_score": 9.8,
+      "bt_relevance_score": 9.8,
+      "combined_rank": 9.8,
+      "affected_countries": "[\"ID\", \"CN\", \"SG\", \"TH\"]",
+      "ai_topic_category": "Regional & ASEAN Policy",
+      "why_it_matters": "Regional & ASEAN Policy development in ID — connects with SG coverage (\"Japan says PM Takaichi, Putin held talks at APEC summit in China\").",
+      "cluster_id": "cluster-c1abb272ea"
+    },
+    {
+      "id": "1dfeb15eb43df724cf3c0615",
+      "feed_id": "th-matichon",
+      "source_name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "กฤษฎางค์ ส่งจม.เปิดผนึก ขอมาตรฐานประกันตัว 112 ไม่อยากให้มีใครตายซ้ำรอย บุ้ง เนติพร",
+      "summary": "กฤษฎางค์ ส่งจม.เปิดผนึก ขอมาตรฐานประกันตัว 112 ไม่อยากใ […]",
+      "title_en": "Kritsadang sent the letter to reveal the seal. Request bail standard 112, don't want anyone to die again, Bung Netiporn",
+      "summary_en": "Kritsadang sent the letter to reveal the seal. Request bail standard 112, don't want […]",
+      "link": "https://www.matichon.co.th/politics/news_5982825",
+      "pub_date": "2026-11-19T12:56:58+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 2.5,
+      "bt_relevance_score": 2.8,
+      "combined_rank": 2.63,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Energy & Commodities",
+      "why_it_matters": "Regional equity market listing and investor appetite benchmark in TH relevant to regional energy & commodities coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "25857c3721001b9d12d29fa5",
+      "feed_id": "th-matichon",
+      "source_name": "Matichon (Politics, Economy & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "ชาติแรกในเอเชีย! มาดามแป้ง รับรางวัลสมาคมฟุตบอลยอดเยี่ยมแห่งปี ระดับไดมอนด์ 3 ปีซ้อน",
+      "summary": "ชาติแรกในเอเชีย! มาดามแป้ง รับรางวัลสมาคมฟุตบอลยอดเยี่ย […]",
+      "title_en": "The first nation in Asia! Madame Pang receives the Football Association of the Year award, Diamond level, 3 years in a row.",
+      "summary_en": "The first nation in Asia! Madam Pang received the Football Association's Outstanding Award [...]",
+      "link": "https://www.matichon.co.th/sport/footballlocal/news_5982815",
+      "pub_date": "2026-11-19T12:51:41+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 1.5,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.64,
+      "affected_countries": "[\"TH\"]",
       "ai_topic_category": "Local / Domestic Only",
       "why_it_matters": "unknown",
       "cluster_id": null
@@ -1660,10 +2159,10 @@
       "pub_date": "2026-11-19T12:50:54.713633+00:00",
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[]",
-      "cross_border_score": 7.9,
-      "bt_relevance_score": 9.3,
-      "combined_rank": 8.53,
-      "affected_countries": "[\"SG\", \"TH\", \"PH\"]",
+      "cross_border_score": 7.0,
+      "bt_relevance_score": 8.5,
+      "combined_rank": 7.68,
+      "affected_countries": "[\"SG\", \"TH\"]",
       "ai_topic_category": "Energy & Commodities",
       "why_it_matters": "Energy & Commodities development in SG — connects with TH coverage (\"Trilateral discussion: Xi points out that superpowers must be res\").",
       "cluster_id": null
@@ -1955,6 +2454,72 @@
       "cluster_id": null
     },
     {
+      "id": "0ff9cd8e065a0c65ee01d6c7",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "90% doanh nghiệp đã ứng dụng AI, nhưng chỉ 4% đạt hiệu quả như kỳ vọng",
+      "summary": "Dù trí tuệ nhân tạo (AI) đã được đưa vào ít nhất một quy trình làm việc tại 90% doanh nghiệp được khảo sát, chỉ 4% cho biết giá trị thực tế thu được đạt hoặc vượt kỳ vọng ban đầu.",
+      "title_en": "90% of businesses have applied AI, but only 4% have achieved expected results",
+      "summary_en": "Although artificial intelligence (AI) has been incorporated into at least one work process in 90% of businesses surveyed, only 4% said the actual value achieved met or exceeded initial expectations.",
+      "link": "https://nguoiquansat.vn/90-doanh-nghiep-da-ung-dung-ai-nhung-chi-4-dat-hieu-qua-nhu-ky-vong-329101.html",
+      "pub_date": "2026-11-19T12:50:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\", \"Tech & Digital Economy\"]",
+      "cross_border_score": 8.3,
+      "bt_relevance_score": 6.6,
+      "combined_rank": 7.54,
+      "affected_countries": "[\"VN\", \"PH\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Corporate & Business development in VN — connects with PH coverage (\"Investing in AI Literacy Means Investing in Judgment\").",
+      "cluster_id": "cluster-796488648b"
+    },
+    {
+      "id": "9cbf6242c3d3be6443a03b75",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Thủ khoa Bách khoa làm Giám đốc tại tập đoàn của ông Phạm Nhật Vượng, vừa được Bộ trưởng Bộ Giáo dục tặng bằng khen",
+      "summary": "Tiến sĩ Lê Duy Dũng là một trong 335 nhà giáo, cán bộ được nhận bằng khen của Bộ trưởng Bộ Giáo dục và Đào tạo.",
+      "title_en": "The valedictorian of the Polytechnic Institute is the Director of Mr. Pham Nhat Vuong's corporation and has just been awarded a certificate of merit by the Minister of Education.",
+      "summary_en": "Dr. Le Duy Dung is one of 335 teachers and officials receiving certificates of merit from the Minister of Education and Training.",
+      "link": "https://nguoiquansat.vn/thu-khoa-bach-khoa-lam-giam-doc-tai-tap-doan-cua-ong-pham-nhat-vuong-vua-duoc-bo-truong-bo-giao-duc-tang-bang-khen-329086.html",
+      "pub_date": "2026-11-19T12:47:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\"]",
+      "cross_border_score": 3.1,
+      "bt_relevance_score": 3.3,
+      "combined_rank": 3.19,
+      "affected_countries": "[\"VN\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Corporate & Business development in VN in VN relevant to regional corporate & business coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "672ff764a66d26fea3e09003",
+      "feed_id": "vn-vnexpress-thegioi",
+      "source_name": "VnExpress The Gioi & Thoi Su (Politics/Diplomacy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Tổng Bí thư, Chủ tịch nước Tô Lâm gặp Tổng thống Trump",
+      "summary": "Tổng Bí thư, Chủ tịch nước Tô Lâm đề nghị Mỹ ủng hộ Việt Nam tổ chức thành công APEC 2027, khi gặp Tổng thống Trump tại Thâm Quyến.",
+      "title_en": "General Secretary and President To Lam meets President Trump",
+      "summary_en": "General Secretary and President To Lam asked the US to support Vietnam in successfully organizing APEC 2027, when meeting with President Trump in Shenzhen.",
+      "link": "https://vnexpress.net/tong-bi-thu-chu-tich-nuoc-to-lam-gap-tong-thong-trump-5146782.html",
+      "pub_date": "2026-11-19T12:46:10+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 8.8,
+      "bt_relevance_score": 9.8,
+      "combined_rank": 9.25,
+      "affected_countries": "[\"VN\", \"CN\", \"SG\", \"TH\"]",
+      "ai_topic_category": "Trade & Supply Chain",
+      "why_it_matters": "Trade & Supply Chain development in VN — connects with SG coverage (\"APEC live: Trump arrives for high-stakes meetings\").",
+      "cluster_id": "cluster-4b5e01b65a"
+    },
+    {
       "id": "86f605a1d61db57a886477d6",
       "feed_id": "th-matichon",
       "source_name": "Matichon (Politics, Economy & Policy)",
@@ -2021,6 +2586,50 @@
       "cluster_id": null
     },
     {
+      "id": "729c8e7565796be0413c9eb6",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Thị trường thủng mốc 1.700 điểm, tự doanh liên tục gom mạnh một cổ phiếu",
+      "summary": "Chỉ trong hai phiên, khối tự doanh đã gom ròng khoảng 270 tỷ đồng một cổ phiếu, tương ứng hơn 20 triệu đơn vị.",
+      "title_en": "The market broke the 1,700 point mark, and self-trading continuously gathered a strong stock",
+      "summary_en": "In just two sessions, the proprietary trading sector collected a net of about 270 billion VND per share, equivalent to more than 20 million units.",
+      "link": "https://nguoiquansat.vn/thi-truong-thung-moc-1-700-diem-tu-doanh-lien-tuc-gom-manh-mot-co-phieu-329102.html",
+      "pub_date": "2026-11-19T12:42:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 8.2,
+      "bt_relevance_score": 7.1,
+      "combined_rank": 7.71,
+      "affected_countries": "[\"VN\", \"ID\"]",
+      "ai_topic_category": "Banking & Finance",
+      "why_it_matters": "Listed equities and regional stock market sentiment — connects with ID coverage (\"Roda Vivatex (RDTX) Stock Split will Roll, Number of Shares Soars\").",
+      "cluster_id": null
+    },
+    {
+      "id": "cac8a05a198358bc1fe4a5c2",
+      "feed_id": "vn-dantri-kinhdoanh",
+      "source_name": "Dan Tri Kinh Doanh & Chinh Sach",
+      "country": "VN",
+      "language": "vi",
+      "title": "\"Cá mập\" Shark Tank Mỹ tiết lộ yếu tố duy nhất mọi tỷ phú đều có",
+      "summary": "(Dân trí) - Nhiều người tin rằng làm việc cật lực là chìa khóa chạm tới đỉnh cao giàu có. Tuy nhiên, một nhà đầu tư kỳ cựu của Mỹ lại khẳng định yếu tố quyết định thực sự là điều không ai kiểm soát nổi.",
+      "title_en": "American \"shark\" Shark Tank reveals the only factor every billionaire has",
+      "summary_en": "(Dan Tri) - Many people believe that working hard is the key to reaching the pinnacle of wealth. However, a veteran American investor affirmed that the real deciding factor is something no one can control.",
+      "link": "https://dantri.com.vn/kinh-doanh/ca-map-shark-tank-my-tiet-lo-yeu-to-duy-nhat-moi-ty-phu-deu-co-20261119151106461.htm",
+      "pub_date": "2026-11-19T12:42:00+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Tech & Digital Economy\"]",
+      "cross_border_score": 6.4,
+      "bt_relevance_score": 6.2,
+      "combined_rank": 6.31,
+      "affected_countries": "[\"VN\", \"US\"]",
+      "ai_topic_category": "Tech & Digital Economy",
+      "why_it_matters": "Tech & Digital Economy development in VN with cross-border implications across VN, US.",
+      "cluster_id": null
+    },
+    {
       "id": "8692d019d18c9b914cb5c5b9",
       "feed_id": "th-matichon",
       "source_name": "Matichon (Politics, Economy & Policy)",
@@ -2062,6 +2671,50 @@
       "affected_countries": "[\"TH\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Regional import dependency and trade balance impact in TH relevant to regional trade & supply chain coverage.",
+      "cluster_id": null
+    },
+    {
+      "id": "336bbba587cb284f0606cc03",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Người tiêu dùng Việt Nam lạc quan nhất ASEAN",
+      "summary": "Người tiêu dùng Việt Nam có mức độ lạc quan về triển vọng kinh tế cao nhất ASEAN, song vẫn thận trọng trước áp lực chi phí sinh hoạt.",
+      "title_en": "Vietnamese consumers are the most optimistic in ASEAN",
+      "summary_en": "Vietnamese consumers have the highest level of optimism about economic prospects in ASEAN, but are still cautious about the pressure of living costs.",
+      "link": "https://nguoiquansat.vn/nguoi-tieu-dung-viet-nam-lac-quan-nhat-asean-329100.html",
+      "pub_date": "2026-11-19T12:41:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Regional & ASEAN Policy\"]",
+      "cross_border_score": 9.8,
+      "bt_relevance_score": 9.8,
+      "combined_rank": 9.8,
+      "affected_countries": "[\"VN\", \"MY\", \"ID\", \"PH\", \"TH\", \"SG\"]",
+      "ai_topic_category": "Regional & ASEAN Policy",
+      "why_it_matters": "Direct ASEAN regional policy or infrastructure coordination — connects with TH coverage (\"Security, good health seen as key aspects of wealth\").",
+      "cluster_id": null
+    },
+    {
+      "id": "166387328864e248c468f30c",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Xuất khẩu urê tháng 10/26 tăng gần 50%, Đạm Cà Mau (DCM) vượt xa kế hoạch năm",
+      "summary": "Trong năm 2026, thị trường nước ngoài đóng vai trò quan trọng trong hoạt động tiêu thụ urê của Đạm Cà Mau (DCM).",
+      "title_en": "Urea exports in October 26 increased nearly 50%, Ca Mau Fertilizer (DCM) far exceeded the yearly plan",
+      "summary_en": "In 2026, foreign markets play an important role in urea consumption activities of Ca Mau Fertilizer (DCM).",
+      "link": "https://nguoiquansat.vn/xuat-khau-ure-thang-10-26-tang-gan-50-dam-ca-mau-dcm-vuot-xa-ke-hoach-nam-329099.html",
+      "pub_date": "2026-11-19T12:41:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Trade & Supply Chain\"]",
+      "cross_border_score": 9.4,
+      "bt_relevance_score": 8.8,
+      "combined_rank": 9.13,
+      "affected_countries": "[\"VN\", \"ID\"]",
+      "ai_topic_category": "Trade & Supply Chain",
+      "why_it_matters": "Cross-border commodity or manufacturing export dynamics — connects with ID coverage (\"Pupuk Indonesia: 1.9 Million Tons of Subsidized Fertilizer Not Di\").",
       "cluster_id": null
     },
     {
@@ -2147,10 +2800,32 @@
       "cross_border_score": 9.8,
       "bt_relevance_score": 9.5,
       "combined_rank": 9.67,
-      "affected_countries": "[\"SG\", \"NL\", \"MY\", \"TH\"]",
+      "affected_countries": "[\"SG\", \"NL\", \"TH\", \"MY\"]",
       "ai_topic_category": "Tech & Digital Economy",
-      "why_it_matters": "International business expansion and cross-border trade — connects with MY coverage (\"The ICJ World Court ruled that Myanmar committed genocide against\").",
-      "cluster_id": "cluster-4cd7a7841f"
+      "why_it_matters": "International business expansion and cross-border trade — connects with TH coverage (\"The International Court of Justice ruled 9 to 6 that Myanmar had \").",
+      "cluster_id": "cluster-ce644de221"
+    },
+    {
+      "id": "836dae2916a616c436a049b8",
+      "feed_id": "id-kontan-nasional-investasi",
+      "source_name": "Kontan Investasi & Kebijakan Nasional",
+      "country": "ID",
+      "language": "id",
+      "title": "Saham Tempo (TMPO) Kembali Dialihkan, Kepemilikan Grafiti Pers Kini Tinggal 1,95% - kontan.co.id",
+      "summary": "Saham Tempo (TMPO) Kembali Dialihkan, Kepemilikan Grafiti Pers Kini Tinggal 1,95% kontan.co.id",
+      "title_en": "Tempo (TMPO) Shares Transferred Again, Press Graffiti Ownership Now Only 1.95% - kontan.co.id",
+      "summary_en": "Tempo Shares (TMPO) Transferred Again, Press Graffiti Ownership Now Only 1.95% kontan.co.id",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNTk56c1V5b0NsaHVnYWoybXdDVFowQUtLMTdBNjFJLVk2ci1vTXNENi1tbUdCc0xONFpKUUhiN0E2UWYyN3pjQ3N3Si1uamtLZzBqR29nQU15SnRZZ1hnTUFNTXk5Q3dtaDU2T3Z6YVh0ZHQxMVMyclYtbXlmeUZFeXVRdkZZRVR5clVJZjhYdk1nWDVHS0VZRzRTT0JwTVkxLTNYZVBiRm9fSVlWY3ZSeWxn0gGqAUFVX3lxTE5vQnc2VkVPVXlaX0tMUVVwcG42Qk9ySTBFSlVQRS0ybS1ENFNzREpUb041dVdHbTZaOFFpcndVdkJReTdZOW9NVl9IYnFpTXN1X2RXdzhMYUFxV1cwZDVVcVBkTnhERi1OVHZFemhDLXZPOWt6UzRFYmVDcFNvb25DUFJ0UzdlbWp1R1hmM2x3ODdxb3ZFMmloQUpVRFRoUC10anhWcmEtVURR?oc=5",
+      "pub_date": "2026-11-19T12:31:50+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Investment & M&A\"]",
+      "cross_border_score": 2.7,
+      "bt_relevance_score": 3.3,
+      "combined_rank": 2.97,
+      "affected_countries": "[\"ID\"]",
+      "ai_topic_category": "Investment & M&A",
+      "why_it_matters": "Investment & M&A development in ID in ID relevant to regional investment & m&a coverage.",
+      "cluster_id": null
     },
     {
       "id": "c55c7a8c0ed18939e54481ec",
@@ -2211,8 +2886,8 @@
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 8.2,
-      "bt_relevance_score": 8.8,
-      "combined_rank": 8.47,
+      "bt_relevance_score": 9.1,
+      "combined_rank": 8.61,
       "affected_countries": "[\"TH\", \"PH\", \"SG\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in TH — connects with PH coverage (\"Asean to Myanmar: De-escalate violence, stop attacks vs civilians\").",
@@ -2263,6 +2938,28 @@
       "cluster_id": null
     },
     {
+      "id": "05da8bfa60916aad4938fbf9",
+      "feed_id": "vn-dantri-kinhdoanh",
+      "source_name": "Dan Tri Kinh Doanh & Chinh Sach",
+      "country": "VN",
+      "language": "vi",
+      "title": "Số CEO rời ghế vì sai phạm tăng gấp đôi: Cái giá của bê bối đời tư",
+      "summary": "(Dân trí) - Hàng loạt lãnh đạo cấp cao phải rời ghế khi số vụ xử lý sai phạm tăng gấp đôi. Đáng nói, bê bối đời tư đang khiến các CEO mất chức nhanh gấp 5 lần gian lận tài chính.",
+      "title_en": "The number of CEOs leaving their positions due to wrongdoing has doubled: The cost of private life scandals",
+      "summary_en": "(Dan Tri) - A series of senior leaders had to leave their positions when the number of mishandling cases doubled. Worth mentioning, private life scandals are causing CEOs to lose their positions five times faster than financial fraud.",
+      "link": "https://dantri.com.vn/kinh-doanh/so-ceo-roi-ghe-vi-sai-pham-tang-gap-doi-cai-gia-cua-be-boi-doi-tu-20261119095959709.htm",
+      "pub_date": "2026-11-19T12:25:05+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\"]",
+      "cross_border_score": 2.7,
+      "bt_relevance_score": 3.3,
+      "combined_rank": 2.97,
+      "affected_countries": "[\"VN\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Corporate & Business development in VN in VN relevant to regional corporate & business coverage.",
+      "cluster_id": null
+    },
+    {
       "id": "a58fe109192b092623fa6ee4",
       "feed_id": "th-prachachat-turakij",
       "source_name": "Prachachat Turakij (Business & Policy)",
@@ -2282,6 +2979,28 @@
       "affected_countries": "[\"TH\", \"US\", \"VN\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in TH — connects with VN coverage (\"Money in stocks suddenly fell to a 21-month low, what's going on?\").",
+      "cluster_id": null
+    },
+    {
+      "id": "e46dd1f4bdd14ae80f9375ee",
+      "feed_id": "vn-dantri-kinhdoanh",
+      "source_name": "Dan Tri Kinh Doanh & Chinh Sach",
+      "country": "VN",
+      "language": "vi",
+      "title": "Biến động tại PNJ: 3 giám đốc cấp cao rời đi trong cùng một ngày",
+      "summary": "(Dân trí) - Chỉ trong vòng chín ngày, 4 giám đốc cao cấp tại PNJ đồng loạt rời ghế theo nguyện vọng cá nhân, diễn ra giữa bối cảnh doanh nghiệp thua lỗ sau sự cố kim cương và điều chỉnh kế hoạch năm 2026.",
+      "title_en": "Changes at PNJ: 3 senior directors left on the same day",
+      "summary_en": "(Dan Tri) - In just nine days, 4 senior directors at PNJ simultaneously left their positions according to personal wishes, taking place in the context of the business losing money after the diamond incident and adjusting the 2026 plan.",
+      "link": "https://dantri.com.vn/kinh-doanh/bien-dong-tai-pnj-3-giam-doc-cap-cao-roi-di-trong-cung-mot-ngay-20261119183743083.htm",
+      "pub_date": "2026-11-19T12:23:00+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\"]",
+      "cross_border_score": 7.2,
+      "bt_relevance_score": 6.6,
+      "combined_rank": 6.93,
+      "affected_countries": "[\"VN\", \"ID\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Corporate & Business development in VN — connects with ID coverage (\"After leaving the DSSA Commissioner's seat, Franky Widjaja is now\").",
       "cluster_id": null
     },
     {
@@ -2342,13 +3061,35 @@
       "pub_date": "2026-11-19T12:19:23+00:00",
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[]",
-      "cross_border_score": 9.7,
-      "bt_relevance_score": 7.9,
-      "combined_rank": 8.89,
-      "affected_countries": "[\"MY\", \"SG\"]",
+      "cross_border_score": 9.8,
+      "bt_relevance_score": 8.7,
+      "combined_rank": 9.3,
+      "affected_countries": "[\"MY\", \"TH\", \"SG\"]",
       "ai_topic_category": "Tech & Digital Economy",
-      "why_it_matters": "International business expansion and cross-border trade — connects with SG coverage (\"Reactions as top UN court finds Myanmar guilty of genocide agains\").",
-      "cluster_id": "cluster-4cd7a7841f"
+      "why_it_matters": "International business expansion and cross-border trade — connects with TH coverage (\"The International Court of Justice ruled 9 to 6 that Myanmar had \").",
+      "cluster_id": "cluster-ce644de221"
+    },
+    {
+      "id": "5d4369ce0e22eccff5eb5ec1",
+      "feed_id": "vn-nguoiquansat",
+      "source_name": "Nguoi Quan Sat (Markets, Business & Policy)",
+      "country": "VN",
+      "language": "vi",
+      "title": "Cựu Chủ tịch Ủy ban Chứng khoán và Giao dịch Mỹ cảnh báo bong bóng AI sắp vỡ",
+      "summary": "Từng là động lực đẩy định giá cổ phiếu công nghệ lên cao, AI giờ đây lại khiến nhà đầu tư hoài nghi về khả năng sinh lời và tương lai của những mô hình kinh doanh truyền thống.",
+      "title_en": "Former Chairman of the US Securities and Exchange Commission warns that the AI ​​bubble is about to burst",
+      "summary_en": "Once a driving force behind technology stock valuations, AI is now making investors skeptical about the profitability and future of traditional business models.",
+      "link": "https://nguoiquansat.vn/cuu-chu-tich-uy-ban-chung-khoan-va-giao-dich-my-canh-bao-bong-bong-ai-sap-vo-329040.html",
+      "pub_date": "2026-11-19T12:19:01+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Tech & Digital Economy\"]",
+      "cross_border_score": 9.8,
+      "bt_relevance_score": 9.8,
+      "combined_rank": 9.8,
+      "affected_countries": "[\"VN\", \"TH\", \"MY\"]",
+      "ai_topic_category": "Tech & Digital Economy",
+      "why_it_matters": "Listed equities and regional stock market sentiment — connects with TH coverage (\"Head of China’s Baidu warns of AI ‘bubble’\").",
+      "cluster_id": "cluster-668155087c"
     },
     {
       "id": "5d3fd25343852d9df5ba03f7",
@@ -2370,7 +3111,7 @@
       "affected_countries": "[\"VN\", \"TH\", \"MY\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Listed equities and regional stock market sentiment — connects with TH coverage (\"Head of China’s Baidu warns of AI ‘bubble’\").",
-      "cluster_id": "cluster-5a6ec941c9"
+      "cluster_id": "cluster-668155087c"
     },
     {
       "id": "c1e53253a3512044b2462b3d",
@@ -2414,7 +3155,7 @@
       "affected_countries": "[\"TH\", \"SG\", \"MY\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "International business expansion and cross-border trade — connects with SG coverage (\"Reactions as top UN court finds Myanmar guilty of genocide agains\").",
-      "cluster_id": "cluster-4cd7a7841f"
+      "cluster_id": "cluster-ce644de221"
     },
     {
       "id": "50731f209633ae53d59ab162",
@@ -2436,7 +3177,7 @@
       "affected_countries": "[\"VN\", \"CN\", \"RU\", \"PH\", \"TH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Regional rail connectivity and cross-border transport infrastructure — connects with PH coverage (\"Ukraine cripples Crimean road bridge in blow to Putin before meet\").",
-      "cluster_id": "cluster-a02b3c8734"
+      "cluster_id": null
     },
     {
       "id": "78ea3f2bbb45ee61d5e9cebc",
@@ -2496,12 +3237,12 @@
       "pub_date": "2026-11-19T12:11:05+00:00",
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
-      "cross_border_score": 9.7,
+      "cross_border_score": 9.8,
       "bt_relevance_score": 9.8,
-      "combined_rank": 9.75,
-      "affected_countries": "[\"VN\", \"CN\", \"RU\", \"SG\"]",
+      "combined_rank": 9.8,
+      "affected_countries": "[\"VN\", \"CN\", \"RU\", \"TH\", \"SG\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
-      "why_it_matters": "Regional & ASEAN Policy development in VN — connects with SG coverage (\"Trump, Xi and Putin gear up for first-ever trilateral meeting\").",
+      "why_it_matters": "Regional & ASEAN Policy development in VN — connects with TH coverage (\"Opening the contents of the historic Trilateral Meeting Trump-Xi-\").",
       "cluster_id": null
     },
     {
@@ -2612,6 +3353,28 @@
       "affected_countries": "[\"ID\", \"TH\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Cross-border capital deployment and direct investment — connects with TH coverage (\"Anti-AI trends, El Niño, cyberattacks… Welcome to the investment \").",
+      "cluster_id": null
+    },
+    {
+      "id": "b9ef514b8a6a11b9b0aeffa5",
+      "feed_id": "th-thairath-news",
+      "source_name": "Thairath (National News & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "\"Tictactoe\" คว้าอันดับ 1 ร้านแฮงเอาต์ยอดฮิตคนเมือง จาก 2,359 โหวต ผ่าน THAIRATH INSIGHTS - thairath.co.th",
+      "summary": "\"Tictactoe\" คว้าอันดับ 1 ร้านแฮงเอาต์ยอดฮิตคนเมือง จาก 2,359 โหวต ผ่าน THAIRATH INSIGHTS thairath.co.th",
+      "title_en": "\"Tictactoe\" won the number 1 spot as the most popular hangout shop for urbanites from 2,359 votes via THAIRATH INSIGHTS - thairath.co.th",
+      "summary_en": "\"Tictactoe\" wins the number 1 spot as the most popular hangout shop for urban people from 2,359 votes via THAIRATH INSIGHTS thairath.co.th",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5fZXQ3WGEyVTgzRklhSWo0YkFmQmJPb1NIa2tJbExLeXRUVjJ6TGRISXh5eFpLWkNaM1ZMVExMY2ZGNkFXS0NLQ1dRNk8xWk52ZXNtdmZsV2Y?oc=5",
+      "pub_date": "2026-11-19T11:59:43+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 1.5,
+      "bt_relevance_score": 1.8,
+      "combined_rank": 1.64,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
       "cluster_id": null
     },
     {
@@ -2920,7 +3683,7 @@
       "affected_countries": "[\"SG\", \"MY\", \"TH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in SG — connects with MY coverage (\"The ICJ World Court ruled that Myanmar committed genocide against\").",
-      "cluster_id": "cluster-4cd7a7841f"
+      "cluster_id": "cluster-ce644de221"
     },
     {
       "id": "8ab01a07e9bcf8754c3a9eec",
@@ -2959,8 +3722,8 @@
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 4.7,
-      "bt_relevance_score": 5.1,
-      "combined_rank": 4.88,
+      "bt_relevance_score": 5.3,
+      "combined_rank": 4.97,
       "affected_countries": "[\"ID\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "MSCI index weighting shift impacting ASEAN emerging-market fund allocations in ID relevant to regional regional & asean policy coverage.",
@@ -3473,6 +4236,28 @@
       "cluster_id": null
     },
     {
+      "id": "5b3f5e67680aac66c55433c0",
+      "feed_id": "th-thairath-news",
+      "source_name": "Thairath (National News & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "จุดจบมาเฟีย! จับโจรลัก PCX ทำโทษคลานทรายดัดนิสัย! | Thairath - thairath.co.th",
+      "summary": "จุดจบมาเฟีย! จับโจรลัก PCX ทำโทษคลานทรายดัดนิสัย! | Thairath thairath.co.th",
+      "title_en": "The end of the mafia! Catch the PCX thief and punish him for crawling in the sand and reforming his behavior! | Thairath - thairath.co.th",
+      "summary_en": "The end of the mafia! Catch the PCX thief and punish him for crawling in the sand and reforming his behavior! | Thairath thairath.co.th",
+      "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE52WjJiZmZXX0k4WTNpTWc0R1BIeTRkb1cybi1ROV9QTUdiSXBQM3YxTEVwRzIzeW1IWUVuX004V1RkVFJId2ZiLU5Vb1o3cGJLb09qaVlzcGJiQ0ZhZkNwaQ?oc=5",
+      "pub_date": "2026-11-19T11:13:08+00:00",
+      "collected_at": "2026-11-19T12:50:36.473644+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 1.9,
+      "bt_relevance_score": 2.0,
+      "combined_rank": 1.94,
+      "affected_countries": "[\"TH\"]",
+      "ai_topic_category": "Local / Domestic Only",
+      "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
       "id": "463f9264609ddd04fa089c1e",
       "feed_id": "th-thairath-news",
       "source_name": "Thairath (National News & Policy)",
@@ -3489,28 +4274,6 @@
       "cross_border_score": 2.0,
       "bt_relevance_score": 1.8,
       "combined_rank": 1.91,
-      "affected_countries": "[\"TH\"]",
-      "ai_topic_category": "Local / Domestic Only",
-      "why_it_matters": "unknown",
-      "cluster_id": null
-    },
-    {
-      "id": "5b3f5e67680aac66c55433c0",
-      "feed_id": "th-thairath-news",
-      "source_name": "Thairath (National News & Policy)",
-      "country": "TH",
-      "language": "th",
-      "title": "จุดจบมาเฟีย! จับโจรลัก PCX ทำโทษคลานทรายดัดนิสัย! | Thairath - thairath.co.th",
-      "summary": "จุดจบมาเฟีย! จับโจรลัก PCX ทำโทษคลานทรายดัดนิสัย! | Thairath thairath.co.th",
-      "title_en": "The end of the mafia! Catch the PCX thief and punish him for crawling in the sand and reforming his behavior! | Thairath - thairath.co.th",
-      "summary_en": "The end of the mafia! Catch the PCX thief and punish him for crawling in the sand and reforming his behavior! | Thairath thairath.co.th",
-      "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE52WjJiZmZXX0k4WTNpTWc0R1BIeTRkb1cybi1ROV9QTUdiSXBQM3YxTEVwRzIzeW1IWUVuX004V1RkVFJId2ZiLU5Vb1o3cGJLb09qaVlzcGJiQ0ZhZkNwaQ?oc=5",
-      "pub_date": "2026-11-19T11:13:08+00:00",
-      "collected_at": "2026-11-19T12:50:36.473644+00:00",
-      "keyword_topics": "[]",
-      "cross_border_score": 1.9,
-      "bt_relevance_score": 1.8,
-      "combined_rank": 1.85,
       "affected_countries": "[\"TH\"]",
       "ai_topic_category": "Local / Domestic Only",
       "why_it_matters": "unknown",
@@ -3861,8 +4624,8 @@
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 7.4,
-      "bt_relevance_score": 7.9,
-      "combined_rank": 7.63,
+      "bt_relevance_score": 7.3,
+      "combined_rank": 7.36,
       "affected_countries": "[\"VN\", \"CN\", \"SG\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Trade & Supply Chain development in VN — connects with SG coverage (\"APEC live: Leaders gather for 'family photo' in Shenzhen\").",
@@ -4125,8 +4888,8 @@
       "collected_at": "2026-11-19T11:00:20.479804+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 8.3,
-      "bt_relevance_score": 7.5,
-      "combined_rank": 7.94,
+      "bt_relevance_score": 7.8,
+      "combined_rank": 8.07,
       "affected_countries": "[\"ID\", \"TH\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional import dependency and trade balance impact — connects with TH coverage (\"BoT Governor points out that the macro economy still has challeng\").",
@@ -4696,12 +5459,12 @@
       "pub_date": "2026-11-19T10:28:29.005360+00:00",
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[\"Corporate & Business\", \"Tech & Digital Economy\"]",
-      "cross_border_score": 9.0,
+      "cross_border_score": 9.2,
       "bt_relevance_score": 9.3,
-      "combined_rank": 9.14,
-      "affected_countries": "[\"SG\", \"TH\", \"VN\"]",
+      "combined_rank": 9.25,
+      "affected_countries": "[\"SG\", \"VN\", \"TH\"]",
       "ai_topic_category": "Corporate & Business",
-      "why_it_matters": "Corporate & Business development in SG — connects with TH coverage (\"BoT Governor points out that the macro economy still has challeng\").",
+      "why_it_matters": "Corporate & Business development in SG — connects with VN coverage (\"Former Chairman of the US Securities and Exchange Commission warn\").",
       "cluster_id": null
     },
     {
@@ -4718,12 +5481,12 @@
       "pub_date": "2026-11-19T10:28:29.004165+00:00",
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
-      "cross_border_score": 8.5,
+      "cross_border_score": 8.7,
       "bt_relevance_score": 9.5,
-      "combined_rank": 8.95,
-      "affected_countries": "[\"SG\", \"CN\", \"PH\", \"VN\"]",
+      "combined_rank": 9.06,
+      "affected_countries": "[\"SG\", \"CN\", \"TH\", \"PH\"]",
       "ai_topic_category": "Trade & Supply Chain",
-      "why_it_matters": "Trade & Supply Chain development in SG — connects with PH coverage (\"Chinese premier lauds ‘extraordinary’ ties with ASEAN ahead of Tr\").",
+      "why_it_matters": "Trade & Supply Chain development in SG — connects with TH coverage (\"Opening the contents of the historic Trilateral Meeting Trump-Xi-\").",
       "cluster_id": null
     },
     {
@@ -4828,13 +5591,13 @@
       "pub_date": "2026-11-19T10:28:28.998227+00:00",
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
-      "cross_border_score": 8.3,
+      "cross_border_score": 9.2,
       "bt_relevance_score": 8.9,
-      "combined_rank": 8.57,
-      "affected_countries": "[\"SG\", \"VN\"]",
+      "combined_rank": 9.06,
+      "affected_countries": "[\"SG\", \"VN\", \"TH\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Trade & Supply Chain development in SG — connects with VN coverage (\"Leaders of Russia, China and the US held their first trilateral m\").",
-      "cluster_id": "cluster-e51ab5c367"
+      "cluster_id": "cluster-34dec546a3"
     },
     {
       "id": "74b66226c0c4e6ba14cf5115",
@@ -4872,10 +5635,10 @@
       "pub_date": "2026-11-19T10:28:28.994291+00:00",
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
-      "cross_border_score": 8.3,
-      "bt_relevance_score": 8.8,
-      "combined_rank": 8.53,
-      "affected_countries": "[\"SG\", \"TH\", \"MY\"]",
+      "cross_border_score": 7.4,
+      "bt_relevance_score": 8.0,
+      "combined_rank": 7.67,
+      "affected_countries": "[\"SG\", \"TH\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Trade & Supply Chain development in SG — connects with TH coverage (\"Keep an eye on what world leaders are talking about at APEC 2026 \").",
       "cluster_id": null
@@ -5467,12 +6230,12 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 8.0,
-      "bt_relevance_score": 9.1,
-      "combined_rank": 8.5,
+      "bt_relevance_score": 8.8,
+      "combined_rank": 8.36,
       "affected_countries": "[\"TH\", \"SG\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Power generation capacity and cross-border energy infrastructure — connects with SG coverage (\"Trump, Xi and Putin hold historic trilateral meeting\").",
-      "cluster_id": "cluster-e51ab5c367"
+      "cluster_id": "cluster-34dec546a3"
     },
     {
       "id": "1c28ff2e877e26c47705069a",
@@ -6082,12 +6845,34 @@
       "pub_date": "2026-11-19T09:58:00+00:00",
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
-      "cross_border_score": 6.4,
-      "bt_relevance_score": 6.6,
-      "combined_rank": 6.49,
-      "affected_countries": "[\"SG\", \"KR\"]",
+      "cross_border_score": 7.4,
+      "bt_relevance_score": 7.3,
+      "combined_rank": 7.36,
+      "affected_countries": "[\"SG\", \"KR\", \"TH\"]",
       "ai_topic_category": "Energy & Commodities",
-      "why_it_matters": "Energy & Commodities development in SG with cross-border implications across SG, KR.",
+      "why_it_matters": "Energy & Commodities development in SG — connects with TH coverage (\"Arrest of young Korean man fleeing international arrest warrant L\").",
+      "cluster_id": null
+    },
+    {
+      "id": "cee147f726ea05503e4415e6",
+      "feed_id": "ph-bworldonline",
+      "source_name": "BusinessWorld Online Philippines (Economy & Policy)",
+      "country": "PH",
+      "language": "en",
+      "title": "Energy-security response to Iran war could cut oil demand by 4% by 2035, IEA says - BusinessWorld Online",
+      "summary": "Energy-security response to Iran war could cut oil demand by 4% by 2035, IEA says BusinessWorld Online",
+      "title_en": "Energy-security response to Iran war could cut oil demand by 4% by 2035, IEA says - BusinessWorld Online",
+      "summary_en": "Energy-security response to Iran war could cut oil demand by 4% by 2035, IEA says BusinessWorld Online",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPTnVxZGp5aFRCQnJEbmhSQXV1OGplaFVuc3NwZEQ4TnlFUENXUVNDdXR5RVM2NE5wRlM3eDNLaTJpQnRJTXRCaFlsZVh3Q05sa1JRRlp5SXV5SlBOaVYxakJSaC1OSDRRZ0xsM2lMX3I1RHdQQjNuNjFxM0VJNkJhcWMyZXFDdGQ3SERBVTlzMGZuTXk5eTU1QUhINjFudnpPcl9xZ0lnSmhtb0VMblFZSEhQcllsUWtpTXJiOVlGSFJfTGRNQWxwRg?oc=5",
+      "pub_date": "2026-11-19T09:57:52+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[]",
+      "cross_border_score": 7.4,
+      "bt_relevance_score": 7.2,
+      "combined_rank": 7.31,
+      "affected_countries": "[\"PH\", \"ID\", \"VN\"]",
+      "ai_topic_category": "Energy & Commodities",
+      "why_it_matters": "Energy & Commodities development in PH — connects with ID coverage (\"World Oil Prices Fall, Global Supply Projected to Surplus of 1.7 \").",
       "cluster_id": null
     },
     {
@@ -6435,8 +7220,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 7.9,
-      "bt_relevance_score": 8.7,
-      "combined_rank": 8.26,
+      "bt_relevance_score": 9.0,
+      "combined_rank": 8.39,
       "affected_countries": "[\"SG\", \"MY\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Regional equity market listing and investor appetite benchmark with cross-border implications across SG, MY.",
@@ -7315,8 +8100,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[\"Banking & Finance\"]",
       "cross_border_score": 8.1,
-      "bt_relevance_score": 7.5,
-      "combined_rank": 7.83,
+      "bt_relevance_score": 7.7,
+      "combined_rank": 7.92,
       "affected_countries": "[\"ID\", \"TH\", \"VN\"]",
       "ai_topic_category": "Banking & Finance",
       "why_it_matters": "Banking & Finance development in ID — connects with TH coverage (\"BoT Governor points out that the macro economy still has challeng\").",
@@ -8173,8 +8958,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 2.7,
-      "bt_relevance_score": 5.6,
-      "combined_rank": 4.01,
+      "bt_relevance_score": 5.7,
+      "combined_rank": 4.05,
       "affected_countries": "[\"ID\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in ID in ID relevant to regional regional & asean policy coverage.",
@@ -8657,8 +9442,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[\"Banking & Finance\", \"Regional & ASEAN Policy\"]",
       "cross_border_score": 5.8,
-      "bt_relevance_score": 5.9,
-      "combined_rank": 5.85,
+      "bt_relevance_score": 6.0,
+      "combined_rank": 5.89,
       "affected_countries": "[\"ID\"]",
       "ai_topic_category": "Banking & Finance",
       "why_it_matters": "Power grid, electricity tariff, and industrial energy supply in ID relevant to regional banking & finance coverage.",
@@ -9339,8 +10124,8 @@
       "collected_at": "2026-11-19T11:00:20.479804+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 9.4,
-      "bt_relevance_score": 9.8,
-      "combined_rank": 9.58,
+      "bt_relevance_score": 9.4,
+      "combined_rank": 9.4,
       "affected_countries": "[\"VN\", \"CN\", \"RU\", \"SG\", \"PH\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Trade & Supply Chain development in VN — connects with SG coverage (\"Trump's historic meeting with Xi, Putin headlines Asia trip\").",
@@ -9960,7 +10745,7 @@
       "affected_countries": "[\"VN\", \"PH\", \"ID\"]",
       "ai_topic_category": "Corporate & Business",
       "why_it_matters": "Corporate & Business development in VN — connects with PH coverage (\"Investing in AI Literacy Means Investing in Judgment\").",
-      "cluster_id": "cluster-290fd565cb"
+      "cluster_id": "cluster-796488648b"
     },
     {
       "id": "69b64b32c211216e52a45e5f",
@@ -10153,8 +10938,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 8.9,
-      "bt_relevance_score": 9.8,
-      "combined_rank": 9.3,
+      "bt_relevance_score": 9.7,
+      "combined_rank": 9.26,
       "affected_countries": "[\"SG\", \"CN\", \"VN\", \"TH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in SG — connects with VN coverage (\"Leaders of Russia, China and the US held their first trilateral m\").",
@@ -10263,8 +11048,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 7.2,
-      "bt_relevance_score": 6.6,
-      "combined_rank": 6.93,
+      "bt_relevance_score": 6.7,
+      "combined_rank": 6.98,
       "affected_countries": "[\"ID\", \"MY\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in ID — connects with MY coverage (\"MP Baling shares the 'bitter but sweet' story of eating wrapped r\").",
@@ -10483,8 +11268,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 7.4,
-      "bt_relevance_score": 6.6,
-      "combined_rank": 7.04,
+      "bt_relevance_score": 6.7,
+      "combined_rank": 7.09,
       "affected_countries": "[\"MY\", \"ID\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in MY — connects with ID coverage (\"Technology is getting more sophisticated, financial crime methods\").",
@@ -10950,7 +11735,29 @@
       "affected_countries": "[\"TH\", \"CN\", \"VN\", \"SG\"]",
       "ai_topic_category": "Energy & Commodities",
       "why_it_matters": "Major ASEAN aviation hub infrastructure competing for regional transit traffic — connects with VN coverage (\"Leaders of China, Russia and the US hold talks\").",
-      "cluster_id": "cluster-e51ab5c367"
+      "cluster_id": null
+    },
+    {
+      "id": "642d333314312f093d382bb5",
+      "feed_id": "my-theedgemalaysia",
+      "source_name": "The Edge Malaysia (Business, Markets & Policy)",
+      "country": "MY",
+      "language": "en",
+      "title": "MNRB Holdings appoints Ahmad Noor Azhari as new president and CEO - The Edge Malaysia",
+      "summary": "MNRB Holdings appoints Ahmad Noor Azhari as new president and CEO The Edge Malaysia",
+      "title_en": "MNRB Holdings appoints Ahmad Noor Azhari as new president and CEO - The Edge Malaysia",
+      "summary_en": "MNRB Holdings appoints Ahmad Noor Azhari as new president and CEO The Edge Malaysia",
+      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4za0lFOXdUWlNHZ1BfUHlUdWk3em53NkVkbmhKRXg4dHNGMFRlWWs0WkZFd1NOZ2gxR0szdmY2dVZycmlrNHNQVi1ydXh5Q3Vw?oc=5",
+      "pub_date": "2026-11-19T05:35:15+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Corporate & Business\", \"Regional & ASEAN Policy\"]",
+      "cross_border_score": 3.7,
+      "bt_relevance_score": 3.7,
+      "combined_rank": 3.7,
+      "affected_countries": "[\"MY\"]",
+      "ai_topic_category": "Corporate & Business",
+      "why_it_matters": "Corporate & Business development in MY in MY relevant to regional corporate & business coverage.",
+      "cluster_id": null
     },
     {
       "id": "36b6be643c27901cbd39a178",
@@ -11165,8 +11972,8 @@
       "collected_at": "2026-11-19T04:52:59.635946+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 8.2,
-      "bt_relevance_score": 8.8,
-      "combined_rank": 8.47,
+      "bt_relevance_score": 8.3,
+      "combined_rank": 8.25,
       "affected_countries": "[\"SG\", \"VN\"]",
       "ai_topic_category": "Energy & Commodities",
       "why_it_matters": "Energy & Commodities development in SG — connects with VN coverage (\"Leaders of Russia, China and the US held their first trilateral m\").",
@@ -11473,8 +12280,8 @@
       "collected_at": "2026-11-19T04:52:59.635946+00:00",
       "keyword_topics": "[\"Banking & Finance\"]",
       "cross_border_score": 8.2,
-      "bt_relevance_score": 7.8,
-      "combined_rank": 8.02,
+      "bt_relevance_score": 7.9,
+      "combined_rank": 8.06,
       "affected_countries": "[\"ID\", \"MY\"]",
       "ai_topic_category": "Banking & Finance",
       "why_it_matters": "Indonesian Rupiah FX volatility and regional capital market reaction — connects with MY coverage (\"The ICJ World Court ruled that Myanmar committed genocide against\").",
@@ -11561,8 +12368,8 @@
       "collected_at": "2026-11-19T10:27:48.810476+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 7.4,
-      "bt_relevance_score": 7.6,
-      "combined_rank": 7.49,
+      "bt_relevance_score": 7.5,
+      "combined_rank": 7.45,
       "affected_countries": "[\"VN\", \"EU\", \"RU\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in VN with cross-border implications across VN, EU, RU.",
@@ -12088,12 +12895,12 @@
       "pub_date": "2026-11-19T04:12:34+00:00",
       "collected_at": "2026-11-19T04:52:59.635946+00:00",
       "keyword_topics": "[\"Corporate & Business\", \"Energy & Commodities\"]",
-      "cross_border_score": 4.5,
-      "bt_relevance_score": 4.3,
-      "combined_rank": 4.41,
-      "affected_countries": "[\"TH\"]",
+      "cross_border_score": 8.7,
+      "bt_relevance_score": 7.5,
+      "combined_rank": 8.16,
+      "affected_countries": "[\"TH\", \"PH\"]",
       "ai_topic_category": "Corporate & Business",
-      "why_it_matters": "Regional fuel supply, pricing, and energy subsidy dynamics in TH relevant to regional corporate & business coverage.",
+      "why_it_matters": "Regional fuel supply, pricing, and energy subsidy dynamics — connects with PH coverage (\"Energy-security response to Iran war could cut oil demand by 4% b\").",
       "cluster_id": null
     },
     {
@@ -12927,7 +13734,7 @@
       "cross_border_score": 9.7,
       "bt_relevance_score": 9.8,
       "combined_rank": 9.75,
-      "affected_countries": "[\"SG\", \"VN\", \"RU\", \"TH\"]",
+      "affected_countries": "[\"SG\", \"VN\", \"RU\", \"ID\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in SG — connects with VN coverage (\"Russian officer shows off Putin's nuclear suitcase in Shenzhen\").",
       "cluster_id": null
@@ -13101,8 +13908,8 @@
       "collected_at": "2026-11-19T04:52:59.635946+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 7.4,
-      "bt_relevance_score": 7.2,
-      "combined_rank": 7.31,
+      "bt_relevance_score": 8.1,
+      "combined_rank": 7.71,
       "affected_countries": "[\"ID\", \"PH\", \"TH\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Trade & Supply Chain development in ID — connects with PH coverage (\"Philippines eyes over $2-billion US military loan after Trump vis\").",
@@ -13279,7 +14086,7 @@
       "cross_border_score": 9.8,
       "bt_relevance_score": 9.8,
       "combined_rank": 9.8,
-      "affected_countries": "[\"SG\", \"CN\", \"JP\", \"RU\", \"VN\"]",
+      "affected_countries": "[\"SG\", \"CN\", \"JP\", \"RU\", \"VN\", \"ID\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in SG — connects with VN coverage (\"Message from Japanese Prime Minister Sanae Takaichi after meeting\").",
       "cluster_id": "cluster-c7c6315987"
@@ -13409,12 +14216,12 @@
       "collected_at": "2026-11-19T04:52:59.635946+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 9.8,
-      "bt_relevance_score": 9.8,
-      "combined_rank": 9.8,
+      "bt_relevance_score": 9.2,
+      "combined_rank": 9.53,
       "affected_countries": "[\"VN\", \"CN\", \"RU\", \"SG\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Trade & Supply Chain development in VN — connects with SG coverage (\"Trump, Xi and Putin hold historic trilateral meeting\").",
-      "cluster_id": "cluster-e51ab5c367"
+      "cluster_id": "cluster-34dec546a3"
     },
     {
       "id": "b40388957e6609cd36d2e013",
@@ -13519,8 +14326,8 @@
       "collected_at": "2026-11-19T04:52:59.635946+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 7.4,
-      "bt_relevance_score": 7.8,
-      "combined_rank": 7.58,
+      "bt_relevance_score": 8.0,
+      "combined_rank": 7.67,
       "affected_countries": "[\"ID\", \"TH\", \"SG\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in ID — connects with TH coverage (\"The Prime Minister proposes 3 approaches to drive APEC to connect\").",
@@ -14052,6 +14859,28 @@
       "affected_countries": "[\"TH\"]",
       "ai_topic_category": "Local / Domestic Only",
       "why_it_matters": "unknown",
+      "cluster_id": null
+    },
+    {
+      "id": "eed7adc48c683b56b6202f1e",
+      "feed_id": "th-thairath-news",
+      "source_name": "Thairath (National News & Policy)",
+      "country": "TH",
+      "language": "th",
+      "title": "“อนุทิน” หารือ “ปูติน” ต่อยอดสัมพันธ์ไทย–รัสเซีย 130 ปี เร่งปิดดีล FTA ยูเรเซีย เปิดตลาดสินค้าไทย - thairath.co.th",
+      "summary": "“อนุทิน” หารือ “ปูติน” ต่อยอดสัมพันธ์ไทย–รัสเซีย 130 ปี เร่งปิดดีล FTA ยูเรเซีย เปิดตลาดสินค้าไทย thairath.co.th",
+      "title_en": "\"Anutin\" discusses with \"Putin\" to build on 130 years of Thai-Russian relations, hasten to close the FTA deal with Eurasia, open the market for Thai products - thairath.co.th",
+      "summary_en": "\"Anutin\" discusses with \"Putin\" to build on 130 years of Thai-Russian relations, hasten to close the FTA deal with Eurasia, open the market for Thai products. thairath.co.th",
+      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9CanFmc21waXNJZTZVTTgwSXpxRVdhc2hscEN4ZXpLTDRhVkJ4SXFPUjR0bmN6RzY0NWZfaFdTekxuS1ZETkh3TXdjZWRobHFPVHg2RDV5Sm9OQU0?oc=5",
+      "pub_date": "2026-11-19T02:54:49+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Trade & Supply Chain\", \"Regional & ASEAN Policy\"]",
+      "cross_border_score": 6.9,
+      "bt_relevance_score": 8.1,
+      "combined_rank": 7.44,
+      "affected_countries": "[\"TH\", \"RU\"]",
+      "ai_topic_category": "Trade & Supply Chain",
+      "why_it_matters": "Trade & Supply Chain development in TH with cross-border implications across TH, RU.",
       "cluster_id": null
     },
     {
@@ -16274,7 +17103,7 @@
       "affected_countries": "[\"PH\", \"CN\", \"RU\", \"SG\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in PH — connects with SG coverage (\"Takeaways from Day 2 of Trump’s Asia tour: Putin’s handshake, fri\").",
-      "cluster_id": "cluster-157ebea306"
+      "cluster_id": "cluster-c1abb272ea"
     },
     {
       "id": "fd13ddcb5ac721e6601e3be8",
@@ -18719,6 +19548,28 @@
       "cluster_id": null
     },
     {
+      "id": "e00243110c11efef772b0ffb",
+      "feed_id": "ph-pna-gov",
+      "source_name": "Philippine News Agency PNA (National Policy, Economy & ASEAN)",
+      "country": "PH",
+      "language": "en",
+      "title": "PH eyes wider agri export markets in Canada, Brazil - Philippine News Agency",
+      "summary": "PH eyes wider agri export markets in Canada, Brazil Philippine News Agency",
+      "title_en": "PH eyes wider agri export markets in Canada, Brazil - Philippine News Agency",
+      "summary_en": "PH eyes wider agri export markets in Canada, Brazil Philippine News Agency",
+      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPVEJXSlpBTXNxLUcyMGdXR2dfeDl3WlhCOEpwMC0walVLNkRvZ1ZQMjAzUGNHazFYVVFPUGtYdXdmMVRNQ0tBWWNjRnQta0lialhQNnlKcjNRTUJNaXJoaloxckNUc3ZuRXl6dzRlbUt3eEYtUkhwcnF5MlBmb25LdVhQb2FrWVAz?oc=5",
+      "pub_date": "2026-11-18T20:23:37+00:00",
+      "collected_at": "2026-11-19T13:42:24.531760+00:00",
+      "keyword_topics": "[\"Trade & Supply Chain\"]",
+      "cross_border_score": 8.5,
+      "bt_relevance_score": 8.0,
+      "combined_rank": 8.28,
+      "affected_countries": "[\"PH\", \"CA\", \"BR\"]",
+      "ai_topic_category": "Trade & Supply Chain",
+      "why_it_matters": "Cross-border commodity or manufacturing export dynamics with cross-border implications across PH, CA, BR.",
+      "cluster_id": null
+    },
+    {
       "id": "c16e19d62a344436c071cb32",
       "feed_id": "th-matichon",
       "source_name": "Matichon (Politics, Economy & Policy)",
@@ -19706,7 +20557,7 @@
       "affected_countries": "[\"VN\", \"PH\", \"TH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Power generation capacity and cross-border energy infrastructure — connects with PH coverage (\"Investing in AI Literacy Means Investing in Judgment\").",
-      "cluster_id": "cluster-290fd565cb"
+      "cluster_id": "cluster-796488648b"
     },
     {
       "id": "986bc09a6ef645e02eea1980",
@@ -20410,7 +21261,7 @@
       "affected_countries": "[\"VN\", \"SG\", \"JP\", \"AU\", \"PH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in VN — connects with PH coverage (\"Investing in AI Literacy Means Investing in Judgment\").",
-      "cluster_id": "cluster-290fd565cb"
+      "cluster_id": "cluster-796488648b"
     },
     {
       "id": "af51f851c740a39384c0565f",
@@ -23886,7 +24737,7 @@
       "affected_countries": "[\"TH\", \"CN\", \"VN\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Global market dynamics and international corporate strategy — connects with VN coverage (\"Leaders of Russia, China and the US held their first trilateral m\").",
-      "cluster_id": "cluster-e51ab5c367"
+      "cluster_id": "cluster-34dec546a3"
     },
     {
       "id": "a434cc46bf7d78ae6c66482f",
@@ -23974,7 +24825,7 @@
       "affected_countries": "[\"PH\", \"VN\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in PH — connects with VN coverage (\"Using AI more and more, but consumers are still afraid to let AI \").",
-      "cluster_id": "cluster-290fd565cb"
+      "cluster_id": "cluster-796488648b"
     },
     {
       "id": "af25ca71773ecd0e5899afdb",
@@ -24436,7 +25287,7 @@
       "affected_countries": "[\"SG\", \"TH\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Trade & Supply Chain development in SG — connects with TH coverage (\"Keep an eye on what world leaders are talking about at APEC 2026 \").",
-      "cluster_id": null
+      "cluster_id": "cluster-4b5e01b65a"
     },
     {
       "id": "6b0f270f1864f378451c4ab9",
@@ -29188,7 +30039,7 @@
       "affected_countries": "[\"VN\", \"RU\", \"TH\", \"PH\"]",
       "ai_topic_category": "Energy & Commodities",
       "why_it_matters": "Energy & Commodities development in VN — connects with TH coverage (\"Zelenskiy: Army destroys Crimea bridge Points out that the war wi\").",
-      "cluster_id": "cluster-a02b3c8734"
+      "cluster_id": "cluster-262ac024e0"
     },
     {
       "id": "c1d97623bdd1a0f6746b53a5",
@@ -31300,7 +32151,7 @@
       "affected_countries": "[\"PH\", \"VN\", \"TH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in PH — connects with VN coverage (\"Ukraine accused Russia of attacking two key bridges in Kiev\").",
-      "cluster_id": "cluster-a02b3c8734"
+      "cluster_id": "cluster-262ac024e0"
     },
     {
       "id": "f839e1a2e1c8b2fc44b9a3ee",
@@ -36756,7 +37607,7 @@
       "affected_countries": "[\"TH\", \"RU\", \"VN\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in TH — connects with VN coverage (\"The 7-phase campaign helped Ukraine destroy part of the Crimea br\").",
-      "cluster_id": "cluster-a02b3c8734"
+      "cluster_id": "cluster-262ac024e0"
     },
     {
       "id": "635e19af89c95180c1058505",
@@ -36778,7 +37629,7 @@
       "affected_countries": "[\"SG\", \"NL\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "International business expansion and cross-border trade with cross-border implications across SG, NL.",
-      "cluster_id": "cluster-4cd7a7841f"
+      "cluster_id": null
     },
     {
       "id": "20df4bd2d175eef3918bc72f",
@@ -37548,7 +38399,7 @@
       "affected_countries": "[\"TH\", \"PH\", \"CN\", \"US\", \"VN\", \"MY\", \"ID\", \"SG\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Direct ASEAN regional policy or infrastructure coordination — connects with SG coverage (\"Trump to kick off Asia trip with Quad talks in Manila ahead of Ch\").",
-      "cluster_id": "cluster-157ebea306"
+      "cluster_id": "cluster-c1abb272ea"
     },
     {
       "id": "4a3e709b57819467215943ef",
@@ -37614,7 +38465,7 @@
       "affected_countries": "[\"TH\", \"CN\", \"MY\", \"PH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in TH — connects with MY coverage (\"AI boom or bubble? Investors confront risks versus rewards - The \").",
-      "cluster_id": "cluster-5a6ec941c9"
+      "cluster_id": "cluster-668155087c"
     },
     {
       "id": "c35e41a8f751db09e15aee09",
@@ -38846,7 +39697,7 @@
       "affected_countries": "[\"VN\", \"TH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in VN — connects with TH coverage (\"Zelenskiy: Army destroys Crimea bridge Points out that the war wi\").",
-      "cluster_id": "cluster-a02b3c8734"
+      "cluster_id": "cluster-262ac024e0"
     },
     {
       "id": "138dc953cc7d4b575fa6aaa9",
@@ -39330,7 +40181,7 @@
       "affected_countries": "[\"PH\", \"CN\", \"KR\", \"SG\", \"VN\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in PH — connects with SG coverage (\"Trump says he might meet with North Korea's Kim Jong Un in China\").",
-      "cluster_id": "cluster-157ebea306"
+      "cluster_id": "cluster-c1abb272ea"
     },
     {
       "id": "8175f7918e8b9f4e04957f4e",
@@ -39528,7 +40379,7 @@
       "affected_countries": "[\"VN\", \"CN\", \"KR\", \"SG\", \"PH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in VN — connects with SG coverage (\"Trump says he might meet with North Korea's Kim Jong Un in China\").",
-      "cluster_id": "cluster-157ebea306"
+      "cluster_id": "cluster-c1abb272ea"
     },
     {
       "id": "f3edec1fe7a337cc721ba75e",
@@ -39660,7 +40511,7 @@
       "affected_countries": "[\"SG\", \"CN\", \"KR\", \"US\", \"VN\", \"PH\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in SG — connects with VN coverage (\"Mr. Trump may meet Mr. Kim in China\").",
-      "cluster_id": "cluster-157ebea306"
+      "cluster_id": "cluster-c1abb272ea"
     },
     {
       "id": "c66fa179a04ae11e47f78a98",
@@ -42410,7 +43261,7 @@
       "affected_countries": "[\"MY\", \"VN\", \"ID\"]",
       "ai_topic_category": "Tech & Digital Economy",
       "why_it_matters": "Tech & Digital Economy development in MY — connects with VN coverage (\"Expert perspective: Stocks wait for a catalyst, \"scanning sand to\").",
-      "cluster_id": "cluster-5a6ec941c9"
+      "cluster_id": "cluster-668155087c"
     },
     {
       "id": "1ce3ba57137bfce7d23e9386",
@@ -43021,8 +43872,8 @@
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 3.3,
-      "bt_relevance_score": 5.7,
-      "combined_rank": 4.38,
+      "bt_relevance_score": 5.6,
+      "combined_rank": 4.33,
       "affected_countries": "[\"ID\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in ID in ID relevant to regional regional & asean policy coverage.",
@@ -43175,8 +44026,8 @@
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[\"Regional & ASEAN Policy\"]",
       "cross_border_score": 3.2,
-      "bt_relevance_score": 5.5,
-      "combined_rank": 4.24,
+      "bt_relevance_score": 5.7,
+      "combined_rank": 4.33,
       "affected_countries": "[\"ID\"]",
       "ai_topic_category": "Regional & ASEAN Policy",
       "why_it_matters": "Regional & ASEAN Policy development in ID in ID relevant to regional regional & asean policy coverage.",
@@ -43263,8 +44114,8 @@
       "collected_at": "2026-11-19T12:50:36.473644+00:00",
       "keyword_topics": "[]",
       "cross_border_score": 7.4,
-      "bt_relevance_score": 8.6,
-      "combined_rank": 7.94,
+      "bt_relevance_score": 8.7,
+      "combined_rank": 7.98,
       "affected_countries": "[\"ID\", \"SG\"]",
       "ai_topic_category": "Trade & Supply Chain",
       "why_it_matters": "Regional import dependency and trade balance impact — connects with SG coverage (\"Indonesia passes asset forfeiture law after 18-year wait\").",
@@ -43453,6 +44304,13 @@
       "pub_date": "2026-11-19T05:38:24+00:00"
     },
     {
+      "id": "69ab137cc2412e14226e013d",
+      "source_name": "The Business Times (Prior Coverage Check)",
+      "title_en": "Indonesia passes long-awaited Bill on recovery of assets linked to graft, crimes",
+      "link": "https://www.businesstimes.com.sg/international/asean/indonesia-passes-long-awaited-bill-recovery-assets-linked-graft-crimes",
+      "pub_date": "2026-11-19T05:38:24+00:00"
+    },
+    {
       "id": "a6a8d6222d63b4d6a02990a3",
       "source_name": "The Business Times (Prior Coverage Check)",
       "title_en": "Trump meets Putin for first time in 15 months, talks Ukraine",
@@ -43584,13 +44442,6 @@
       "title_en": "‘What can I save after all this?’ Food inflation jumps in India amid El Nino and biofuel pressures",
       "link": "https://www.businesstimes.com.sg/international/what-can-i-save-after-all-food-inflation-jumps-india-amid-el-nino-and-biofuel-pressures",
       "pub_date": "2026-11-18T13:09:56+00:00"
-    },
-    {
-      "id": "a852d2d8091ee0f697a5533c",
-      "source_name": "The Business Times (Prior Coverage Check)",
-      "title_en": "Trump’s America remains a less welcoming place for talent and foreign students",
-      "link": "https://www.businesstimes.com.sg/opinion-features/trumps-america-remains-less-welcoming-place-talent-and-foreign-students",
-      "pub_date": "2026-11-18T12:42:35+00:00"
     }
   ],
   "feeds": [
