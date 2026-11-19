@@ -22,6 +22,7 @@ Key JournalismAI Class Principles Applied:
 import argparse
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import time
@@ -711,17 +712,34 @@ def build_synthesized_cluster_header(
         # Use the cleanest lead headline (stripped of outlet/prefix noise) as a readable topic headline,
         # rather than concatenating random keywords with '&'.
         clean_candidates = [t for t in cleaned_titles if len(t) >= 20]
+        asean_names_map = {
+            "singapore": "Singapore", "malaysia": "Malaysia", "thailand": "Thailand",
+            "vietnam": "Vietnam", "indonesia": "Indonesia", "philippines": "Philippines",
+        }
+        named_across_cluster = sorted({
+            label for t in cleaned_titles for key, label in asean_names_map.items() if key in t.lower()
+        })
         if clean_candidates:
-            # Prefer a headline that reflects the broader regional scope when 3+ countries are in the cluster
+            # Prefer a headline that reflects the broader regional scope across all countries in the cluster
+            scope_target = max(len(countries_list), len(named_across_cluster))
+
             def _headline_rank(s: str) -> tuple:
                 sl = s.lower()
-                is_broad = 1 if (len(countries_list) >= 3 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
-                # Penalize headlines that name only 1-2 countries when 3+ countries are clustered
-                named = sum(1 for c_word in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if c_word in sl)
-                narrow_penalty = -1 if (len(countries_list) >= 3 and 1 <= named < len(countries_list)) else 0
+                is_broad = 1 if (scope_target >= 2 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
+                named = sum(1 for c_word in asean_names_map if c_word in sl)
+                narrow_penalty = -1 if (scope_target >= 2 and 1 <= named < scope_target) else 0
                 return (is_broad + narrow_penalty, -abs(len(s) - 68))
 
             base_headline = max(clean_candidates, key=_headline_rank)
+            # If the cluster spans 2+ named ASEAN countries (e.g. Malaysia + Thailand GDP) but base_headline only names 1,
+            # synthesize an accurate multi-country umbrella title instead of misleadingly naming just one country.
+            bh_named = [label for key, label in asean_names_map.items() if key in base_headline.lower()]
+            if len(named_across_cluster) >= 2 and len(bh_named) <= 1:
+                countries_phrase = " & ".join(named_across_cluster[:3])
+                if "gdp" in joined_lower:
+                    base_headline = f"Q3 GDP & Investment Growth Across {countries_phrase}"
+                else:
+                    base_headline = f"{topic_cat} Developments Across {countries_phrase}"
         else:
             base_headline = f"Regional {topic_cat} Update"
         topic_name = base_headline[:82].rstrip(" ,;:-")
@@ -735,30 +753,71 @@ def build_synthesized_cluster_header(
 
 def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
     """
-    Use a single Gemini 3.8 Flash call (when available) to synthesize crisp,
-    newspaper-style umbrella topic names and 1-sentence overviews for clusters.
+    Use Groq (when GROQ_API_KEY is set) or Gemini Flash to synthesize crisp,
+    newspaper-style umbrella topic names and 1-sentence overviews covering ALL stories in each cluster.
     """
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if groq_key.startswith("your_"):
+        groq_key = ""
     api_key = get_gemini_api_key()
-    if not api_key or not clusters:
+    if (not groq_key and not api_key) or not clusters:
         return
 
     payload = [
         {
             "cluster_id": c["cluster_id"],
             "markets": c["countries"],
-            "headlines": [m.get("title_en") or m.get("title") for m in c["members"][:4]],
+            "headlines": [m.get("title_en") or m.get("title") for m in c["members"][:5]],
         }
         for c in clusters[:30]
     ]
     prompt = (
         "You are a Senior Editor at The Business Times (Singapore). "
-        "For each news cluster below, write:\n"
-        "1. `topic_title`: A crisp, clear 6-10 word umbrella topic headline summarizing the shared story across those markets "
-        "(do NOT include country tags like [MY/VN] or outlet names like '- Astro Awani').\n"
-        "2. `overview`: One clear, factual sentence explaining what the grouped articles cover.\n\n"
+        "For each news cluster below, read ALL headlines in the cluster and write:\n"
+        "1. `topic_title`: A crisp, clear 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in the cluster "
+        "(for example, if headlines cover both Malaysia and Thailand Q3 GDP, write 'Q3 GDP & Investment Growth Across Malaysia and Thailand' — NEVER name only one country when multiple are covered, and do NOT include country tags like [MY/VN] or outlet names).\n"
+        "2. `overview`: One clear, factual sentence explaining what all the grouped articles cover.\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )
+
+    items = []
+    if groq_key:
+        try:
+            r_groq = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {groq_key}",
+                    "User-Agent": USER_AGENT,
+                },
+                json={
+                    "model": os.getenv("OPENAI_PITCH_MODEL", "openai/gpt-oss-120b"),
+                    "temperature": 0.0,
+                    "response_format": {"type": "json_object"},
+                    "messages": [{"role": "user", "content": prompt}],
+                },
+                timeout=20,
+            )
+            r_groq.raise_for_status()
+            raw_g = (r_groq.json().get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
+            items = json.loads(raw_g).get("clusters", [])
+        except Exception:
+            items = []
+
+    if items:
+        by_id = {it["cluster_id"]: it for it in items if it.get("cluster_id")}
+        for c in clusters:
+            upd = by_id.get(c["cluster_id"])
+            if upd and upd.get("topic_title"):
+                markets_badge = " • ".join(c["countries"])
+                c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
+                if upd.get("overview"):
+                    c["why_cluster_matters"] = upd["overview"].strip()
+        return
+
+    if not api_key:
+        return
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
