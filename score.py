@@ -734,12 +734,9 @@ def build_synthesized_cluster_header(
             # If the cluster spans 2+ named ASEAN countries (e.g. Malaysia + Thailand GDP) but base_headline only names 1,
             # synthesize an accurate multi-country umbrella title instead of misleadingly naming just one country.
             bh_named = [label for key, label in asean_names_map.items() if key in base_headline.lower()]
-            if len(named_across_cluster) >= 2 and len(bh_named) <= 1:
+            if len(named_across_cluster) >= 2 and len(bh_named) <= 1 and "gdp" in joined_lower:
                 countries_phrase = " & ".join(named_across_cluster[:3])
-                if "gdp" in joined_lower:
-                    base_headline = f"Q3 GDP & Investment Growth Across {countries_phrase}"
-                else:
-                    base_headline = f"{topic_cat} Developments Across {countries_phrase}"
+                base_headline = f"Q3 GDP & Investment Growth Across {countries_phrase}"
         else:
             base_headline = f"Regional {topic_cat} Update"
         topic_name = base_headline[:82].rstrip(" ,;:-")
@@ -774,8 +771,8 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
     prompt = (
         "You are a Senior Editor at The Business Times (Singapore). "
         "For each news cluster below, read ALL headlines in the cluster and write:\n"
-        "1. `topic_title`: A crisp, clear 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in the cluster "
-        "(for example, if headlines cover both Malaysia and Thailand Q3 GDP, write 'Q3 GDP & Investment Growth Across Malaysia and Thailand' — NEVER name only one country when multiple are covered, and do NOT include country tags like [MY/VN] or outlet names).\n"
+        "1. `topic_title`: A crisp, clear 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in `markets` "
+        "(when `markets` has 3+ countries, use 'Southeast Asia' or 'ASEAN' or name all of them — NEVER narrow the title to only 1-2 countries; for 2-country macro clusters like MY+TH Q3 GDP, name both countries; do NOT include country tags like [MY/VN] or outlet names).\n"
         "2. `overview`: One clear, factual sentence explaining what all the grouped articles cover.\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
@@ -783,27 +780,49 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
 
     items = []
     if groq_key:
-        try:
-            r_groq = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {groq_key}",
-                    "User-Agent": USER_AGENT,
-                },
-                json={
+        all_items: List[dict] = []
+        for start in range(0, len(clusters), 25):
+            chunk = clusters[start : start + 25]
+            chunk_payload = [
+                {
+                    "cluster_id": c["cluster_id"],
+                    "markets": c["countries"],
+                    "headlines": [m.get("title_en") or m.get("title") for m in c["members"][:5]],
+                }
+                for c in chunk
+            ]
+            chunk_prompt = prompt.rsplit("\n\n", 1)[0] + "\n\n" + json.dumps(chunk_payload, ensure_ascii=False)
+            for use_json_mode in (True, False):
+                req_json = {
                     "model": os.getenv("OPENAI_PITCH_MODEL", "openai/gpt-oss-120b"),
                     "temperature": 0.0,
-                    "response_format": {"type": "json_object"},
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-                timeout=20,
-            )
-            r_groq.raise_for_status()
-            raw_g = (r_groq.json().get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
-            items = json.loads(raw_g).get("clusters", [])
-        except Exception:
-            items = []
+                    "messages": [{"role": "user", "content": chunk_prompt}],
+                }
+                if use_json_mode:
+                    req_json["response_format"] = {"type": "json_object"}
+                try:
+                    r_groq = requests.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={
+                            "Content-Type": "application/json",
+                            "Authorization": f"Bearer {groq_key}",
+                            "User-Agent": USER_AGENT,
+                        },
+                        json=req_json,
+                        timeout=25,
+                    )
+                    if r_groq.status_code == 400 and use_json_mode:
+                        continue
+                    r_groq.raise_for_status()
+                    raw_g = (r_groq.json().get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
+                    m_j = re.search(r"\{.*\}", raw_g, re.S)
+                    parsed_g = json.loads(m_j.group(0) if m_j else raw_g)
+                    all_items.extend(parsed_g.get("clusters", []))
+                    break
+                except Exception:
+                    if not use_json_mode:
+                        break
+        items = all_items
 
     if items:
         by_id = {it["cluster_id"]: it for it in items if it.get("cluster_id")}
