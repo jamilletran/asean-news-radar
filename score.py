@@ -718,7 +718,7 @@ def build_synthesized_cluster_header(
                 is_broad = 1 if (len(countries_list) >= 3 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
                 # Penalize headlines that name only 1-2 countries when 3+ countries are clustered
                 named = sum(1 for c_word in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if c_word in sl)
-                narrow_penalty = -1 if (len(countries_list) >= 3 and 1 <= named < len(countries_list) and not is_broad) else 0
+                narrow_penalty = -1 if (len(countries_list) >= 3 and 1 <= named < len(countries_list)) else 0
                 return (is_broad + narrow_penalty, -abs(len(s) - 68))
 
             base_headline = max(clean_candidates, key=_headline_rank)
