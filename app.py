@@ -50,6 +50,7 @@ from pitch_generator import (
     CORRESPONDENT_DIRECTORY,
     build_concise_fallback_pitch,
     build_topic_search_query,
+    fetch_root_news_fact_online,
     generate_editorial_pitch,
     generate_pitch_with_gemini,
     search_live_bt_coverage,
@@ -468,12 +469,13 @@ def api_generate_pitch():
                 sq = build_topic_search_query(lead.get("title_en") or lead["title"], lead.get("ai_topic_category") or "")
                 web_res = search_live_web_context(sq, max_results=5)
                 bt_res = search_live_bt_coverage(sq, max_results=3)
+                root_facts = fetch_root_news_fact_online(sq, max_items=4)
                 api_key = get_gemini_api_key()
                 pitch = None
                 if api_key:
-                    pitch = generate_pitch_with_gemini(full_arts, web_res, bt_res, affected, api_key)
+                    pitch = generate_pitch_with_gemini(full_arts, web_res, bt_res, affected, api_key, root_online_facts=root_facts)
                 if not pitch:
-                    pitch = build_concise_fallback_pitch(full_arts, web_res, bt_res, affected)
+                    pitch = build_concise_fallback_pitch(full_arts, web_res, bt_res, affected, root_online_facts=root_facts)
                 pitch["recipients"] = recipients
                 pitch["affected_countries"] = affected
                 pitch["search_query_used"] = sq

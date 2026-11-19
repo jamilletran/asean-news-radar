@@ -19,7 +19,7 @@ from urllib.parse import quote_plus
 import feedparser
 import requests
 
-from article_reader import get_or_fetch_full_article
+from article_reader import BROWSER_HEADERS, get_or_fetch_full_article
 from collect import DB_PATH, USER_AGENT, clean_html_text, init_db
 from translate import GEMINI_ENDPOINT, get_gemini_api_key
 from usage_monitor import record_gemini_response
@@ -92,12 +92,37 @@ def search_live_bt_coverage(query: str, max_results: int = 3) -> List[Dict[str, 
     return search_live_web_context(bt_query, max_results=max_results)
 
 
+def fetch_root_news_fact_online(query: str, max_items: int = 4) -> List[str]:
+    """
+    Query Bing News RSS for the cluster topic to retrieve clean 1-2 sentence factual
+    wire excerpts identifying the root news event (dates, numbers, full country scope).
+    """
+    if not query.strip():
+        return []
+    url = f"https://www.bing.com/news/search?q={quote_plus(query)}&format=rss"
+    excerpts: List[str] = []
+    try:
+        resp = requests.get(url, headers=BROWSER_HEADERS, timeout=(3, 4))
+        if resp.status_code != 200:
+            return []
+        parsed = feedparser.parse(resp.content)
+        for entry in parsed.entries[:max_items]:
+            desc = clean_html_text(entry.get("summary") or entry.get("description") or "")
+            desc = re.sub(r"\s*Read more at [A-Za-z0-9 .]+$", "", desc).strip()
+            if len(desc) >= 45 and desc not in excerpts:
+                excerpts.append(desc)
+    except Exception:
+        pass
+    return excerpts
+
+
 def generate_pitch_with_gemini(
     cluster_articles: List[dict],
     live_web_results: List[Dict[str, str]],
     bt_coverage_results: List[Dict[str, str]],
     affected_countries: List[str],
     api_key: str,
+    root_online_facts: Optional[List[str]] = None,
 ) -> Optional[dict]:
     """
     Call Gemini 3.8 Flash to draft a crisp, <= 200-word pitch email with:
@@ -132,6 +157,7 @@ def generate_pitch_with_gemini(
         "4. Related Stories & Links (bulleted list showing country code and publication name, embedding each URL into its title text as Markdown: `• [Country Code-Publication] [Headline](URL)`)\n\n"
         "Return strict JSON: {\"subject\": \"...\", \"email_body\": \"...\"}\n\n"
         f"Connected Markets: {json.dumps(affected_countries)}\n"
+        f"Root News Online Facts: {json.dumps((root_online_facts or [])[:3], ensure_ascii=False)}\n"
         f"Cluster Stories: {json.dumps(stories_payload, ensure_ascii=False)}\n"
         f"Broader Web Context: {json.dumps(live_web_results[:3], ensure_ascii=False)}\n"
         f"Prior BT Coverage: {json.dumps(bt_coverage_results[:2], ensure_ascii=False)}"
@@ -180,6 +206,7 @@ def build_concise_fallback_pitch(
     live_web_results: List[Dict[str, str]],
     bt_coverage_results: List[Dict[str, str]],
     affected_countries: List[str],
+    root_online_facts: Optional[List[str]] = None,
 ) -> dict:
     """
     Build a crisp, <= 200-word pitch email containing:
@@ -262,6 +289,43 @@ def build_concise_fallback_pitch(
         lead_for_s1 = max(cluster_articles, key=_s1_scope_score)
     lead_hl = _clean_hl(lead_for_s1)
 
+    event_candidates = []
+    discussion_candidates = []
+    seen_all_sents: List[str] = []
+
+    # Step 1: Scan online root-news excerpts first to identify the foundational news event
+    for idx, rf in enumerate((root_online_facts or [])[:4]):
+        rf_clean = _clean_body_block(rf)
+        if not rf_clean:
+            continue
+        safe_rf = re.sub(r"\bU\.S\.", "US", rf_clean)
+        safe_rf = re.sub(r"\bU\.K\.", "UK", safe_rf)
+        safe_rf = re.sub(r"\b(Mr|Ms|Mrs|Dr|Prof|Inc|Ltd|Co)\.", r"\1", safe_rf)
+        for sent in re.split(r"(?<=[.!?])\s+", safe_rf):
+            sc = sent.strip()
+            sc = re.sub(r"^This comes after\s+", "", sc, flags=re.I).strip()
+            if sc.endswith("...") or sc.endswith("…"):
+                # Salvage complete leading clause before a truncated trailing participial/clause (e.g. ", citing ...")
+                trimmed = sc.rstrip(".… ").rsplit(",", 1)[0].strip()
+                if len(trimmed) >= 45 and not re.search(r",\s*(?:and|or|including)$", trimmed, flags=re.I):
+                    sc = trimmed + "."
+                else:
+                    continue
+            if sc:
+                sc = sc[0].upper() + sc[1:]
+            if not (35 <= len(sc) <= 240) or any(_is_redundant(sc, prev) for prev in seen_all_sents):
+                continue
+            seen_all_sents.append(sc)
+            sl = sc.lower()
+            fact_pts = 2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%|nov|oct|dec|monday|tuesday|wednesday|thursday|friday)\b", sl) else 0
+            broad_pts = 2 if any(w in sl for w in ("four ", "five ", "six ", "countries", "nations", "asean", "southeast asia", "data cent")) else 0
+            named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in sl)
+            multi_bonus = named * 2 if (named >= 3 or ("indonesia" in sl and named >= 2)) else 0
+            root_pts = 4 if any(w in sl for w in ("announced", "introduces", "introduced", "effective", "take effect", "tighter controls", "new measure", "signed", "reached", "launched", "five countries", "four asean", "commerce department")) else 0
+            sc_final = sc if sc.endswith((".", "!", "?")) else f"{sc}."
+            event_candidates.append((4 + fact_pts + broad_pts + multi_bonus + root_pts, f"root_{idx}", sc_final))
+
+    # Step 2: Scan actual cluster stories (full_text_en & summary_en) for discussion points, comments, claims & impacts
     sources_to_scan = [
         (a.get("id", str(idx)), _clean_hl(a), _clean_body_block(a.get("full_text_en") or "", _clean_hl(a)), 2)
         for idx, a in enumerate(cluster_articles)
@@ -269,10 +333,6 @@ def build_concise_fallback_pitch(
         (a.get("id", str(idx)) + "_sum", _clean_hl(a), _clean_body_block(a.get("summary_en") or "", _clean_hl(a)), 1)
         for idx, a in enumerate(cluster_articles)
     ]
-
-    event_candidates = []
-    discussion_candidates = []
-    seen_all_sents: List[str] = []
 
     # Include external live_web_results only if they provide real discussion/insight beyond a bare headline+source
     for idx, w in enumerate(live_web_results[:3]):
@@ -305,8 +365,9 @@ def build_concise_fallback_pitch(
             fact_pts = 2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%|nov|oct|dec|monday|tuesday|wednesday|thursday|friday)\b", sl) else 0
             broad_pts = 2 if any(w in sl for w in ("four ", "five ", "six ", "countries", "nations", "asean", "southeast asia", "data cent")) else 0
             named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in sl)
+            multi_country_bonus = named * 2 if (named >= 3 or "indonesia" in sl and named >= 2) else 0
             narrow_pen = -3 if (len(cluster_countries) >= 3 and 1 <= named < len(cluster_countries) and not broad_pts) else 0
-            score_val = src_priority * 2 + fact_pts + broad_pts + narrow_pen
+            score_val = src_priority * 2 + fact_pts + broad_pts + multi_country_bonus + narrow_pen
             sc_final = sc if sc.endswith((".", "!", "?")) else f"{sc}."
 
             is_root_event = any(w in sl for w in (
@@ -609,6 +670,7 @@ def generate_editorial_pitch(
     )
     live_web_results = search_live_web_context(search_query, max_results=5)
     bt_coverage_results = search_live_bt_coverage(search_query, max_results=3)
+    root_online_facts = fetch_root_news_fact_online(search_query, max_items=4)
 
     api_key = get_gemini_api_key()
     pitch_data = None
@@ -619,6 +681,7 @@ def generate_editorial_pitch(
             bt_coverage_results=bt_coverage_results,
             affected_countries=affected,
             api_key=api_key,
+            root_online_facts=root_online_facts,
         )
 
     if not pitch_data or not pitch_data.get("email_body"):
@@ -627,6 +690,7 @@ def generate_editorial_pitch(
             live_web_results=live_web_results,
             bt_coverage_results=bt_coverage_results,
             affected_countries=affected,
+            root_online_facts=root_online_facts,
         )
 
     pitch_data["recipients"] = recipients
