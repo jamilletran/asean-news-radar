@@ -773,7 +773,7 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
         "For each news cluster below, read ALL headlines in the cluster and write:\n"
         "1. `topic_title`: A crisp, clear 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in `markets` "
         "(when `markets` has 3+ countries, use 'Southeast Asia' or 'ASEAN' or name all of them — NEVER narrow the title to only 1-2 countries; for 2-country macro clusters like MY+TH Q3 GDP, name both countries; do NOT include country tags like [MY/VN] or outlet names).\n"
-        "2. `overview`: One clear, factual sentence explaining what all the grouped articles cover.\n\n"
+        "2. `overview`: One clear, factual sentence (no outlet names) matching `topic_title` that states the core root event/policy AND the key regional developments/impacts across ALL grouped articles.\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )

@@ -441,12 +441,18 @@ def build_concise_fallback_pitch(
             if re.match(r"^A day after\b", sc, flags=re.I):
                 continue
             if sc.endswith("...") or sc.endswith("…"):
-                # Salvage complete leading clause before a truncated trailing participial/clause (e.g. ", citing ...")
-                trimmed = sc.rstrip(".… ").rsplit(",", 1)[0].strip()
-                if len(trimmed) >= 45 and not re.search(r",\s*(?:and|or|including)$", trimmed, flags=re.I):
-                    sc = trimmed + "."
+                sc_no_dots = sc.rstrip(".… ").strip()
+                # If the sentence already ends cleanly on an "X and Y" list (e.g. "Brazil, Indonesia, Malaysia, Singapore and Thailand"),
+                # keep the full list instead of cutting at the list's internal comma.
+                if re.search(r",\s+[A-Za-z][^,]{1,30}\s+and\s+[A-Za-z][^,]{1,30}$", sc_no_dots):
+                    sc = sc_no_dots + "."
                 else:
-                    continue
+                    # Otherwise salvage complete leading clause before a truncated trailing clause (e.g. ", citing ...")
+                    trimmed = sc_no_dots.rsplit(",", 1)[0].strip()
+                    if len(trimmed) >= 45 and not re.search(r",\s*(?:and|or|including)$", trimmed, flags=re.I):
+                        sc = trimmed + "."
+                    else:
+                        continue
             if sc:
                 sc = sc[0].upper() + sc[1:]
             if not (35 <= len(sc) <= 240) or any(_is_redundant(sc, prev) for prev in seen_all_sents):
@@ -457,9 +463,14 @@ def build_concise_fallback_pitch(
             broad_pts = 2 if any(w in sl for w in ("four ", "five ", "six ", "countries", "nations", "asean", "southeast asia", "data cent")) else 0
             named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in sl)
             multi_bonus = named * 2 if (named >= 3 or ("indonesia" in sl and named >= 2)) else 0
-            root_pts = 4 if any(w in sl for w in ("announced", "introduces", "introduced", "effective", "take effect", "tighter controls", "new measure", "signed", "reached", "launched", "five countries", "four asean", "commerce department")) else 0
+            root_pts = 4 if any(w in sl for w in ("issued", "announced", "introduces", "introduced", "tightened", "effective", "take effect", "tighter controls", "new measure", "new export rule", "signed", "reached", "launched", "five countries", "four asean", "commerce department")) else 0
+            is_speculative_impact = any(w in sl for w in ("could be ", "could impact", "may affect", "expected to ", "said ", "warned ", "significantly affected")) and root_pts == 0
             sc_final = sc if sc.endswith((".", "!", "?")) else f"{sc}."
-            event_candidates.append((4 + fact_pts + broad_pts + multi_bonus + root_pts, f"root_{idx}", sc_final))
+            score_root = 4 + fact_pts + broad_pts + multi_bonus + root_pts
+            if is_speculative_impact:
+                discussion_candidates.append((score_root, f"root_{idx}", sc_final))
+            else:
+                event_candidates.append((score_root, f"root_{idx}", sc_final))
 
     # Step 2: Scan actual cluster stories (full_text_en & summary_en) for discussion points, comments, claims & impacts
     sources_to_scan = [
