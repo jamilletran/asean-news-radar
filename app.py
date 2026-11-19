@@ -23,8 +23,10 @@ from typing import Any, Dict, List, Optional
 from flask import Flask, jsonify, render_template, request
 
 from article_reader import (
+    BROWSER_HEADERS,
     build_english_key_points,
     ensure_full_text_columns,
+    extract_paragraphs_from_html,
     get_or_fetch_full_article,
 )
 from collect import (
@@ -436,13 +438,26 @@ def api_generate_pitch():
                         break
             if article_id and article_id not in member_ids:
                 member_ids.insert(0, article_id)
+            def _enrich_serverless_article(a: dict) -> dict:
+                if not a.get("full_text") and a.get("link") and "news.google.com" not in a["link"]:
+                    try:
+                        import requests as _req
+                        r = _req.get(a["link"], headers=BROWSER_HEADERS, timeout=3.0)
+                        if r.status_code == 200 and r.text:
+                            paras = extract_paragraphs_from_html(r.text)
+                            if paras:
+                                a["full_text"] = "\n\n".join(paras[:10])
+                    except Exception:
+                        pass
+                if not a.get("full_text_en") or not a["full_text_en"].startswith("•"):
+                    a["full_text_en"] = build_english_key_points(a)
+                return a
+
+            raw_arts = [dict(articles_map[mid]) for mid in member_ids[:4] if mid in articles_map]
             full_arts = []
-            for mid in member_ids[:4]:
-                if mid in articles_map:
-                    a = dict(articles_map[mid])
-                    if not a.get("full_text_en") or not a["full_text_en"].startswith("•"):
-                        a["full_text_en"] = build_english_key_points(a)
-                    full_arts.append(a)
+            if raw_arts:
+                with ThreadPoolExecutor(max_workers=4) as _pool:
+                    full_arts = list(_pool.map(_enrich_serverless_article, raw_arts))
             if full_arts:
                 lead = full_arts[0]
                 rel = full_arts[1:]

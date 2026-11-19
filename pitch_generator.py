@@ -212,6 +212,10 @@ def build_concise_fallback_pitch(
         if not wa or not wb:
             return True
         overlap = len(wa & wb) / max(1, min(len(wa), len(wb)))
+        novel_words = wb - wa - {"the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "will", "has", "have", "had"}
+        # Keep if it adds >= 5 genuinely new content words and isn't a near-verbatim rewrite
+        if len(novel_words) >= 5 and overlap < 0.72:
+            return False
         return overlap >= 0.35
 
     lead_hl = _clean_hl(lead)
@@ -233,34 +237,45 @@ def build_concise_fallback_pitch(
                     s2 = f"{tail[0].upper()}{tail[1:]}."
                 break
 
-    # 2) Otherwise look for a genuinely non-redundant sentence in summary_en, full_text_en, or another headline
+    # 2) Otherwise look for a genuinely non-redundant factual sentence across cluster articles' full_text_en / summary_en
     if not s2:
-        candidate_texts = [lead_sum]
-        full_en = (lead.get("full_text_en") or "").strip()
-        if full_en:
-            cleaned_lines = []
-            for ln in full_en.splitlines():
-                ln_clean = re.sub(r"^[•\-\*]\s*", "", ln.strip())
-                if not ln_clean:
-                    continue
-                if re.match(r"^(KEY\s+|Cross-Border Significance:|Key Headline:|Original Headline:|Source:|Markets:|Topic:)", ln_clean, flags=re.I):
-                    continue
-                if "— connects with" in ln_clean:
-                    continue
-                cleaned_lines.append(ln_clean)
-            if cleaned_lines:
-                candidate_texts.append(" ".join(cleaned_lines))
+        candidate_texts = []
+        for art in cluster_articles[:4]:
+            full_en = (art.get("full_text_en") or "").strip()
+            if full_en:
+                cleaned_lines = []
+                for ln in full_en.splitlines():
+                    ln_clean = re.sub(r"^[•\-\*]\s*", "", ln.strip())
+                    if not ln_clean:
+                        continue
+                    if re.match(r"^(KEY\s+|Cross-Border Significance:|Key Headline:|Original Headline:|Source:|Markets:|Topic:)", ln_clean, flags=re.I):
+                        continue
+                    if "— connects with" in ln_clean:
+                        continue
+                    ln_clean = re.sub(r"^(Context|Key Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+                    if ln_clean:
+                        cleaned_lines.append(ln_clean)
+                if cleaned_lines:
+                    candidate_texts.append(" ".join(cleaned_lines))
+            sum_en = re.sub(r"\s+", " ", (art.get("summary_en") or "").strip())
+            sum_en = re.sub(r"\s+(Astro Awani|VnExpress|Kontan|Antara|Philstar\.com|Rappler|Nikkei Asia|Bangkok Post|Inquirer\.net)\.?$", "", sum_en, flags=re.I).strip()
+            if sum_en:
+                candidate_texts.append(sum_en)
         for other in cluster_articles[1:4]:
             candidate_texts.append(_clean_hl(other) + ".")
 
+        scored_sents = []
         for block in candidate_texts:
-            if not block or s2:
-                break
             for sent in re.split(r"(?<=[.!?])\s+", block):
                 sent_clean = re.sub(r"^(ASEAN-\d+|ASEAN\s+202\d|Video|DFA)\s*:\s*", "", sent.strip(), flags=re.I)
-                if 28 <= len(sent_clean) <= 220 and not _is_redundant(lead_hl, sent_clean):
-                    s2 = sent_clean if sent_clean.endswith((".", "!", "?")) else f"{sent_clean}."
-                    break
+                if 28 <= len(sent_clean) <= 230 and not _is_redundant(lead_hl, sent_clean):
+                    # Prefer sentences with concrete numbers/scope (e.g., "five countries", "four ASEAN", "$...")
+                    fact_bonus = (2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%)\b", sent_clean, flags=re.I) else 0)
+                    scored_sents.append((fact_bonus, len(sent_clean), sent_clean))
+        if scored_sents:
+            scored_sents.sort(key=lambda x: (x[0], -abs(x[1] - 120)), reverse=True)
+            best_s2 = scored_sents[0][2]
+            s2 = best_s2 if best_s2.endswith((".", "!", "?")) else f"{best_s2}."
 
     news_summary = f"{s1} {s2}".strip() if s2 else s1
 
