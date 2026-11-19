@@ -109,9 +109,8 @@ def generate_pitch_with_gemini(
     stories_payload = [
         {
             "country": a["country"],
-            "source": a["source_name"],
             "headline": a.get("title_en") or a["title"],
-            "key_points": (a.get("full_text_en") or a.get("summary_en") or "")[:600],
+            "full_body_facts": (a.get("full_text_en") or a.get("summary_en") or "")[:1200],
             "link": a["link"],
         }
         for a in cluster_articles
@@ -119,11 +118,11 @@ def generate_pitch_with_gemini(
 
     prompt = (
         "You are the ASEAN Regional Editor at The Business Times (Singapore). "
-        "Write a concise cross-border pitch email to regional colleagues based on the stories and web context below.\n"
-        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 240 words.\n"
+        "Write a concise cross-border pitch email to regional colleagues based on all stories and web context below.\n"
+        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 250 words.\n"
         "EDITORIAL FOCUS RULE: Every angle MUST focus on The Business Times' ASEAN sweet spot — connecting multiple ASEAN countries (e.g. comparing or linking 2–4 specific ASEAN markets such as VN, MY, ID, PH, TH, SG rather than a single country). Frame significance for ASEAN businesses and investors in general (do NOT narrow it only to Singapore investors).\n"
         "Include these exact 4 short sections in `email_body`:\n"
-        "1. News Summary (1-2 concise sentences summarizing the core news; do NOT state which newspaper or outlet covered what)\n"
+        "1. News Summary (Read ALL cluster stories' headlines AND `full_body_facts`, then write 2–3 crisp, fact-based sentences summarizing (a) what actually happened—including key numbers, dates, and all affected countries—and (b) what reactions, concerns, or impacts have been discussed across the cluster. Never just repeat headlines or state which newspaper covered what.)\n"
         "2. Cross-Border Significance (1-2 sentences on why it matters across those ASEAN markets for regional businesses and investors)\n"
         "3. Suggested ASEAN Angles & Multimedia Ideas for The Business Times (4 distinct, story-specific bullet points connecting 2–4 ASEAN markets. Every angle MUST state a clear editorial thesis/question and concrete story idea — NEVER write generic filler like 'compare how companies and regulators are responding' or 'highlight winners vs. losers':\n"
         "   - Multi-Country BT Feature/Analysis (sharp thesis/tension + specific ASEAN companies, policy, or sector impact)\n"
@@ -195,7 +194,7 @@ def build_concise_fallback_pitch(
     markets_str = "/".join(affected_countries)
     subject = f"Pitch [{markets_str}]: {title_en[:70]}"
 
-    # 1. Short News Summary (1–2 crisp, non-repetitive sentences, no outlet names)
+    # 1. Fact-Based Multi-Article News Summary (2–3 sentences synthesizing what happened + what is discussed)
     def _clean_hl(art: dict) -> str:
         t = (art.get("title_en") or art["title"] or "").strip()
         while True:
@@ -213,12 +212,44 @@ def build_concise_fallback_pitch(
             return True
         overlap = len(wa & wb) / max(1, min(len(wa), len(wb)))
         novel_words = wb - wa - {"the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "will", "has", "have", "had"}
-        # Keep if it adds >= 5 genuinely new content words and isn't a near-verbatim rewrite
         if len(novel_words) >= 5 and overlap < 0.72:
             return False
         return overlap >= 0.35
 
-    # Choose the broadest regional headline in the cluster for s1 when multiple countries are involved
+    def _clean_body_block(raw_text: str, own_hl: str = "") -> str:
+        if not raw_text:
+            return ""
+        cleaned_lines = []
+        for ln in raw_text.splitlines():
+            ln_clean = re.sub(r"^[•\-\*]\s*", "", ln.strip())
+            if not ln_clean:
+                continue
+            if re.match(r"^(KEY\s+|Cross-Border Significance:|Key Headline:|Original Headline:|Source:|Markets:|Topic:)", ln_clean, flags=re.I):
+                continue
+            if "— connects with" in ln_clean:
+                continue
+            ln_clean = re.sub(r"^(?:Story\s+Summary|Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+            ln_clean = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", ln_clean).strip()
+            ln_clean = re.sub(r"^(?:Story\s+Summary|Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+            ln_clean = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", ln_clean).strip()
+            ln_clean = re.sub(
+                r"\s+(?:The\s+Edge\s+Malaysia|Astro\s+Awani|Berita\s+Harian|Utusan\s+Malaysia|Malaysiakini|"
+                r"The\s+Business\s+Times|The\s+Straits\s+Times|Nikkei\s+Asia|BusinessWorld\s+Online|"
+                r"Inquirer\.net|Philstar\.com|Rappler|PNA|Bangkok\s+Post|Prachachat\s+Turakij|Matichon|"
+                r"Thairath|The\s+Standard|VnExpress|Tuoi\s+Tre|Thanh\s+Nien|Dan\s+Tri|CafeF|Nguoi\s+Quan\s+Sat|"
+                r"CNBC\s+Indonesia|Bisnis\s+Indonesia|Kontan|Republika|Antara)\.?$",
+                "",
+                ln_clean,
+                flags=re.I,
+            ).strip()
+            if own_hl and ln_clean.rstrip(".").lower() == own_hl.lower():
+                continue
+            if any(b in ln_clean.lower() for b in ("subscribe to", "sign in to", "all rights reserved", "read more at")):
+                continue
+            if ln_clean:
+                cleaned_lines.append(ln_clean)
+        return " ".join(cleaned_lines)
+
     cluster_countries = {a["country"] for a in cluster_articles}
     lead_for_s1 = lead
     if len(cluster_articles) > 1 and len(cluster_countries) >= 2:
@@ -229,89 +260,90 @@ def build_concise_fallback_pitch(
             narrow_pen = -1 if (len(cluster_countries) >= 3 and 1 <= named < len(cluster_countries)) else 0
             return (broad + narrow_pen, -abs(len(hl) - 75))
         lead_for_s1 = max(cluster_articles, key=_s1_scope_score)
-
     lead_hl = _clean_hl(lead_for_s1)
-    lead_sum = re.sub(r"\s+", " ", (lead.get("summary_en") or "").strip())
-    lead_sum = re.sub(r"\s+(Astro Awani|VnExpress|Kontan|Antara|Philstar\.com|Rappler|Nikkei Asia|Bangkok Post|Inquirer\.net)\.?$", "", lead_sum, flags=re.I).strip()
 
-    s1 = f"{lead_hl}."
-    s2 = ""
-    # 1) Check other cluster headlines for a non-redundant second clause (e.g. ", but ...", ", while ...", ", as ...")
-    for other in cluster_articles[1:4]:
-        ohl = _clean_hl(other)
-        m_clause = re.search(r"(?:,\s*(?:but|while|as|amid)|;)\s+(.+)$", ohl, flags=re.I)
-        if m_clause:
-            tail = m_clause.group(1).strip().rstrip(".")
-            if len(tail) >= 12 and not _is_redundant(lead_hl, tail):
-                if re.search(r",\s*but\s+", ohl, flags=re.I):
-                    s2 = f"However, {tail}."
-                else:
-                    s2 = f"{tail[0].upper()}{tail[1:]}."
-                break
+    # Collect body sentences from ALL cluster articles (and web snippets as backup)
+    event_candidates = []
+    discussion_candidates = []
+    seen_all_sents: List[str] = []
 
-    # 2) Otherwise look for a genuinely non-redundant factual sentence across cluster articles' full_text_en / summary_en
-    if not s2:
-        candidate_texts = []
-        for art in cluster_articles[:4]:
-            full_en = (art.get("full_text_en") or "").strip()
-            if full_en:
-                cleaned_lines = []
-                for ln in full_en.splitlines():
-                    ln_clean = re.sub(r"^[•\-\*]\s*", "", ln.strip())
-                    if not ln_clean:
-                        continue
-                    if re.match(r"^(KEY\s+|Cross-Border Significance:|Key Headline:|Original Headline:|Source:|Markets:|Topic:)", ln_clean, flags=re.I):
-                        continue
-                    if "— connects with" in ln_clean:
-                        continue
-                    ln_clean = re.sub(r"^(?:Story\s+Summary|Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
-                    ln_clean = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", ln_clean).strip()
-                    ln_clean = re.sub(r"^(?:Story\s+Summary|Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
-                    ln_clean = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", ln_clean).strip()
-                    if ln_clean:
-                        cleaned_lines.append(ln_clean)
-                if cleaned_lines:
-                    candidate_texts.append(" ".join(cleaned_lines))
-            sum_en = re.sub(r"\s+", " ", (art.get("summary_en") or "").strip())
-            sum_en = re.sub(
-                r"\s+(?:The\s+Edge\s+Malaysia|Astro\s+Awani|Berita\s+Harian|Utusan\s+Malaysia|Malaysiakini|"
-                r"The\s+Business\s+Times|The\s+Straits\s+Times|Nikkei\s+Asia|BusinessWorld\s+Online|"
-                r"Inquirer\.net|Philstar\.com|Rappler|PNA|Bangkok\s+Post|Prachachat\s+Turakij|Matichon|"
-                r"Thairath|The\s+Standard|VnExpress|Tuoi\s+Tre|Thanh\s+Nien|Dan\s+Tri|CafeF|Nguoi\s+Quan\s+Sat|"
-                r"CNBC\s+Indonesia|Bisnis\s+Indonesia|Kontan|Republika|Antara)\.?$",
-                "",
-                sum_en,
-                flags=re.I,
-            ).strip()
-            # Skip summary_en when it merely repeats the article's own headline
-            if sum_en and sum_en.rstrip(".").lower() != _clean_hl(art).lower():
-                candidate_texts.append(sum_en)
+    sources_to_scan = [
+        (a.get("id", str(idx)), _clean_hl(a), _clean_body_block(a.get("full_text_en") or "", _clean_hl(a)), 2)
+        for idx, a in enumerate(cluster_articles)
+    ] + [
+        (a.get("id", str(idx)) + "_sum", _clean_hl(a), _clean_body_block(a.get("summary_en") or "", _clean_hl(a)), 1)
+        for idx, a in enumerate(cluster_articles)
+    ] + [
+        (f"web_{idx}", "", _clean_body_block(w.get("snippet") or w.get("title") or ""), 0)
+        for idx, w in enumerate(live_web_results[:3])
+    ]
+
+    for src_id, own_hl, block, src_priority in sources_to_scan:
+        if not block:
+            continue
+        safe_block = re.sub(r"\bU\.S\.", "US", block)
+        safe_block = re.sub(r"\bU\.K\.", "UK", safe_block)
+        safe_block = re.sub(r"\b(Mr|Ms|Mrs|Dr|Prof|Inc|Ltd|Co)\.", r"\1", safe_block)
+        for sent in re.split(r"(?<=[.!?])\s+", safe_block):
+            sc = re.sub(r"^(ASEAN-\d+|ASEAN\s+202\d|Video|DFA)\s*:\s*", "", sent.strip(), flags=re.I)
+            sc = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", sc).strip()
+            sc = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", sc).strip()
+            if not (32 <= len(sc) <= 240):
+                continue
+            if own_hl and sc.rstrip(".").lower() == own_hl.lower():
+                continue
+            if any(_is_redundant(sc, prev) for prev in seen_all_sents):
+                continue
+            seen_all_sents.append(sc)
+            sl = sc.lower()
+            fact_pts = 2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%|nov|oct|dec|monday|tuesday|wednesday|thursday|friday)\b", sl) else 0
+            broad_pts = 2 if any(w in sl for w in ("four ", "five ", "six ", "countries", "nations", "asean", "southeast asia", "data cent")) else 0
+            named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in sl)
+            narrow_pen = -3 if (len(cluster_countries) >= 3 and 1 <= named < len(cluster_countries) and not broad_pts) else 0
+            score_val = src_priority * 2 + fact_pts + broad_pts + narrow_pen
+            sc_final = sc if sc.endswith((".", "!", "?")) else f"{sc}."
+
+            is_discussion = any(w in sl for w in (
+                "said", "warned", "urged", "assess", "studying", "clarification", "monitoring",
+                "support", "concern", "sticking point", "however", "meanwhile", "impact", "reeling",
+                "sees limited", "too early", "ordered", "urges", "debate", "critic", "analysts",
+            ))
+            if is_discussion:
+                discussion_candidates.append((score_val, src_id, sc_final))
+            else:
+                event_candidates.append((score_val, src_id, sc_final))
+
+    event_candidates.sort(key=lambda x: x[0], reverse=True)
+    discussion_candidates.sort(key=lambda x: x[0], reverse=True)
+
+    summary_sents: List[str] = []
+    # Pick 1–2 fact-based event sentences (fall back to lead_hl if no body event sentence exists)
+    for _, _, s_txt in event_candidates:
+        if all(not _is_redundant(s_txt, chosen) for chosen in summary_sents):
+            summary_sents.append(s_txt)
+            break
+    if not summary_sents:
+        summary_sents.append(f"{lead_hl}.")
+
+    # Pick 1–2 distinct discussion/reaction/impact sentences from the cluster
+    for _, _, s_txt in discussion_candidates + event_candidates[1:]:
+        if len(summary_sents) >= 3:
+            break
+        if all(not _is_redundant(s_txt, chosen) for chosen in summary_sents):
+            summary_sents.append(s_txt)
+
+    # If only 1 sentence so far, check contrasting clauses from other headlines as a last resort
+    if len(summary_sents) == 1:
         for other in cluster_articles[1:4]:
-            candidate_texts.append(_clean_hl(other) + ".")
+            ohl = _clean_hl(other)
+            m_clause = re.search(r"(?:,\s*(?:but|while|as|amid)|;)\s+(.+)$", ohl, flags=re.I)
+            if m_clause:
+                tail = m_clause.group(1).strip().rstrip(".")
+                if len(tail) >= 12 and not _is_redundant(summary_sents[0], tail):
+                    summary_sents.append(f"However, {tail}." if re.search(r",\s*but\s+", ohl, flags=re.I) else f"{tail[0].upper()}{tail[1:]}.")
+                    break
 
-        scored_sents = []
-        for block in candidate_texts:
-            safe_block = re.sub(r"\bU\.S\.", "US", block)
-            safe_block = re.sub(r"\bU\.K\.", "UK", safe_block)
-            safe_block = re.sub(r"\b(Mr|Ms|Mrs|Dr|Prof|Inc|Ltd|Co)\.", r"\1", safe_block)
-            for sent in re.split(r"(?<=[.!?])\s+", safe_block):
-                sent_clean = re.sub(r"^(ASEAN-\d+|ASEAN\s+202\d|Video|DFA)\s*:\s*", "", sent.strip(), flags=re.I)
-                sent_clean = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", sent_clean).strip()
-                sent_clean = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", sent_clean).strip()
-                if 28 <= len(sent_clean) <= 240 and not _is_redundant(lead_hl, sent_clean):
-                    sl = sent_clean.lower()
-                    # Prefer sentences with concrete numbers/multi-country scope; penalize partial-country subsets
-                    fact_bonus = 2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%)\b", sl) else 0
-                    broad_bonus = 2 if any(w in sl for w in ("four ", "five ", "six ", "countries", "nations", "asean", "southeast asia", "data cent")) else 0
-                    named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in sl)
-                    narrow_pen = -3 if (len(cluster_countries) >= 3 and 1 <= named < len(cluster_countries) and not broad_bonus) else 0
-                    scored_sents.append((fact_bonus + broad_bonus + narrow_pen, len(sent_clean), sent_clean))
-        if scored_sents:
-            scored_sents.sort(key=lambda x: (x[0], -abs(x[1] - 120)), reverse=True)
-            best_s2 = scored_sents[0][2]
-            s2 = best_s2 if best_s2.endswith((".", "!", "?")) else f"{best_s2}."
-
-    news_summary = f"{s1} {s2}".strip() if s2 else s1
+    news_summary = " ".join(summary_sents[:3])
 
     # 2. Cross-Border Significance
     why_raw = re.sub(
