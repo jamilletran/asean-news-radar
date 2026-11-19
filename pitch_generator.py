@@ -309,12 +309,21 @@ def build_concise_fallback_pitch(
             score_val = src_priority * 2 + fact_pts + broad_pts + narrow_pen
             sc_final = sc if sc.endswith((".", "!", "?")) else f"{sc}."
 
-            is_discussion = any(w in sl for w in (
-                "said", "warned", "urged", "assess", "studying", "clarification", "monitoring",
-                "support", "concern", "sticking point", "however", "meanwhile", "impact", "reeling",
-                "sees limited", "too early", "ordered", "urges", "debate", "critic", "analysts",
+            is_root_event = any(w in sl for w in (
+                "announced", "introduces", "introduced", "effective", "take effect", "took effect",
+                "tighter controls", "new measure", "signed", "reached", "launched", "approved",
+                "enacted", "imposed", "imposes", "five countries", "four asean",
             ))
-            if is_discussion:
+            is_reaction_or_impact = any(w in sl for w in (
+                "said", "warned", "urged", "assess", "clarification", "monitoring", "experts say",
+                "support", "concern", "sticking point", "however", "meanwhile", "reeling",
+                "sees limited", "too early", "ordered", "urges", "debate", "critic", "analysts",
+                "stocks", "shares", "down nearly", "fell ", "slump", "could impact",
+            ))
+            if is_root_event:
+                score_val += 4
+                event_candidates.append((score_val, src_id, sc_final))
+            elif is_reaction_or_impact:
                 discussion_candidates.append((score_val, src_id, sc_final))
             else:
                 event_candidates.append((score_val, src_id, sc_final))
