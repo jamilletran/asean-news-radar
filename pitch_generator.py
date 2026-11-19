@@ -273,8 +273,18 @@ def build_concise_fallback_pitch(
                 if cleaned_lines:
                     candidate_texts.append(" ".join(cleaned_lines))
             sum_en = re.sub(r"\s+", " ", (art.get("summary_en") or "").strip())
-            sum_en = re.sub(r"\s+(Astro Awani|VnExpress|Kontan|Antara|Philstar\.com|Rappler|Nikkei Asia|Bangkok Post|Inquirer\.net)\.?$", "", sum_en, flags=re.I).strip()
-            if sum_en:
+            sum_en = re.sub(
+                r"\s+(?:The\s+Edge\s+Malaysia|Astro\s+Awani|Berita\s+Harian|Utusan\s+Malaysia|Malaysiakini|"
+                r"The\s+Business\s+Times|The\s+Straits\s+Times|Nikkei\s+Asia|BusinessWorld\s+Online|"
+                r"Inquirer\.net|Philstar\.com|Rappler|PNA|Bangkok\s+Post|Prachachat\s+Turakij|Matichon|"
+                r"Thairath|The\s+Standard|VnExpress|Tuoi\s+Tre|Thanh\s+Nien|Dan\s+Tri|CafeF|Nguoi\s+Quan\s+Sat|"
+                r"CNBC\s+Indonesia|Bisnis\s+Indonesia|Kontan|Republika|Antara)\.?$",
+                "",
+                sum_en,
+                flags=re.I,
+            ).strip()
+            # Skip summary_en when it merely repeats the article's own headline
+            if sum_en and sum_en.rstrip(".").lower() != _clean_hl(art).lower():
                 candidate_texts.append(sum_en)
         for other in cluster_articles[1:4]:
             candidate_texts.append(_clean_hl(other) + ".")
@@ -289,9 +299,13 @@ def build_concise_fallback_pitch(
                 sent_clean = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", sent_clean).strip()
                 sent_clean = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", sent_clean).strip()
                 if 28 <= len(sent_clean) <= 240 and not _is_redundant(lead_hl, sent_clean):
-                    # Prefer sentences with concrete numbers/scope (e.g., "five countries", "four ASEAN", "$...")
-                    fact_bonus = (2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%)\b", sent_clean, flags=re.I) else 0)
-                    scored_sents.append((fact_bonus, len(sent_clean), sent_clean))
+                    sl = sent_clean.lower()
+                    # Prefer sentences with concrete numbers/multi-country scope; penalize partial-country subsets
+                    fact_bonus = 2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%)\b", sl) else 0
+                    broad_bonus = 2 if any(w in sl for w in ("four ", "five ", "six ", "countries", "nations", "asean", "southeast asia", "data cent")) else 0
+                    named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in sl)
+                    narrow_pen = -3 if (len(cluster_countries) >= 3 and 1 <= named < len(cluster_countries) and not broad_bonus) else 0
+                    scored_sents.append((fact_bonus + broad_bonus + narrow_pen, len(sent_clean), sent_clean))
         if scored_sents:
             scored_sents.sort(key=lambda x: (x[0], -abs(x[1] - 120)), reverse=True)
             best_s2 = scored_sents[0][2]
