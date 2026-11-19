@@ -711,7 +711,19 @@ def build_synthesized_cluster_header(
         # Use the cleanest lead headline (stripped of outlet/prefix noise) as a readable topic headline,
         # rather than concatenating random keywords with '&'.
         clean_candidates = [t for t in cleaned_titles if len(t) >= 20]
-        base_headline = min(clean_candidates, key=lambda s: abs(len(s) - 68)) if clean_candidates else f"Regional {topic_cat} Update"
+        if clean_candidates:
+            # Prefer a headline that reflects the broader regional scope when 3+ countries are in the cluster
+            def _headline_rank(s: str) -> tuple:
+                sl = s.lower()
+                is_broad = 1 if (len(countries_list) >= 3 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
+                # Penalize headlines that name only 1-2 countries when 3+ countries are clustered
+                named = sum(1 for c_word in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if c_word in sl)
+                narrow_penalty = -1 if (len(countries_list) >= 3 and 1 <= named < len(countries_list) and not is_broad) else 0
+                return (is_broad + narrow_penalty, -abs(len(s) - 68))
+
+            base_headline = max(clean_candidates, key=_headline_rank)
+        else:
+            base_headline = f"Regional {topic_cat} Update"
         topic_name = base_headline[:82].rstrip(" ,;:-")
         explanation = (
             f"Parallel {topic_cat.lower()} coverage across {', '.join(countries_list)} "

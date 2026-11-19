@@ -218,7 +218,19 @@ def build_concise_fallback_pitch(
             return False
         return overlap >= 0.35
 
-    lead_hl = _clean_hl(lead)
+    # Choose the broadest regional headline in the cluster for s1 when multiple countries are involved
+    cluster_countries = {a["country"] for a in cluster_articles}
+    lead_for_s1 = lead
+    if len(cluster_articles) > 1 and len(cluster_countries) >= 2:
+        def _s1_scope_score(art: dict) -> tuple:
+            hl = _clean_hl(art).lower()
+            broad = 1 if any(w in hl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five ")) else 0
+            named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in hl)
+            narrow_pen = -1 if (len(cluster_countries) >= 3 and 1 <= named < len(cluster_countries)) else 0
+            return (broad + narrow_pen, -abs(len(hl) - 75))
+        lead_for_s1 = max(cluster_articles, key=_s1_scope_score)
+
+    lead_hl = _clean_hl(lead_for_s1)
     lead_sum = re.sub(r"\s+", " ", (lead.get("summary_en") or "").strip())
     lead_sum = re.sub(r"\s+(Astro Awani|VnExpress|Kontan|Antara|Philstar\.com|Rappler|Nikkei Asia|Bangkok Post|Inquirer\.net)\.?$", "", lead_sum, flags=re.I).strip()
 
