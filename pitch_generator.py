@@ -252,7 +252,10 @@ def build_concise_fallback_pitch(
                         continue
                     if "— connects with" in ln_clean:
                         continue
-                    ln_clean = re.sub(r"^(Context|Key Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+                    ln_clean = re.sub(r"^(?:Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+                    ln_clean = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", ln_clean).strip()
+                    ln_clean = re.sub(r"^(?:Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+                    ln_clean = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", ln_clean).strip()
                     if ln_clean:
                         cleaned_lines.append(ln_clean)
                 if cleaned_lines:
@@ -266,9 +269,14 @@ def build_concise_fallback_pitch(
 
         scored_sents = []
         for block in candidate_texts:
-            for sent in re.split(r"(?<=[.!?])\s+", block):
+            safe_block = re.sub(r"\bU\.S\.", "US", block)
+            safe_block = re.sub(r"\bU\.K\.", "UK", safe_block)
+            safe_block = re.sub(r"\b(Mr|Ms|Mrs|Dr|Prof|Inc|Ltd|Co)\.", r"\1", safe_block)
+            for sent in re.split(r"(?<=[.!?])\s+", safe_block):
                 sent_clean = re.sub(r"^(ASEAN-\d+|ASEAN\s+202\d|Video|DFA)\s*:\s*", "", sent.strip(), flags=re.I)
-                if 28 <= len(sent_clean) <= 230 and not _is_redundant(lead_hl, sent_clean):
+                sent_clean = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", sent_clean).strip()
+                sent_clean = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", sent_clean).strip()
+                if 28 <= len(sent_clean) <= 240 and not _is_redundant(lead_hl, sent_clean):
                     # Prefer sentences with concrete numbers/scope (e.g., "five countries", "four ASEAN", "$...")
                     fact_bonus = (2 if re.search(r"\b(\d+|four|five|six|countries|nations|billion|million|%)\b", sent_clean, flags=re.I) else 0)
                     scored_sents.append((fact_bonus, len(sent_clean), sent_clean))
