@@ -262,7 +262,8 @@ def build_concise_fallback_pitch(
         lead_for_s1 = max(cluster_articles, key=_s1_scope_score)
     lead_hl = _clean_hl(lead_for_s1)
 
-    # Collect body sentences from ALL cluster articles (and web snippets as backup)
+    # Collect body sentences strictly from cluster articles' full_text_en and summary_en
+    # (never mix external Google News RSS snippets which append publisher names)
     event_candidates = []
     discussion_candidates = []
     seen_all_sents: List[str] = []
@@ -273,9 +274,6 @@ def build_concise_fallback_pitch(
     ] + [
         (a.get("id", str(idx)) + "_sum", _clean_hl(a), _clean_body_block(a.get("summary_en") or "", _clean_hl(a)), 1)
         for idx, a in enumerate(cluster_articles)
-    ] + [
-        (f"web_{idx}", "", _clean_body_block(w.get("snippet") or w.get("title") or ""), 0)
-        for idx, w in enumerate(live_web_results[:3])
     ]
 
     for src_id, own_hl, block, src_priority in sources_to_scan:

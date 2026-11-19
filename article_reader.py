@@ -254,11 +254,11 @@ def build_english_key_points(
                 extracted = extract_paragraphs_from_html(resp.text)
                 if extracted:
                     if target_lang == "en":
-                        en_paras = extracted[:3]
+                        en_paras = extracted[:5]
                     else:
-                        joined = "\n\n".join(extracted[:3])
-                        translated_chunk = translate_single_fallback(joined[:1200], "auto")
-                        en_paras = [p.strip() for p in translated_chunk.split("\n") if len(p.strip()) > 55]
+                        joined = "\n\n".join(extracted[:5])
+                        translated_chunk = translate_single_fallback(joined[:1800], "auto")
+                        en_paras = [p.strip() for p in translated_chunk.split("\n") if len(p.strip()) > 45]
                     if en_paras:
                         break
         except Exception:
@@ -286,14 +286,14 @@ def build_english_key_points(
             continue
         if not is_redundant_with_existing(cleaned_c, factual_points):
             factual_points.append(cleaned_c)
-        if len(factual_points) >= 2:
+        if len(factual_points) >= 3:
             break
 
     bullets: List[str] = []
     if factual_points:
         bullets.append(f"• Story Summary: {factual_points[0]}")
-        if len(factual_points) > 1:
-            bullets.append(f"• Additional Details: {factual_points[1]}")
+        for extra_pt in factual_points[1:]:
+            bullets.append(f"• Additional Details: {extra_pt}")
     else:
         bullets.append(f"• Story Summary: {title_en} ({art.get('source_name')}).")
 
