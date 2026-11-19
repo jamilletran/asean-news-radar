@@ -154,7 +154,7 @@ def build_pitch_prompt(
     """Build shared structured editorial prompt for OpenAI and Gemini pitch generation."""
     stories_payload = [
         {
-            "country": a["country"],
+            "publisher_country": a["country"],
             "publication": a["source_name"],
             "headline": a.get("title_en") or a["title"],
             "full_body_facts": (a.get("full_text_en") or a.get("summary_en") or "")[:1200],
@@ -165,12 +165,13 @@ def build_pitch_prompt(
 
     return (
         "You are the ASEAN Regional Editor at The Business Times (Singapore). "
-        "Write a concise cross-border pitch email to regional colleagues based on all stories and web context below.\n"
+        "Write a concise cross-border pitch email to regional colleagues based strictly on the verified facts below.\n"
         "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 280 words.\n"
+        "STRICT FACT-CHECK RULE: `publisher_country` and `Coverage Footprint` ONLY indicate where the newspapers are based — NEVER assume the event, investors, regulators, or reactions took place in those countries unless that country's name is explicitly written inside the headline, `Root News Online Facts`, or `full_body_facts`! If a VN/TH/MY/ID/PH outlet reports on a US or global story (e.g. Anthropic IPO), NEVER write 'in Vietnam', 'Vietnamese investors', or 'funds in Thailand' unless explicitly stated in the text. Never invent facts, numbers, or country attributions not present in the sources.\n"
         "EDITORIAL FOCUS RULE: Every angle MUST focus on The Business Times' ASEAN sweet spot — connecting multiple ASEAN countries (e.g. comparing or linking 2–4 specific ASEAN markets such as VN, MY, ID, PH, TH, SG rather than a single country). Frame significance for ASEAN businesses and investors in general (do NOT narrow it only to Singapore investors).\n"
         "Include these exact 4 uppercase section headers in `email_body`:\n"
         "NEWS SUMMARY\n"
-        "(Read `Root News Online Facts` AND ALL `Cluster Stories` headlines and `full_body_facts`. Start Sentence 1 with the root news event that triggered the cluster—including exact dates, numbers, and ALL affected countries—then add 2 crisp factual sentences weaving in the key reactions, official comments, stock/market moves, and policy/analyst insights from EVERY country represented in the cluster. Never mention newspaper names inside NEWS SUMMARY.)\n\n"
+        "(Read `Root News Online Facts` AND ALL `Cluster Stories` headlines and `full_body_facts`. Start Sentence 1 with the root news event—including exact verified dates, numbers, and affected countries—then add 1–2 crisp factual sentences on verified reactions, claims, market moves, or policy impacts explicitly stated in the sources. Never confuse `publisher_country` with the actor country, and never mention newspaper names inside NEWS SUMMARY.)\n\n"
         "CROSS-BORDER SIGNIFICANCE\n"
         "(1–2 sentences on why it matters across those ASEAN markets for regional businesses and investors)\n\n"
         "SUGGESTED ASEAN ANGLES & MULTIMEDIA IDEAS FOR THE BUSINESS TIMES\n"
@@ -182,7 +183,7 @@ def build_pitch_prompt(
         "RELATED STORIES & LINKS\n"
         "(Bulleted list showing country code and publication name, embedding each URL into its title text as Markdown: `• [Country Code-Publication] [Headline](URL)`)\n\n"
         "Return strict JSON: {\"subject\": \"Pitch [Country/Codes]: <broad regional topic title>\", \"email_body\": \"...\"}\n\n"
-        f"Connected Markets: {json.dumps(affected_countries)}\n"
+        f"Coverage Footprint (where the newspapers are based): {json.dumps(affected_countries)}\n"
         f"Root News Online Facts: {json.dumps((root_online_facts or [])[:4], ensure_ascii=False)}\n"
         f"Cluster Stories: {json.dumps(stories_payload, ensure_ascii=False)}\n"
         f"Broader Web Context: {json.dumps(live_web_results[:3], ensure_ascii=False)}\n"
@@ -214,7 +215,7 @@ def generate_pitch_with_openai(
     )
     body = {
         "model": model,
-        "temperature": 0.2,
+        "temperature": 0.0,
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": "You are an expert ASEAN business news editor. Return only valid JSON."},
