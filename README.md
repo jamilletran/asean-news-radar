@@ -91,7 +91,7 @@ flowchart LR
 ### Layer 3: Cross-Border Editorial Scoring & Clustering (`score.py`)
 
 #### A. Multilingual Signal Dictionary & High-Stakes Triggers
-- **Preliminary Categories (`TOPIC_DICTIONARIES`):** `Trade & Supply Chain`, `Banking & Finance`, `Investment & M&A`, `Corporate & Business`, `Energy & Commodities`, `Tech & Digital Economy`, and `Regional & ASEAN Policy` across **English (`en`), Vietnamese (`vi`), Malay (`ms`), Indonesian (`id`), Thai (`th`), and Filipino (`tl`)**.
+- **Preliminary Categories (`TOPIC_DICTIONARIES`):** `Trade & Supply Chain`, `Banking & Finance`, `Investment & M&A`, `Corporate & Business`, `Energy & Commodities`, `Tech & Digital Economy`, and `Regional & ASEAN Policy` across **English (`en`), Vietnamese (`vi`), Malay (`ms`), Indonesian (`id`), Thai (`th`), and Filipino (`tl`)**, with Unicode word-boundary matching for spaced scripts and direct substring matching for unspaced Thai text.
 - **High-Stakes Triggers (`HIGH_STAKES_SIGNALS` & `LIGHTWEIGHT_SIGNALS` in `collect.py`):** Single shared dictionary of **62 editorial triggers** (with `LIGHTWEIGHT_SIGNALS` derived 1:1 for Vercel serverless live-fetch) covering critical minerals, mining, energy/power/fuel/LNG/green finance, rail & infrastructure, manufacturing/factories, capital markets/equity/M&A/lending/debt, GDP/economic growth, central bank rates, currency movements, index reviews (`FTSE Russell`, `MSCI`), and cross-border corporate expansion (`venture abroad`, `overseas expansion`, `expand abroad`, `regional expansion`, `cross-border`, `globalisation`, `internationalisation`, `global`, `international`).
 
 #### B. Two-Tier Editorial Scoring Engine
@@ -103,9 +103,9 @@ Each article is evaluated on two `0.0 – 10.0` scales (`cross_border_score` and
 
 #### C. Tightened Multi-Country Story Clustering & BT Coverage Check
 - **Hybrid Pair & Cluster Verification (`build_cross_border_clusters()`):**
-  - Initial cross-country pairs require `cosine similarity >= 0.55` and `>= 2` shared specific subject tokens (or `>= 0.60` with `1` shared specific token, or `>= 0.78` near-identical translation).
-  - Additional articles joining a cluster must satisfy `min_sim_to_pair >= 0.48` and `max_sim_to_pair >= 0.55` (`>= 0.54` if only `1` token matches) with `GENERIC_CLUSTER_STOPWORDS` filtering out broad non-topical words (`"security"`, `"public"`, `"china"`, `"chinese"`, `"minister"`, `"contract"`, etc.) so unrelated stories are never grouped together.
-- **Umbrella Cluster Headlines:** Synthesizes crisp newspaper-style topic names and 1-sentence overviews (`build_synthesized_cluster_header()` + `polish_cluster_headers_with_gemini()`), and compares each cluster centroid against *The Business Times* (`SG`) embeddings.
+  - `extract_specific_subject_tokens()` normalizes multi-word phrases (`data centre`, `interest rate`, `undersea cable`, `supply chain`, etc.) and business/policy synonyms (`CLUSTER_TOKEN_SYNONYMS` across Tech/AI, Trade/Curbs, Banking/FX, M&A/Markets, and Energy/Infrastructure) while filtering broad terms via `GENERIC_CLUSTER_STOPWORDS`.
+  - Initial cross-country pairs require `cosine similarity >= 0.55` and `>= 2` shared specific subject tokens (or `>= 0.60` with `1` shared token, or `>= 0.78` near-identical translation); additional articles must satisfy `min_sim_to_pair >= 0.48` and `max_sim_to_pair >= 0.55` (`>= 0.54` for single-token matches).
+- **Umbrella Cluster Headlines:** Synthesizes clean newspaper-style topic names and 1-sentence overviews (`build_synthesized_cluster_header()` + `polish_cluster_headers_with_gemini()`), and compares each cluster centroid against *The Business Times* (`SG`) embeddings.
 
 ---
 
@@ -121,7 +121,7 @@ sequenceDiagram
     participant EXT as Source Portals & Live Web Search
     participant AI as Gemini 3.8 Flash
 
-    ED->>WEB: Load Dashboard ("All Regional Stories" default tab)
+    ED->>WEB: Load Dashboard ("Cross-Border Story Topics" default tab)
     WEB->>MON: Log egress bytes & check Gemini/Vercel limits
     ED->>WEB: Click "Check for Latest Stories"
     WEB->>EXT: 4-sec parallel RSS live-fetch on Vercel (/tmp snapshot)
@@ -138,12 +138,15 @@ sequenceDiagram
    - **Tab 1 (Default): `🌏 Cross-Border Story Topics`** — Multi-country story clusters with *Business Times* prior coverage checks.
    - **Tab 2: `📰 All Regional Stories`** — Ranked cross-border stories with country/topic/score filters and **✉️ Draft Pitch Email from Topic** on every `Score 6+` story (even without a cluster).
    - **Tab 3: `⚙️ Manage News Sources`** — View, edit, validate, and suggest new RSS feeds.
-2. **4-Second Serverless Live-Fetch (`fast_serverless_refresh()` in `app.py`):**
+2. **Editorial Pitch Composer (`pitch_generator.py`):**
+   - Enriches clusters or standalone `6+` stories with thematic cross-country retrieval (`fetch_thematic_country_articles()`) and live web/`site:businesstimes.com.sg` searches.
+   - Outputs a non-redundant 1–2 sentence `NEWS SUMMARY`, ASEAN-wide business/investor significance, story-specific angles (Feature, 1-line Special Project Blueprint, Short Video, and Social Carousel), and `[Country-Publication] [Headline](URL)` links with rich-HTML clipboard copy.
+3. **4-Second Serverless Live-Fetch (`fast_serverless_refresh()` in `app.py`):**
    - On Vercel's read-only filesystem, clicking **Check for Latest Stories** (`POST /api/refresh`) concurrently fetches all 31 feeds (`ThreadPoolExecutor`), translates & scores new items via `score_article_lightweight()`, and saves the live snapshot to `/tmp`, updating the **Latest update: X ago** timestamp.
-3. **Budget & Usage Limit Alerts (`usage_monitor.py`):**
+4. **Budget & Usage Limit Alerts (`usage_monitor.py`):**
    - Tracks Gemini API requests, `usageMetadata` tokens, and `HTTP 429` rate-limit events across `translate.py`, `score.py`, and `pitch_generator.py`, plus HTTP egress bandwidth and invocations via `@app.after_request` in `app.py`.
    - Exposes `GET /api/usage` and `POST /api/usage/limits`, surfacing live meters, a top alert banner, editable thresholds in the **📊 Limits** modal, and optional `ALERT_WEBHOOK_URL` notifications.
-4. **Automated 2-Hour Pipeline & Snapshot Persistence (`pipeline.py`, `.github/workflows/radar_cron.yml`):**
+5. **Automated 2-Hour Pipeline & Snapshot Persistence (`pipeline.py`, `.github/workflows/radar_cron.yml`):**
    - GitHub Actions runs `pipeline.py` every 2 hours (`17 */2 * * *`) with `pip` and HuggingFace `~/.cache/huggingface` caching.
    - `seed_db_from_snapshot()` seeds SQLite from `data/dashboard_snapshot.json` on fresh CI runners so articles accumulate across runs, then `export_dashboard_snapshot()` exports up to `1,500` stories + clusters + `data/sample_articles.csv` (`random_state=42`).
 
