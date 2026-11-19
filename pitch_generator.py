@@ -252,9 +252,9 @@ def build_concise_fallback_pitch(
                         continue
                     if "— connects with" in ln_clean:
                         continue
-                    ln_clean = re.sub(r"^(?:Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+                    ln_clean = re.sub(r"^(?:Story\s+Summary|Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
                     ln_clean = re.sub(r"^(?:©\s*[A-Za-z0-9 .&]+\s*)+", "", ln_clean).strip()
-                    ln_clean = re.sub(r"^(?:Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
+                    ln_clean = re.sub(r"^(?:Story\s+Summary|Additional\s+Details?|Context|Key\s+Point|Summary|Details?)\s*:\s*", "", ln_clean, flags=re.I).strip()
                     ln_clean = re.sub(r"^[A-Z]{2,}(?:[/,\s]+[A-Z]{2,})*\s*--\s*", "", ln_clean).strip()
                     if ln_clean:
                         cleaned_lines.append(ln_clean)
