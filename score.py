@@ -537,18 +537,74 @@ GENERIC_CLUSTER_STOPWORDS = {
 }
 
 
+CLUSTER_TOKEN_SYNONYMS: Dict[str, str] = {
+    # Tech, AI & Telecoms
+    "chips": "chip", "semiconductor": "chip", "semiconductors": "chip",
+    "microchip": "chip", "microchips": "chip", "gpus": "gpu",
+    "undersea": "subsea", "cables": "cable",
+    "telecom": "telecom", "telecoms": "telecom", "telecommunications": "telecom",
+    # Trade, Curbs, Policy & Sanctions
+    "curbs": "curb", "control": "curb", "controls": "curb",
+    "restriction": "curb", "restrictions": "curb", "rule": "curb", "rules": "curb",
+    "regulation": "curb", "regulations": "curb", "ban": "curb", "bans": "curb",
+    "tariffs": "tariff", "duty": "tariff", "duties": "tariff", "levy": "tariff", "levies": "tariff",
+    "sanctions": "sanction", "negotiation": "talks", "negotiations": "talks",
+    "treaty": "pact",
+    # Banking, FX, Macro & Market Moves
+    "currencies": "currency", "forex": "currency",
+    "banks": "bank", "lender": "bank", "lenders": "bank",
+    "loans": "loan", "lending": "loan",
+    "bonds": "debt", "bond": "debt", "debts": "debt",
+    "cpi": "inflation",
+    "contraction": "shrink", "contracted": "shrink", "shrank": "shrink", "shrinks": "shrink",
+    "surged": "surge", "soar": "surge", "soared": "surge", "jumped": "surge",
+    "slumped": "slump", "plunge": "slump", "plunged": "slump", "tumble": "slump", "tumbled": "slump",
+    # Corporate, M&A & Capital Markets
+    "acquire": "mna", "acquired": "mna", "acquisition": "mna", "acquisitions": "mna",
+    "buyout": "mna", "takeover": "mna", "merger": "mna", "merge": "mna",
+    "listing": "ipo", "listings": "ipo",
+    "shares": "stock", "equities": "stock", "equity": "stock", "stocks": "stock",
+    "earnings": "profit", "profits": "profit",
+    "factories": "factory", "plant": "factory", "plants": "factory",
+    # Energy, Commodities & Infrastructure
+    "crude": "oil", "petroleum": "oil",
+    "electricity": "power", "grid": "power",
+    "fuels": "fuel", "petrol": "fuel", "diesel": "fuel", "gasoline": "fuel",
+    "renewables": "renewable", "solar": "renewable",
+    "miners": "mining", "mine": "mining",
+    "rails": "railway", "railways": "railway", "rail": "railway",
+    "ports": "port", "harbour": "port", "harbor": "port",
+    "shipments": "shipping", "cargo": "shipping", "freight": "shipping",
+}
+
+
 def extract_specific_subject_tokens(art: dict) -> set:
     """
     Extract specific topical subject tokens from an article's English headline
-    (excluding generic ASEAN/country/summit/agreement/outlet words) to verify that
-    clustered articles are genuinely about the same subject.
+    (excluding generic ASEAN/country/summit/agreement/outlet words and normalizing
+    key business/policy/tech synonyms) to verify that clustered articles share a real subject.
     """
     title_clean = (art.get("title_en") or "").lower()
-    raw_tokens = re.findall(r"[a-z0-9]{3,}", title_clean)
+    phrase_norms = (
+        (r"\bdata\s+cent(?:re|er)s?\b", "datacentre"),
+        (r"\b(?:interest|policy|borrowing)\s+rates?\b", "interestrate"),
+        (r"\bcentral\s+banks?\b", "centralbank"),
+        (r"\belectric\s+vehicles?\b", "ev"),
+        (r"\bsouth\s+china\s+sea\b", "southchinasea"),
+        (r"\b(?:undersea|subsea)\s+cables?\b", "subseacable"),
+        (r"\b(?:stock|equity)\s+markets?\b", "stockmarket"),
+        (r"\bsupply\s+chains?\b", "supplychain"),
+        (r"\brare\s+earths?\b", "rareearth"),
+        (r"\bcritical\s+minerals?\b", "criticalmineral"),
+    )
+    for pat, repl in phrase_norms:
+        title_clean = re.sub(pat, repl, title_clean)
+    raw_tokens = re.findall(r"[a-z0-9]{2,}", title_clean)
     specific = set()
     for tok in raw_tokens:
-        if tok in GENERIC_CLUSTER_STOPWORDS:
+        if tok in GENERIC_CLUSTER_STOPWORDS or (len(tok) < 3 and tok not in {"ev", "ai", "fx"}):
             continue
+        tok = CLUSTER_TOKEN_SYNONYMS.get(tok, tok)
         # Normalize simple plurals (e.g. minerals -> mineral, currencies -> currenc)
         stem = tok[:-1] if tok.endswith("s") and len(tok) > 5 else tok
         specific.add(stem)
@@ -608,12 +664,6 @@ def build_synthesized_cluster_header(
         explanation = (
             f"Reports across {', '.join(countries_list)} tracking investigations into Singapore-based Nvidia partner Megaspeed, "
             f"former executive Alice Huang, and regional subsidiaries ({len(member_arts)} stories)."
-        )
-    elif "nvidia" in joined_lower or ("ai" in joined_lower and ("chip" in joined_lower or "scrutiny" in joined_lower or "huang" in joined_lower)):
-        topic_name = "Global AI Hardware Scrutiny, Nvidia Supply Chain & Regional Tech Impact"
-        explanation = (
-            f"Connected technology and market reports across {', '.join(countries_list)} analysing Nvidia chip restrictions, "
-            f"AI hardware dependencies, and regional investor sentiment ({len(member_arts)} stories)."
         )
     elif "timor" in joined_lower or ("flag" in joined_lower and "emblem" in joined_lower):
         topic_name = "Timor-Leste Accession & Updated ASEAN Institutional Framework"
