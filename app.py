@@ -458,10 +458,10 @@ def api_generate_pitch():
                     a["full_text_en"] = build_english_key_points(a)
                 return a
 
-            raw_arts = [dict(articles_map[mid]) for mid in member_ids[:4] if mid in articles_map]
+            raw_arts = [dict(articles_map[mid]) for mid in member_ids[:6] if mid in articles_map]
             full_arts = []
             if raw_arts:
-                with ThreadPoolExecutor(max_workers=4) as _pool:
+                with ThreadPoolExecutor(max_workers=6) as _pool:
                     full_arts = list(_pool.map(_enrich_serverless_article, raw_arts))
             if full_arts:
                 lead = full_arts[0]

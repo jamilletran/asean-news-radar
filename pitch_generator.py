@@ -166,11 +166,11 @@ def build_pitch_prompt(
     return (
         "You are the ASEAN Regional Editor at The Business Times (Singapore). "
         "Write a concise cross-border pitch email to regional colleagues based on all stories and web context below.\n"
-        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 250 words.\n"
+        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 280 words.\n"
         "EDITORIAL FOCUS RULE: Every angle MUST focus on The Business Times' ASEAN sweet spot — connecting multiple ASEAN countries (e.g. comparing or linking 2–4 specific ASEAN markets such as VN, MY, ID, PH, TH, SG rather than a single country). Frame significance for ASEAN businesses and investors in general (do NOT narrow it only to Singapore investors).\n"
         "Include these exact 4 uppercase section headers in `email_body`:\n"
         "NEWS SUMMARY\n"
-        "(Read `Root News Online Facts` AND ALL cluster stories' headlines and `full_body_facts`. Start Sentence 1 with the root news event that triggered the cluster—including exact dates, numbers, and ALL affected countries, e.g., Indonesia, Malaysia, Singapore, Thailand, Brazil—then add 1–2 crisp factual sentences on the key reactions, claims, market moves, or policy discussions across the cluster. Never mention newspaper names inside NEWS SUMMARY.)\n\n"
+        "(Read `Root News Online Facts` AND ALL `Cluster Stories` headlines and `full_body_facts`. Start Sentence 1 with the root news event that triggered the cluster—including exact dates, numbers, and ALL affected countries—then add 2 crisp factual sentences weaving in the key reactions, official comments, stock/market moves, and policy/analyst insights from EVERY country represented in the cluster. Never mention newspaper names inside NEWS SUMMARY.)\n\n"
         "CROSS-BORDER SIGNIFICANCE\n"
         "(1–2 sentences on why it matters across those ASEAN markets for regional businesses and investors)\n\n"
         "SUGGESTED ASEAN ANGLES & MULTIMEDIA IDEAS FOR THE BUSINESS TIMES\n"
@@ -221,36 +221,45 @@ def generate_pitch_with_openai(
             {"role": "user", "content": prompt},
         ],
     }
-    resp = None
-    try:
-        resp = requests.post(
-            endpoint,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-                "User-Agent": USER_AGENT,
-            },
-            json=body,
-            timeout=18,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        usage = data.get("usage") or {}
-        record_usage_event(
-            service=service_tag,
-            action="pitch",
-            status_code=resp.status_code,
-            tokens_in=int(usage.get("prompt_tokens") or 0),
-            tokens_out=int(usage.get("completion_tokens") or 0),
-            total_tokens=int(usage.get("total_tokens") or 0),
-        )
-        raw_text = (data.get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
-        parsed = json.loads(raw_text)
-        if parsed.get("email_body"):
-            return parsed
-    except Exception as exc:
-        status = getattr(getattr(exc, "response", None), "status_code", 500) if resp is None else resp.status_code
-        record_usage_event(service=service_tag, action="pitch", status_code=status, note=str(exc)[:180])
+    for use_json_mode in (True, False):
+        req_body = dict(body)
+        if not use_json_mode:
+            req_body.pop("response_format", None)
+        resp = None
+        try:
+            resp = requests.post(
+                endpoint,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {api_key}",
+                    "User-Agent": USER_AGENT,
+                },
+                json=req_body,
+                timeout=18,
+            )
+            if resp.status_code == 400 and use_json_mode:
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            usage = data.get("usage") or {}
+            record_usage_event(
+                service=service_tag,
+                action="pitch",
+                status_code=resp.status_code,
+                tokens_in=int(usage.get("prompt_tokens") or 0),
+                tokens_out=int(usage.get("completion_tokens") or 0),
+                total_tokens=int(usage.get("total_tokens") or 0),
+            )
+            raw_text = (data.get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
+            m_json = re.search(r"\{.*\}", raw_text, re.S)
+            parsed = json.loads(m_json.group(0) if m_json else raw_text)
+            if parsed.get("email_body"):
+                return parsed
+        except Exception as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", 500) if resp is None else resp.status_code
+            record_usage_event(service=service_tag, action="pitch", status_code=status, note=str(exc)[:180])
+            if not (status == 400 and use_json_mode):
+                break
     return None
 
 
@@ -744,7 +753,7 @@ def generate_editorial_pitch(
         raise ValueError("No valid cluster_id supplied for pitch generation.")
 
     cluster_articles: List[dict] = []
-    for mid in member_ids[:4]:
+    for mid in member_ids[:6]:
         art = get_or_fetch_full_article(mid, db_path=db_path)
         if art:
             cluster_articles.append(art)
