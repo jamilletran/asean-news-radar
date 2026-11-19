@@ -11,6 +11,7 @@ and provides API endpoints for:
 """
 
 import json
+import os
 import re
 import sqlite3
 import tempfile
@@ -53,8 +54,11 @@ from pitch_generator import (
     fetch_root_news_fact_online,
     generate_editorial_pitch,
     generate_pitch_with_gemini,
+    generate_pitch_with_openai,
+    get_openai_api_key,
     search_live_bt_coverage,
     search_live_web_context,
+    select_broadest_cluster_article,
 )
 from translate import get_gemini_api_key, translate_batch_gemini, translate_single_fallback
 from usage_monitor import get_usage_report, record_usage_event, save_limits
@@ -466,13 +470,17 @@ def api_generate_pitch():
                 if "SG" not in affected:
                     affected.append("SG")
                 recipients = [CORRESPONDENT_DIRECTORY.get(c, f"{c} Desk") for c in affected if c in CORRESPONDENT_DIRECTORY]
-                sq = build_topic_search_query(lead.get("title_en") or lead["title"], lead.get("ai_topic_category") or "")
+                broad_lead = select_broadest_cluster_article(full_arts)
+                sq = build_topic_search_query(broad_lead.get("title_en") or broad_lead["title"], broad_lead.get("ai_topic_category") or "")
                 web_res = search_live_web_context(sq, max_results=5)
                 bt_res = search_live_bt_coverage(sq, max_results=3)
                 root_facts = fetch_root_news_fact_online(sq, max_items=4)
-                api_key = get_gemini_api_key()
+                openai_key = get_openai_api_key()
+                api_key = os.getenv("GEMINI_PITCH_API_KEY", "").strip() or get_gemini_api_key()
                 pitch = None
-                if api_key:
+                if openai_key:
+                    pitch = generate_pitch_with_openai(full_arts, web_res, bt_res, affected, openai_key, root_online_facts=root_facts)
+                if not pitch and api_key:
                     pitch = generate_pitch_with_gemini(full_arts, web_res, bt_res, affected, api_key, root_online_facts=root_facts)
                 if not pitch:
                     pitch = build_concise_fallback_pitch(full_arts, web_res, bt_res, affected, root_online_facts=root_facts)

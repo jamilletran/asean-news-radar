@@ -10,6 +10,7 @@ story cluster, combining:
 """
 
 import json
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -22,7 +23,7 @@ import requests
 from article_reader import BROWSER_HEADERS, get_or_fetch_full_article
 from collect import DB_PATH, USER_AGENT, clean_html_text, init_db
 from translate import GEMINI_ENDPOINT, get_gemini_api_key
-from usage_monitor import record_gemini_response
+from usage_monitor import record_gemini_response, record_usage_event
 
 CORRESPONDENT_DIRECTORY: Dict[str, str] = {
     "VN": "Vietnam Desk (vn-desk@businesstimes.com.sg)",
@@ -32,6 +33,24 @@ CORRESPONDENT_DIRECTORY: Dict[str, str] = {
     "SG": "Singapore ASEAN Desk (asean-editor@businesstimes.com.sg)",
     "TH": "Thailand Desk (bangkok-bureau@businesstimes.com.sg)",
 }
+
+
+def select_broadest_cluster_article(cluster_articles: List[dict]) -> dict:
+    """Pick the broadest regional article in a multi-country cluster (avoiding partial-country headlines)."""
+    if len(cluster_articles) <= 1:
+        return cluster_articles[0]
+    cluster_countries = {a["country"] for a in cluster_articles}
+    if len(cluster_countries) < 2:
+        return cluster_articles[0]
+
+    def _scope_score(art: dict) -> tuple:
+        hl = re.sub(r"\s+[-|]\s+[^-|]{2,45}$", "", art.get("title_en") or art.get("title") or "").lower()
+        broad = 1 if any(w in hl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five ")) else 0
+        named = sum(1 for w in ("singapore", "malaysia", "thailand", "vietnam", "indonesia", "philippines") if w in hl)
+        narrow_pen = -1 if (len(cluster_countries) >= 3 and 1 <= named < len(cluster_countries)) else 0
+        return (broad + narrow_pen, -abs(len(hl) - 75))
+
+    return max(cluster_articles, key=_scope_score)
 
 
 def build_topic_search_query(title_en: str, category: str) -> str:
@@ -116,6 +135,125 @@ def fetch_root_news_fact_online(query: str, max_items: int = 4) -> List[str]:
     return excerpts
 
 
+def get_openai_api_key() -> Optional[str]:
+    """Retrieve OPENAI_API_KEY or free GROQ_API_KEY from environment without exposing it."""
+    for env_name in ("OPENAI_API_KEY", "GROQ_API_KEY"):
+        key = os.getenv(env_name, "").strip()
+        if key and not key.startswith("your_"):
+            return key
+    return None
+
+
+def build_pitch_prompt(
+    cluster_articles: List[dict],
+    live_web_results: List[Dict[str, str]],
+    bt_coverage_results: List[Dict[str, str]],
+    affected_countries: List[str],
+    root_online_facts: Optional[List[str]] = None,
+) -> str:
+    """Build shared structured editorial prompt for OpenAI and Gemini pitch generation."""
+    stories_payload = [
+        {
+            "country": a["country"],
+            "publication": a["source_name"],
+            "headline": a.get("title_en") or a["title"],
+            "full_body_facts": (a.get("full_text_en") or a.get("summary_en") or "")[:1200],
+            "link": a["link"],
+        }
+        for a in cluster_articles
+    ]
+
+    return (
+        "You are the ASEAN Regional Editor at The Business Times (Singapore). "
+        "Write a concise cross-border pitch email to regional colleagues based on all stories and web context below.\n"
+        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 250 words.\n"
+        "EDITORIAL FOCUS RULE: Every angle MUST focus on The Business Times' ASEAN sweet spot — connecting multiple ASEAN countries (e.g. comparing or linking 2–4 specific ASEAN markets such as VN, MY, ID, PH, TH, SG rather than a single country). Frame significance for ASEAN businesses and investors in general (do NOT narrow it only to Singapore investors).\n"
+        "Include these exact 4 uppercase section headers in `email_body`:\n"
+        "NEWS SUMMARY\n"
+        "(Read `Root News Online Facts` AND ALL cluster stories' headlines and `full_body_facts`. Start Sentence 1 with the root news event that triggered the cluster—including exact dates, numbers, and ALL affected countries, e.g., Indonesia, Malaysia, Singapore, Thailand, Brazil—then add 1–2 crisp factual sentences on the key reactions, claims, market moves, or policy discussions across the cluster. Never mention newspaper names inside NEWS SUMMARY.)\n\n"
+        "CROSS-BORDER SIGNIFICANCE\n"
+        "(1–2 sentences on why it matters across those ASEAN markets for regional businesses and investors)\n\n"
+        "SUGGESTED ASEAN ANGLES & MULTIMEDIA IDEAS FOR THE BUSINESS TIMES\n"
+        "(4 distinct, story-specific bullet points starting with `• ` connecting 2–4 ASEAN markets. Every angle MUST state a clear editorial thesis/question and concrete story idea — NEVER write generic filler:\n"
+        " - Multi-Country BT Feature/Analysis (sharp thesis/tension + specific ASEAN companies, policy, or sector impact)\n"
+        " - Special Project Blueprint (ONE crisp, story-specific line only — naming the exact interactive format [Scrollytelling Map / Interactive Scorecard / Policy Impact Matrix], the specific topic/entities, 3–4 ASEAN countries, and the core regional takeaway)\n"
+        " - Short Video / Reel (60–90s story-specific explainer with a clear narrative hook across those ASEAN markets)\n"
+        " - Social Media Visual / Carousel (specific chart/graphic idea naming the exact metrics/comparison across those ASEAN countries))\n\n"
+        "RELATED STORIES & LINKS\n"
+        "(Bulleted list showing country code and publication name, embedding each URL into its title text as Markdown: `• [Country Code-Publication] [Headline](URL)`)\n\n"
+        "Return strict JSON: {\"subject\": \"Pitch [Country/Codes]: <broad regional topic title>\", \"email_body\": \"...\"}\n\n"
+        f"Connected Markets: {json.dumps(affected_countries)}\n"
+        f"Root News Online Facts: {json.dumps((root_online_facts or [])[:4], ensure_ascii=False)}\n"
+        f"Cluster Stories: {json.dumps(stories_payload, ensure_ascii=False)}\n"
+        f"Broader Web Context: {json.dumps(live_web_results[:3], ensure_ascii=False)}\n"
+        f"Prior BT Coverage: {json.dumps(bt_coverage_results[:2], ensure_ascii=False)}"
+    )
+
+
+def generate_pitch_with_openai(
+    cluster_articles: List[dict],
+    live_web_results: List[Dict[str, str]],
+    bt_coverage_results: List[Dict[str, str]],
+    affected_countries: List[str],
+    api_key: str,
+    root_online_facts: Optional[List[str]] = None,
+) -> Optional[dict]:
+    """Call OpenAI-compatible Chat Completions (OpenAI, Groq free tier, GitHub Models, or OpenRouter) to synthesize the pitch."""
+    using_groq = bool(os.getenv("GROQ_API_KEY", "").strip() and not os.getenv("OPENAI_API_KEY", "").strip())
+    default_url = "https://api.groq.com/openai/v1/chat/completions" if using_groq else "https://api.openai.com/v1/chat/completions"
+    default_model = "openai/gpt-oss-120b" if using_groq else "gpt-4o-mini"
+    endpoint = os.getenv("OPENAI_BASE_URL", "").strip() or default_url
+    model = os.getenv("OPENAI_PITCH_MODEL", "").strip() or default_model
+    service_tag = "groq" if "groq.com" in endpoint else "openai"
+    prompt = build_pitch_prompt(
+        cluster_articles=cluster_articles,
+        live_web_results=live_web_results,
+        bt_coverage_results=bt_coverage_results,
+        affected_countries=affected_countries,
+        root_online_facts=root_online_facts,
+    )
+    body = {
+        "model": model,
+        "temperature": 0.2,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": "You are an expert ASEAN business news editor. Return only valid JSON."},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    resp = None
+    try:
+        resp = requests.post(
+            endpoint,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": USER_AGENT,
+            },
+            json=body,
+            timeout=18,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        usage = data.get("usage") or {}
+        record_usage_event(
+            service=service_tag,
+            action="pitch",
+            status_code=resp.status_code,
+            tokens_in=int(usage.get("prompt_tokens") or 0),
+            tokens_out=int(usage.get("completion_tokens") or 0),
+            total_tokens=int(usage.get("total_tokens") or 0),
+        )
+        raw_text = (data.get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
+        parsed = json.loads(raw_text)
+        if parsed.get("email_body"):
+            return parsed
+    except Exception as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", 500) if resp is None else resp.status_code
+        record_usage_event(service=service_tag, action="pitch", status_code=status, note=str(exc)[:180])
+    return None
+
+
 def generate_pitch_with_gemini(
     cluster_articles: List[dict],
     live_web_results: List[Dict[str, str]],
@@ -125,42 +263,14 @@ def generate_pitch_with_gemini(
     root_online_facts: Optional[List[str]] = None,
 ) -> Optional[dict]:
     """
-    Call Gemini 3.8 Flash to draft a crisp, <= 200-word pitch email with:
-      1. Short News Summary
-      2. Cross-Border Significance
-      3. Suggested Story Angles
-      4. Related Stories' Links
+    Call Gemini Flash to draft a crisp pitch email when OpenAI is not configured.
     """
-    stories_payload = [
-        {
-            "country": a["country"],
-            "headline": a.get("title_en") or a["title"],
-            "full_body_facts": (a.get("full_text_en") or a.get("summary_en") or "")[:1200],
-            "link": a["link"],
-        }
-        for a in cluster_articles
-    ]
-
-    prompt = (
-        "You are the ASEAN Regional Editor at The Business Times (Singapore). "
-        "Write a concise cross-border pitch email to regional colleagues based on all stories and web context below.\n"
-        "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 250 words.\n"
-        "EDITORIAL FOCUS RULE: Every angle MUST focus on The Business Times' ASEAN sweet spot — connecting multiple ASEAN countries (e.g. comparing or linking 2–4 specific ASEAN markets such as VN, MY, ID, PH, TH, SG rather than a single country). Frame significance for ASEAN businesses and investors in general (do NOT narrow it only to Singapore investors).\n"
-        "Include these exact 4 short sections in `email_body`:\n"
-        "1. News Summary (Read ALL cluster stories' headlines AND `full_body_facts`, then write 2–3 crisp, fact-based sentences summarizing (a) what actually happened—including key numbers, dates, and all affected countries—and (b) what reactions, concerns, or impacts have been discussed across the cluster. Never just repeat headlines or state which newspaper covered what.)\n"
-        "2. Cross-Border Significance (1-2 sentences on why it matters across those ASEAN markets for regional businesses and investors)\n"
-        "3. Suggested ASEAN Angles & Multimedia Ideas for The Business Times (4 distinct, story-specific bullet points connecting 2–4 ASEAN markets. Every angle MUST state a clear editorial thesis/question and concrete story idea — NEVER write generic filler like 'compare how companies and regulators are responding' or 'highlight winners vs. losers':\n"
-        "   - Multi-Country BT Feature/Analysis (sharp thesis/tension + specific ASEAN companies, policy, or sector impact)\n"
-        "   - Special Project Blueprint (ONE crisp, story-specific line only — no multi-line breakdown — naming the exact interactive format [Scrollytelling Map / Interactive Scorecard / Policy Impact Matrix], the specific topic/entities, the 3–4 ASEAN countries, and the core regional takeaway)\n"
-        "   - Short Video / Reel (60–90s story-specific explainer with a clear narrative hook across those ASEAN markets)\n"
-        "   - Social Media Visual / Carousel (specific chart/graphic idea naming the exact metrics/comparison across those ASEAN countries))\n"
-        "4. Related Stories & Links (bulleted list showing country code and publication name, embedding each URL into its title text as Markdown: `• [Country Code-Publication] [Headline](URL)`)\n\n"
-        "Return strict JSON: {\"subject\": \"...\", \"email_body\": \"...\"}\n\n"
-        f"Connected Markets: {json.dumps(affected_countries)}\n"
-        f"Root News Online Facts: {json.dumps((root_online_facts or [])[:3], ensure_ascii=False)}\n"
-        f"Cluster Stories: {json.dumps(stories_payload, ensure_ascii=False)}\n"
-        f"Broader Web Context: {json.dumps(live_web_results[:3], ensure_ascii=False)}\n"
-        f"Prior BT Coverage: {json.dumps(bt_coverage_results[:2], ensure_ascii=False)}"
+    prompt = build_pitch_prompt(
+        cluster_articles=cluster_articles,
+        live_web_results=live_web_results,
+        bt_coverage_results=bt_coverage_results,
+        affected_countries=affected_countries,
+        root_online_facts=root_online_facts,
     )
 
     body = {
@@ -215,11 +325,12 @@ def build_concise_fallback_pitch(
       - Suggested Angles (with broader web insight + BT check)
       - Related Stories' Links
     """
-    lead = cluster_articles[0]
-    title_en = re.sub(r" - [A-Za-z0-9 .]+$", "", lead.get("title_en") or lead["title"]).strip()
+    lead = select_broadest_cluster_article(cluster_articles)
+    title_en = re.sub(r"\s+[-|]\s+[^-|]{2,45}$", "", lead.get("title_en") or lead["title"]).strip()
     category = lead.get("ai_topic_category") or "Regional Business"
     markets_str = "/".join(affected_countries)
-    subject = f"Pitch [{markets_str}]: {title_en[:70]}"
+    short_title = title_en if len(title_en) <= 82 else title_en[:80].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    subject = f"Pitch [{markets_str}]: {short_title}"
 
     # 1. Fact-Based Multi-Article News Summary (2–3 sentences synthesizing what happened + what is discussed)
     def _clean_hl(art: dict) -> str:
@@ -303,7 +414,10 @@ def build_concise_fallback_pitch(
         safe_rf = re.sub(r"\b(Mr|Ms|Mrs|Dr|Prof|Inc|Ltd|Co)\.", r"\1", safe_rf)
         for sent in re.split(r"(?<=[.!?])\s+", safe_rf):
             sc = sent.strip()
+            sc = re.sub(r"^(?:[A-Z]{3,}(?:\s+[A-Z]{2,})*)\s*:\s*", "", sc).strip()
             sc = re.sub(r"^This comes after\s+", "", sc, flags=re.I).strip()
+            if re.match(r"^A day after\b", sc, flags=re.I):
+                continue
             if sc.endswith("...") or sc.endswith("…"):
                 # Salvage complete leading clause before a truncated trailing participial/clause (e.g. ", citing ...")
                 trimmed = sc.rstrip(".… ").rsplit(",", 1)[0].strip()
@@ -664,17 +778,28 @@ def generate_editorial_pitch(
         CORRESPONDENT_DIRECTORY.get(c, f"{c} Desk") for c in affected if c in CORRESPONDENT_DIRECTORY
     ]
 
+    broad_lead = select_broadest_cluster_article(cluster_articles)
     search_query = build_topic_search_query(
-        lead_article.get("title_en") or lead_article["title"],
-        lead_article.get("ai_topic_category") or "",
+        broad_lead.get("title_en") or broad_lead["title"],
+        broad_lead.get("ai_topic_category") or "",
     )
     live_web_results = search_live_web_context(search_query, max_results=5)
     bt_coverage_results = search_live_bt_coverage(search_query, max_results=3)
     root_online_facts = fetch_root_news_fact_online(search_query, max_items=4)
 
-    api_key = get_gemini_api_key()
+    openai_key = get_openai_api_key()
+    api_key = os.getenv("GEMINI_PITCH_API_KEY", "").strip() or get_gemini_api_key()
     pitch_data = None
-    if api_key:
+    if openai_key:
+        pitch_data = generate_pitch_with_openai(
+            cluster_articles=cluster_articles,
+            live_web_results=live_web_results,
+            bt_coverage_results=bt_coverage_results,
+            affected_countries=affected,
+            api_key=openai_key,
+            root_online_facts=root_online_facts,
+        )
+    if (not pitch_data or not pitch_data.get("email_body")) and api_key:
         pitch_data = generate_pitch_with_gemini(
             cluster_articles=cluster_articles,
             live_web_results=live_web_results,
