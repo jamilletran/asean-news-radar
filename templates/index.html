@@ -1080,10 +1080,7 @@
         <input type="text" id="pitchSubjectInput" value="${escapeHtml(p.subject || '')}" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-weight:600;" />
 
         <div class="section-label">Formatted Pitch Preview (With Embedded Story Links)</div>
-        <div id="pitchHtmlPreview" style="border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; background:#fff; font-size:0.88rem; line-height:1.55; white-space:pre-wrap; margin-bottom:12px;"></div>
-
-        <div class="section-label">Draft Email to Regional Team (Editable Before Sending)</div>
-        <textarea id="pitchEmailTextarea" class="pitch-textarea" oninput="syncPitchPreview()">${escapeHtml(p.email_body || '')}</textarea>
+        <div id="pitchHtmlPreview" contenteditable="true" style="border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; background:#fff; font-size:0.88rem; line-height:1.55; white-space:pre-wrap; margin-bottom:12px;">${pitchMarkdownToHtml(p.email_body || '')}</div>
 
         <div class="card-actions" style="margin-top:12px;">
           <button class="btn btn-gold" onclick="copyPitchEmail()">📋 Copy Formatted Email</button>
@@ -1096,7 +1093,6 @@
           ${webSourcesHtml || '<li>No additional external links found.</li>'}
         </ul>
       `;
-      syncPitchPreview();
     }
 
     function pitchMarkdownToHtml(txt) {
@@ -1104,15 +1100,10 @@
       return escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--blue); text-decoration:underline;">$1</a>');
     }
 
-    function syncPitchPreview() {
-      const txt = document.getElementById('pitchEmailTextarea')?.value || '';
-      const prev = document.getElementById('pitchHtmlPreview');
-      if (prev) prev.innerHTML = pitchMarkdownToHtml(txt);
-    }
-
     async function copyPitchEmail() {
-      const txt = document.getElementById('pitchEmailTextarea').value;
-      const html = `<div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; white-space:pre-wrap;">${pitchMarkdownToHtml(txt)}</div>`;
+      const prev = document.getElementById('pitchHtmlPreview');
+      const txt = prev ? prev.innerText : '';
+      const html = `<div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; white-space:pre-wrap;">${prev ? prev.innerHTML : ''}</div>`;
       try {
         if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
           await navigator.clipboard.write([
