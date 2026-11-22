@@ -26,13 +26,27 @@ from translate import GEMINI_ENDPOINT, get_gemini_api_key
 from usage_monitor import record_gemini_response, record_usage_event
 
 CORRESPONDENT_DIRECTORY: Dict[str, str] = {
-    "VN": "Vietnam Desk (vn-desk@businesstimes.com.sg)",
-    "MY": "Malaysia Desk (kl-bureau@businesstimes.com.sg)",
-    "ID": "Indonesia Desk (jakarta-bureau@businesstimes.com.sg)",
-    "PH": "Philippines Desk (manila-bureau@businesstimes.com.sg)",
-    "SG": "Singapore ASEAN Desk (asean-editor@businesstimes.com.sg)",
-    "TH": "Thailand Desk (bangkok-bureau@businesstimes.com.sg)",
+    "MY": "Malaysia Correspondent (aileng@sph.com.sg; roamwithbee@gmail.com)",
+    "ID": "Indonesia Correspondent (saeval@sph.com.sg)",
+    "TH": "Thailand Correspondent (rxgoh@sph.com.sg; yrenald@sph.com.sg)",
+    "VN": "Vietnam Correspondent (jtran@sph.com.sg)",
+    "PH": "The Philippines Correspondent (ranosa.rachel@gmail.com)",
 }
+EDITORS_EMAIL = "Editors (btglobal@sph.com.sg)"
+FULL_TEAM_EMAIL = "Full Team (btg-news-usrgrp@sph.com.sg)"
+ALL_ASEAN_MARKETS = {"VN", "MY", "ID", "PH", "TH"}
+
+
+def build_recommended_recipients(affected_countries: List[str]) -> List[str]:
+    """Always suggest Editors; add Full Team if all 5 markets are affected; add matching country correspondents."""
+    affected_set = {str(c).upper() for c in (affected_countries or [])}
+    recipients: List[str] = [EDITORS_EMAIL]
+    if ALL_ASEAN_MARKETS.issubset(affected_set):
+        recipients.append(FULL_TEAM_EMAIL)
+    for code in ("MY", "ID", "TH", "VN", "PH"):
+        if code in affected_set and code in CORRESPONDENT_DIRECTORY:
+            recipients.append(CORRESPONDENT_DIRECTORY[code])
+    return recipients
 
 
 def select_broadest_cluster_article(cluster_articles: List[dict]) -> dict:
@@ -181,7 +195,7 @@ def build_pitch_prompt(
         "STRICT LENGTH RULE: The email body (excluding URLs at the bottom) MUST be under 280 words.\n"
         "STRICT FACT-CHECK RULE: `publisher_country` and `Coverage Footprint` ONLY indicate where the newspapers are based — NEVER assume the event, investors, regulators, or reactions took place in those countries unless that country's name is explicitly written inside the headline, `Root News Online Facts`, or `full_body_facts`! If a VN/TH/MY/ID/PH outlet reports on a US or global story (e.g. Anthropic IPO), NEVER write 'in Vietnam', 'Vietnamese investors', or 'funds in Thailand' unless explicitly stated in the text. Never invent facts, numbers, or country attributions not present in the sources.\n"
         "EDITORIAL FOCUS RULE: Every angle MUST focus on The Business Times' ASEAN sweet spot — connecting multiple ASEAN countries (e.g. comparing or linking 2–4 specific ASEAN markets such as VN, MY, ID, PH, TH, SG rather than a single country). Frame significance for ASEAN businesses and investors in general (do NOT narrow it only to Singapore investors).\n"
-        "Include these exact 4 uppercase section headers in `email_body`:\n"
+        "Include these exact 5 uppercase section headers in `email_body`:\n"
         "NEWS SUMMARY\n"
         "(Read `Root News Online Facts` AND ALL `Cluster Stories` headlines and `full_body_facts`. Start Sentence 1 with the root news event—including exact verified dates, numbers, and affected countries—then add 1–2 crisp factual sentences on verified reactions, claims, market moves, or policy impacts explicitly stated in the sources. Never confuse `publisher_country` with the actor country, and never mention newspaper names inside NEWS SUMMARY.)\n\n"
         "CROSS-BORDER SIGNIFICANCE\n"
@@ -192,6 +206,8 @@ def build_pitch_prompt(
         " - Special Project Blueprint (ONE crisp, story-specific line only — naming the exact interactive format [Scrollytelling Map / Interactive Scorecard / Policy Impact Matrix], the specific topic/entities, 3–4 ASEAN countries, and the core regional takeaway)\n"
         " - Short Video / Reel (60–90s story-specific explainer with a clear narrative hook across those ASEAN markets)\n"
         " - Social Media Visual / Carousel (specific chart/graphic idea naming the exact metrics/comparison across those ASEAN countries))\n\n"
+        "BUSINESS TIMES COVERAGE CHECK\n"
+        "(State clearly in 1 line whether The Business Times has already covered this story based strictly on `Prior BT Coverage`: if `Prior BT Coverage` has results, write `• Prior BT coverage found: [Headline](URL)` for up to 2 results; if `Prior BT Coverage` is empty `[]`, write `Not yet covered by The Business Times in recent web results — fresh cross-border angle.` Never invent BT articles.)\n\n"
         "RELATED STORIES & LINKS\n"
         "(Bulleted list showing country code and publication name, embedding each URL into its title text as Markdown: `• [Country Code-Publication] [Headline](URL)`)\n\n"
         "Return strict JSON: {\"subject\": \"Pitch [Country/Codes]: <broad regional topic title>\", \"email_body\": \"...\"}\n\n"
@@ -672,6 +688,13 @@ def build_concise_fallback_pitch(
         w0 = live_web_results[0]
         links_lines.append(f"• [Web Background-{w0['source']}] [{w0['title']}]({w0['link']})")
 
+    if bt_coverage_results:
+        bt_check_block = "\n".join(
+            f"• Prior BT coverage found: [{b['title']}]({b['link']})" for b in bt_coverage_results[:2]
+        )
+    else:
+        bt_check_block = "Not yet covered by The Business Times in recent web results — fresh cross-border angle."
+
     email_body = (
         f"Hi team,\n\n"
         f"NEWS SUMMARY\n"
@@ -680,6 +703,8 @@ def build_concise_fallback_pitch(
         f"{significance}\n\n"
         f"SUGGESTED ASEAN ANGLES & MULTIMEDIA IDEAS FOR THE BUSINESS TIMES\n"
         f"{angles_block}\n\n"
+        f"BUSINESS TIMES COVERAGE CHECK\n"
+        f"{bt_check_block}\n\n"
         f"RELATED STORIES & LINKS\n"
         + "\n".join(links_lines)
         + "\n\nBest,\nASEAN Desk"
@@ -807,9 +832,7 @@ def generate_editorial_pitch(
     if "SG" not in affected:
         affected.append("SG")
 
-    recipients = [
-        CORRESPONDENT_DIRECTORY.get(c, f"{c} Desk") for c in affected if c in CORRESPONDENT_DIRECTORY
-    ]
+    recipients = build_recommended_recipients(affected)
 
     broad_lead = select_broadest_cluster_article(cluster_articles)
     search_query = build_topic_search_query(

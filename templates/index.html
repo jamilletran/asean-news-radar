@@ -4,26 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASEAN Cross-Border News Radar — The Business Times</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bt-navy: #0c1f3f;
-      --bt-gold: #c4973b;
-      --bt-red: #9b1c1c;
-      --bg: #f6f7f9;
+      --bt-navy: #1a1a1a;
+      --bt-gold: #fa9b22;
+      --bt-red: #d30000;
+      --bg: #f8f8f8;
       --card: #ffffff;
-      --text: #1a202c;
-      --muted: #5a6577;
-      --border: #e2e8f0;
+      --text: #2b2b2b;
+      --muted: #6b7280;
+      --border: #e5eef5;
       --green: #166534;
       --green-bg: #dcfce7;
       --amber: #92400e;
       --amber-bg: #fef3c7;
-      --blue: #1e40af;
-      --blue-bg: #dbeafe;
+      --blue: #007bad;
+      --blue-bg: #e5eef5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
@@ -32,7 +35,7 @@
       background: var(--bt-navy);
       color: #fff;
       padding: 18px 28px;
-      border-bottom: 4px solid var(--bt-gold);
+      border-bottom: 3px solid var(--bt-gold);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -40,9 +43,10 @@
       gap: 16px;
     }
     .brand-title {
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Libre Caslon Text", Georgia, serif;
       font-size: 1.55rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
       letter-spacing: 0.3px;
     }
     .brand-sub {
@@ -74,10 +78,10 @@
       transition: all 0.15s ease;
       text-decoration: none;
     }
-    .btn-gold { background: var(--bt-gold); color: #fff; }
-    .btn-gold:hover { background: #b0842c; }
-    .btn-navy { background: var(--bt-navy); color: #fff; }
-    .btn-navy:hover { background: #163263; }
+    .btn-gold { background: var(--bt-gold); color: #1a1a1a; font-weight: 600; }
+    .btn-gold:hover { background: #ed8604; }
+    .btn-navy { background: var(--blue); color: #fff; }
+    .btn-navy:hover { background: #00628a; }
     .btn-outline { background: #fff; color: var(--bt-navy); border-color: #cbd5e1; }
     .btn-outline:hover { background: #f1f5f9; }
 
@@ -125,8 +129,8 @@
       margin-bottom: -2px;
     }
     .tab-btn.active {
-      color: var(--bt-navy);
-      border-bottom-color: var(--bt-gold);
+      color: var(--blue);
+      border-bottom-color: var(--blue);
     }
 
     .filter-bar {
@@ -191,10 +195,11 @@
     .badge-score-mid { background: var(--amber-bg); color: var(--amber); }
 
     .headline {
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Libre Caslon Text", Georgia, serif;
       font-size: 1.15rem;
       font-weight: 700;
-      color: var(--bt-navy);
+      letter-spacing: -0.02em;
+      color: var(--text);
       margin: 6px 0;
       cursor: pointer;
     }
@@ -475,14 +480,22 @@
 </head>
 <body>
 
-  <header>
+  <header style="flex-direction:column; align-items:stretch; gap:12px;">
     <div>
       <div class="brand-title">🛰️ ASEAN Cross-Border News Radar</div>
       <div class="brand-sub">The Business Times Regional Desk • Vietnam 🇻🇳 Malaysia 🇲🇾 Indonesia 🇮🇩 Philippines 🇵🇭 Thailand 🇹🇭</div>
     </div>
-    <div class="header-actions">
-      <button class="btn btn-gold" id="refreshBtn" onclick="refreshRadar()">🔄 Check for Latest Stories</button>
-      <div class="last-updated-text" id="lastUpdatedText">Latest update: checking...</div>
+    <div style="display:flex; flex-direction:column; align-items:flex-start; gap:6px; width:100%;">
+      <button class="btn btn-gold" style="width:auto; border-radius:9999px; white-space:nowrap;" id="refreshBtn" onclick="refreshRadar()">🔄 Check for Latest Stories</button>
+      <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:10px;">
+        <div class="last-updated-text" id="lastUpdatedText" style="text-align:left; white-space:nowrap;">Latest update: checking...</div>
+        {% if user_email %}
+        <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+          <span style="font-size:0.76rem; color:#979797; white-space:nowrap;">{{ user_email }}</span>
+          <button class="btn" style="width:auto; background:transparent; color:#d4d4d4; border:1px solid rgba(255,255,255,0.28); border-radius:9999px; padding:3px 10px; font-size:0.72rem; font-weight:500; white-space:nowrap;" onclick="logoutUser()">Log out</button>
+        </div>
+        {% endif %}
+      </div>
     </div>
   </header>
 
@@ -819,7 +832,7 @@
             <div class="headline" style="cursor:default; text-decoration:none;">
               ${escapeHtml(c.cluster_title)}
             </div>
-            <div class="why-box">
+            <div class="why-box" id="overview-${escapeHtml(c.cluster_id)}">
               <strong>Cluster Overview:</strong> ${escapeHtml(cleanDisplayText(c.why_cluster_matters))}
             </div>
             <div class="bt-check-box">
@@ -1042,6 +1055,14 @@
       }
 
       const p = data.pitch;
+      if (clusterId && p.news_summary) {
+        const cachedCluster = allClustersCache.find(c => c.cluster_id === clusterId);
+        if (cachedCluster) cachedCluster.why_cluster_matters = p.news_summary;
+        const overviewEl = document.getElementById(`overview-${clusterId}`);
+        if (overviewEl) {
+          overviewEl.innerHTML = `<strong>Cluster Overview:</strong> ${escapeHtml(p.news_summary)}`;
+        }
+      }
       const allClusterStories = [p.lead_article, ...(p.related_articles_used || [])].filter(Boolean);
       const clusterStoriesHtml = allClusterStories.map(s => `
         <li style="margin-bottom:4px;">
@@ -1322,6 +1343,11 @@
         await openUsageModal();
         document.getElementById('limSaveStatus').textContent = '✓ Thresholds saved!';
       }
+    }
+
+    async function logoutUser() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/';
     }
 
     loadRadar();

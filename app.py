@@ -17,11 +17,18 @@ import sqlite3
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from flask import Flask, jsonify, render_template, request
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent / ".env")
+except ImportError:
+    pass
+
+from flask import Flask, jsonify, redirect, render_template, request, session
 
 from article_reader import (
     BROWSER_HEADERS,
@@ -50,6 +57,7 @@ from collect import (
 from pitch_generator import (
     CORRESPONDENT_DIRECTORY,
     build_concise_fallback_pitch,
+    build_recommended_recipients,
     build_topic_search_query,
     fetch_root_news_fact_online,
     generate_editorial_pitch,
@@ -60,6 +68,15 @@ from pitch_generator import (
     search_live_web_context,
     select_broadest_cluster_article,
 )
+from auth import (
+    OTP_RESEND_COOLDOWN_SECONDS,
+    create_otp_challenge,
+    get_auth_secret,
+    is_email_authorized,
+    normalize_and_validate_email,
+    send_otp_email,
+    verify_otp_challenge,
+)
 from translate import get_gemini_api_key, translate_batch_gemini, translate_single_fallback
 from usage_monitor import get_usage_report, record_usage_event, save_limits
 
@@ -68,6 +85,73 @@ LIVE_TMP_SNAPSHOT = Path(tempfile.gettempdir()) / "asean_radar_live_snapshot.jso
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
+app.secret_key = get_auth_secret()
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")),
+    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+)
+
+AUTH_PUBLIC_PATHS = {
+    "/login",
+    "/api/auth/request-code",
+    "/api/auth/verify-code",
+    "/api/auth/logout",
+    "/api/auth/status",
+    "/favicon.ico",
+}
+
+
+def _get_authenticated_email() -> Optional[str]:
+    if os.getenv("DISABLE_AUTH", "").strip() == "1":
+        return "local-dev@sph.com.sg"
+    email = (session.get("user_email") or "").strip().lower()
+    if not is_email_authorized(email):
+        return None
+    return email
+
+
+def _get_landing_top_clusters(limit: int = 3) -> List[dict]:
+    """Return top N highest-scored cross-border clusters with concise 1-line summaries for the public landing screen."""
+    try:
+        data = load_radar_data(country_filter="ALL", category_filter="ALL", min_score=0.0, search_query="")
+        clusters = sorted(
+            data.get("clusters") or [],
+            key=lambda c: (float(c.get("avg_bt_relevance_score") or 0.0), len(c.get("members") or [])),
+            reverse=True,
+        )
+        out = []
+        for c in clusters[:limit]:
+            raw_summary = re.sub(r"\s+", " ", (c.get("why_cluster_matters") or "").strip())
+            first_sentence = re.split(r"(?<=[.!?])\s+", raw_summary)[0] if raw_summary else ""
+            words = first_sentence.split()
+            short_summary = " ".join(words[:10]) + ("…" if len(words) > 10 else "")
+            out.append({
+                "title": c.get("cluster_title") or "Cross-Border ASEAN Story",
+                "summary": short_summary,
+                "markets": ", ".join(c.get("countries_list") or []),
+                "sources": len(c.get("members") or []),
+                "score": f"{float(c.get('avg_bt_relevance_score') or 8.0):.1f}",
+            })
+        return out
+    except Exception:
+        return []
+
+
+@app.before_request
+def enforce_sph_login():
+    """Show public landing screen on `/` until signed in, and require `@sph.com.sg` login for workspace & APIs."""
+    path = request.path or "/"
+    if path in AUTH_PUBLIC_PATHS or path.startswith("/static/"):
+        return None
+    if _get_authenticated_email():
+        return None
+    if path.startswith("/api/"):
+        return jsonify({"ok": False, "error": "Authentication required. Please sign in with your @sph.com.sg email."}), 401
+    if path == "/":
+        return render_template("landing.html", top_clusters=_get_landing_top_clusters(3))
+    return render_template("login.html")
 
 
 @app.after_request
@@ -361,9 +445,71 @@ def load_radar_data(
     return {"generated_at": datetime.now(timezone.utc).isoformat(), "stats": {}, "clusters": [], "articles": [], "feeds": load_feeds()}
 
 
+@app.route("/login", methods=["GET"])
+def login_page():
+    if _get_authenticated_email():
+        return redirect("/")
+    return render_template("login.html")
+
+
+@app.route("/api/auth/status", methods=["GET"])
+def api_auth_status():
+    email = _get_authenticated_email()
+    return jsonify({"ok": True, "authenticated": bool(email), "email": email})
+
+
+@app.route("/api/auth/request-code", methods=["POST"])
+def api_auth_request_code():
+    payload = request.get_json(force=True, silent=True) or {}
+    email, err = normalize_and_validate_email(payload.get("email", ""))
+    if err or not email:
+        return jsonify({"ok": False, "error": err or "Invalid email."}), 400
+
+    existing = session.get("otp_challenge")
+    if isinstance(existing, dict) and existing.get("email") == email:
+        elapsed = int(time.time()) - int(existing.get("sent_at") or 0)
+        if elapsed < OTP_RESEND_COOLDOWN_SECONDS:
+            wait_s = OTP_RESEND_COOLDOWN_SECONDS - elapsed
+            return jsonify({"ok": False, "error": f"Please wait {wait_s}s before requesting another code."}), 429
+
+    code, challenge = create_otp_challenge(email)
+    sent, send_err = send_otp_email(email, code)
+    if not sent:
+        return jsonify({"ok": False, "error": send_err or "Failed to send verification email."}), 503
+
+    session["otp_challenge"] = challenge
+    return jsonify({"ok": True, "email": email})
+
+
+@app.route("/api/auth/verify-code", methods=["POST"])
+def api_auth_verify_code():
+    payload = request.get_json(force=True, silent=True) or {}
+    typed_code = str(payload.get("code", ""))
+    challenge = session.get("otp_challenge")
+    ok, msg, updated = verify_otp_challenge(challenge, typed_code)
+    if not ok:
+        if updated is None:
+            session.pop("otp_challenge", None)
+        else:
+            session["otp_challenge"] = updated
+        return jsonify({"ok": False, "error": msg}), 401
+
+    verified_email = (challenge or {}).get("email", "")
+    session.pop("otp_challenge", None)
+    session["user_email"] = verified_email
+    session.permanent = True
+    return jsonify({"ok": True, "email": verified_email})
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def api_auth_logout():
+    session.clear()
+    return jsonify({"ok": True})
+
+
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", user_email=_get_authenticated_email() or "")
 
 
 @app.route("/api/radar", methods=["GET"])
@@ -414,6 +560,57 @@ def api_article_detail(article_id: str):
     return jsonify({"ok": False, "error": "Article not found"}), 404
 
 
+def _extract_news_summary(email_body: str) -> str:
+    """Extract the plain-text NEWS SUMMARY section from a generated pitch email."""
+    if not email_body:
+        return ""
+    m = re.search(
+        r"(?:^|\n)\s*(?:\*\*)?NEWS SUMMARY(?:\*\*)?\s*\n+([\s\S]*?)(?=\n\s*(?:\*\*)?(?:PROPOSED REGIONAL|WHY THIS MATTERS|CROSS-BORDER|SUGGESTED|SOURCES|KEY SOURCES|---\s*$)|\Z)",
+        email_body,
+        flags=re.IGNORECASE,
+    )
+    if not m:
+        return ""
+    raw = m.group(1).strip()
+    # Strip markdown links [text](url) -> text and bold/italic markers
+    clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", raw)
+    clean = re.sub(r"\*\*([^*]+)\*\*", r"\1", clean)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    return clean
+
+
+def _persist_cluster_overview(cluster_id: Optional[str], overview: str) -> None:
+    """Persist the pitch's NEWS SUMMARY as the cluster's `why_cluster_matters` in DB and active snapshot."""
+    if not cluster_id or not overview:
+        return
+    if DB_PATH.exists():
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            conn.execute(
+                "UPDATE story_clusters SET why_cluster_matters = ? WHERE cluster_id = ?",
+                (overview, cluster_id),
+            )
+            conn.commit()
+            conn.close()
+        except Exception:
+            pass
+    for snap_path in (SNAPSHOT_FILE, LIVE_TMP_SNAPSHOT):
+        if snap_path.exists():
+            try:
+                with open(snap_path, "r", encoding="utf-8") as f:
+                    snap = json.load(f)
+                changed = False
+                for c in snap.get("clusters", []):
+                    if c.get("cluster_id") == cluster_id:
+                        c["why_cluster_matters"] = overview
+                        changed = True
+                if changed:
+                    with open(snap_path, "w", encoding="utf-8") as f:
+                        json.dump(snap, f, ensure_ascii=False)
+            except Exception:
+                pass
+
+
 @app.route("/api/pitch", methods=["POST"])
 def api_generate_pitch():
     """
@@ -429,6 +626,8 @@ def api_generate_pitch():
     try:
         if DB_PATH.exists():
             pitch = generate_editorial_pitch(article_id=article_id, cluster_id=cluster_id, db_path=DB_PATH)
+            pitch["news_summary"] = _extract_news_summary(pitch.get("email_body", ""))
+            _persist_cluster_overview(cluster_id, pitch["news_summary"])
             return jsonify({"ok": True, "pitch": pitch})
 
         # Snapshot fallback for serverless hosting
@@ -469,7 +668,7 @@ def api_generate_pitch():
                 affected = json.loads(lead.get("affected_countries") or f'["{lead["country"]}"]')
                 if "SG" not in affected:
                     affected.append("SG")
-                recipients = [CORRESPONDENT_DIRECTORY.get(c, f"{c} Desk") for c in affected if c in CORRESPONDENT_DIRECTORY]
+                recipients = build_recommended_recipients(affected)
                 broad_lead = select_broadest_cluster_article(full_arts)
                 sq = build_topic_search_query(broad_lead.get("title_en") or broad_lead["title"], broad_lead.get("ai_topic_category") or "")
                 web_res = search_live_web_context(sq, max_results=5)
@@ -491,6 +690,8 @@ def api_generate_pitch():
                 pitch["bt_prior_sources"] = bt_res
                 pitch["lead_article"] = {"id": lead["id"], "country": lead["country"], "source_name": lead["source_name"], "title_en": lead.get("title_en"), "link": lead["link"]}
                 pitch["related_articles_used"] = [{"id": r["id"], "country": r["country"], "source_name": r["source_name"], "title_en": r.get("title_en"), "link": r["link"]} for r in rel]
+                pitch["news_summary"] = _extract_news_summary(pitch.get("email_body", ""))
+                _persist_cluster_overview(cluster_id, pitch["news_summary"])
                 return jsonify({"ok": True, "pitch": pitch})
 
         return jsonify({"ok": False, "error": "Unable to locate article or cluster"}), 404

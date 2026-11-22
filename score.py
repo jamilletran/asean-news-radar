@@ -740,10 +740,26 @@ def build_synthesized_cluster_header(
         else:
             base_headline = f"Regional {topic_cat} Update"
         topic_name = base_headline[:82].rstrip(" ,;:-")
-        explanation = (
-            f"Parallel {topic_cat.lower()} coverage across {', '.join(countries_list)} "
-            f"({len(member_arts)} connected stories from {sources_summary})."
-        )
+        # Build a factual 2-3 sentence fallback summary from the lead articles' summaries
+        summary_sents: List[str] = []
+        seen_sent_prefixes: set = set()
+        for m in member_arts[:4]:
+            raw_s = re.sub(r"\s+", " ", (m.get("summary_en") or m.get("summary") or "").strip())
+            if not raw_s:
+                continue
+            first_s = re.split(r"(?<=[.!?])\s+", raw_s)[0].strip()
+            if len(first_s) < 25:
+                continue
+            prefix = first_s[:45].lower()
+            if prefix not in seen_sent_prefixes:
+                seen_sent_prefixes.add(prefix)
+                summary_sents.append(first_s if first_s.endswith((".", "!", "?")) else first_s + ".")
+            if len(summary_sents) >= 2:
+                break
+        if summary_sents:
+            explanation = " ".join(summary_sents)
+        else:
+            explanation = f"{base_headline}."
 
     return f"[{markets_badge}] {topic_name}", explanation
 
@@ -773,7 +789,9 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
         "For each news cluster below, read ALL headlines in the cluster and write:\n"
         "1. `topic_title`: A crisp, clear 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in `markets` "
         "(when `markets` has 3+ countries, use 'Southeast Asia' or 'ASEAN' or name all of them — NEVER narrow the title to only 1-2 countries; for 2-country macro clusters like MY+TH Q3 GDP, name both countries; do NOT include country tags like [MY/VN] or outlet names).\n"
-        "2. `overview`: One clear, factual sentence (no outlet names) matching `topic_title` that states the core root event/policy AND the key regional developments/impacts across ALL grouped articles.\n\n"
+        "2. `overview`: A 2-3 sentence factual news summary matching `topic_title` and the style of a Business Times NEWS SUMMARY:\n"
+        "   - Sentence 1 MUST state the root news and core verified fact (what underlying policy, regulation, deal, or event happened — NEVER start with stock/market reactions or commentary).\n"
+        "   - Sentences 2-3 MUST summarize the key cross-border developments/impacts across ALL grouped articles in `markets` (plain prose, no outlet names, no bullet points).\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )
@@ -781,13 +799,19 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
     items = []
     if groq_key:
         all_items: List[dict] = []
-        for start in range(0, len(clusters), 25):
-            chunk = clusters[start : start + 25]
+        for start in range(0, len(clusters), 10):
+            chunk = clusters[start : start + 10]
             chunk_payload = [
                 {
                     "cluster_id": c["cluster_id"],
                     "markets": c["countries"],
-                    "headlines": [m.get("title_en") or m.get("title") for m in c["members"][:5]],
+                    "stories": [
+                        {
+                            "headline": m.get("title_en") or m.get("title"),
+                            "summary": (m.get("summary_en") or m.get("summary") or "")[:160],
+                        }
+                        for m in c["members"][:4]
+                    ],
                 }
                 for c in chunk
             ]
@@ -1044,16 +1068,27 @@ def build_cross_border_clusters(
         combined_rank = round(avg_cb * 0.55 + avg_bt * 0.45 + pair_sim * 2.0, 2)
 
         # Check closest Business Times (SG) prior coverage for the cluster centroid
+        # Require high semantic similarity AND specific subject-token overlap to avoid false matches
+        # on generic regional terms like "ASEAN", "firms", or "Singapore".
         bt_coverage_str = "Not yet covered by The Business Times — potential fresh angle"
         if sg_pos:
             centroid = np.mean(emb[member_indices], axis=0)
             centroid = centroid / (np.linalg.norm(centroid) + 1e-9)
-            sg_sims = [float(np.dot(emb[s], centroid)) for s in sg_pos]
-            best_sg_idx = sg_pos[int(np.argmax(sg_sims))]
-            best_sg_sim = max(sg_sims)
-            if best_sg_sim >= 0.38:
-                sg_meta = metas[best_sg_idx]
-                bt_coverage_str = f"Related BT coverage: \"{sg_meta.get('title_en', '')[:95]}\""
+            cluster_tokens = set()
+            for m_art in member_arts:
+                cluster_tokens |= extract_specific_subject_tokens(m_art)
+            sg_candidates = sorted(
+                ((float(np.dot(emb[s], centroid)), s) for s in sg_pos),
+                reverse=True,
+            )
+            for sg_sim, sg_idx in sg_candidates[:5]:
+                if sg_sim < 0.50:
+                    break
+                sg_meta = metas[sg_idx]
+                sg_tokens = extract_specific_subject_tokens(sg_meta)
+                if (cluster_tokens & sg_tokens) or sg_sim >= 0.58:
+                    bt_coverage_str = f"Related BT coverage: \"{sg_meta.get('title_en', '')[:95]}\""
+                    break
 
         cluster_hash = hashlib.sha1(":".join(sorted(member_ids)).encode("utf-8")).hexdigest()[:10]
         cluster_id = f"cluster-{cluster_hash}"
@@ -1115,6 +1150,7 @@ def build_cross_border_clusters(
             }
         )
 
+    clusters.sort(key=lambda c: c["combined_rank"], reverse=True)
     polish_cluster_headers_with_gemini(clusters)
     for c in clusters:
         conn.execute(

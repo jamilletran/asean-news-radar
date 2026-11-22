@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In · ASEAN Cross-Border News Radar · The Business Times</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bt-dark: #1a1a1a;
+      --bt-card: rgba(26, 26, 26, 0.90);
+      --bt-hero: #eeeeee;
+      --bt-body: #d4d4d4;
+      --bt-muted: #979797;
+      --bt-blue: #0086bd;
+      --bt-orange: #fa9b22;
+      --bt-orange-hover: #ed8604;
+      --border: rgba(238, 238, 238, 0.16);
+      --red: #f87171;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--bt-hero);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: var(--bt-dark);
+      background-image:
+        linear-gradient(100deg, rgba(26, 26, 26, 0.90) 0%, rgba(26, 26, 26, 0.78) 50%, rgba(26, 26, 26, 0.45) 100%),
+        url("/static/bt-hero-bg.jpg");
+      background-size: cover;
+      background-position: right center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bt-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--bt-blue);
+      border-radius: 6px;
+      padding: 32px 28px;
+    }
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--bt-blue);
+      margin-bottom: 6px;
+    }
+    .brand {
+      font-family: "Libre Caslon Text", Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--bt-hero);
+      margin-bottom: 8px;
+      line-height: 1.18;
+    }
+    .subtitle {
+      font-size: 0.88rem;
+      font-weight: 300;
+      color: var(--bt-body);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--bt-muted);
+      margin-bottom: 7px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      background: rgba(16, 16, 16, 0.9);
+      color: var(--bt-hero);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: "Poppins", sans-serif;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    input:focus { border-color: var(--bt-blue); }
+    .btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--bt-orange);
+      background: transparent;
+      color: var(--bt-orange);
+      font-family: "Poppins", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--bt-orange); border-color: var(--bt-orange-hover); color: #1a1a1a; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 0.84rem; line-height: 1.45; min-height: 20px; }
+    .status.error { color: var(--red); }
+    .status.ok { color: var(--green); }
+    .hidden { display: none; }
+    .note {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: var(--bt-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    a { color: var(--bt-blue); text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="eyebrow">The Business Times · SPH Media</div>
+    <h1 class="brand">ASEAN Cross-Border News Radar</h1>
+    <p class="subtitle">
+      Enter your Business Times / SPH email (<code>@sph.com.sg</code>) to receive a 6-digit verification code.
+    </p>
+
+    <form id="emailForm" onsubmit="requestCode(event)">
+      <label for="emailInput">Corporate Email</label>
+      <input id="emailInput" type="email" placeholder="name@sph.com.sg" autocomplete="email" required />
+      <button id="sendBtn" class="btn" type="submit">Send 6-Digit Code</button>
+    </form>
+
+    <form id="codeForm" class="hidden" onsubmit="verifyCode(event)">
+      <label for="codeInput">6-Digit Verification Code</label>
+      <input id="codeInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" required />
+      <button id="verifyBtn" class="btn" type="submit">Verify &amp; Sign In</button>
+      <div style="text-align:center; margin-top:12px;">
+        <a href="#" onclick="resetToEmail(); return false;" style="font-size:0.84rem;">Use a different email</a>
+      </div>
+    </form>
+
+    <div id="statusMsg" class="status" role="alert"></div>
+    <div class="note">
+      <span>Restricted to <code>@sph.com.sg</code></span>
+      <a href="/">← Back</a>
+    </div>
+  </main>
+
+  <script>
+    let pendingEmail = "";
+    function setStatus(msg, isError) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg || "";
+      el.className = "status " + (msg ? (isError ? "error" : "ok") : "");
+    }
+    async function requestCode(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const btn = document.getElementById("sendBtn");
+      btn.disabled = true;
+      setStatus("Sending 6-digit code...", false);
+      try {
+        const res = await fetch("/api/auth/request-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setStatus(data.error || "Could not send verification code.", true);
+          btn.disabled = false;
+          return;
+        }
+        pendingEmail = data.email;
+        document.getElementById("emailForm").classList.add("hidden");
+        document.getElementById("codeForm").classList.remove("hidden");
+        document.getElementById("codeInput").focus();
+        setStatus(`Code sent to ${pendingEmail}. Check your inbox.`, false);
+      } catch (err) {
+        setStatus("Network error while sending code.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    async function verifyCode(e) {
+      e.preventDefault();
+      const code = document.getElementById("codeInput").value.trim();
+      const btn = document.getElementById("verifyBtn");
+      btn.disabled = true;
+      setStatus("Verifying code...", false);
+      try {
+        const res = await fetch("/api/auth/verify-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setStatus(data.error || "Invalid verification code.", true);
+          btn.disabled = false;
+          return;
+        }
+        window.location.href = "/";
+      } catch (err) {
+        setStatus("Network error while verifying code.", true);
+        btn.disabled = false;
+      }
+    }
+    function resetToEmail() {
+      document.getElementById("codeForm").classList.add("hidden");
+      document.getElementById("emailForm").classList.remove("hidden");
+      document.getElementById("codeInput").value = "";
+      setStatus("", false);
+    }
+  </script>
+</body>
+</html>
