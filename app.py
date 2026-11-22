@@ -113,22 +113,16 @@ def _get_authenticated_email() -> Optional[str]:
 
 
 def _get_landing_top_clusters(limit: int = 3) -> List[dict]:
-    """Return top N latest highest-ranking cross-border clusters matching the Cross-Border tab's default view (BT >= 6.0)."""
+    """Return the first N clusters from the Cross-Border tab's Top Priority (BT >= 8.0) view in exact order."""
     try:
         data = load_radar_data(country_filter="ALL", category_filter="ALL", min_score=0.0, search_query="")
         all_clusters = data.get("clusters") or []
-        bt_filtered = [c for c in all_clusters if float(c.get("avg_bt_relevance_score") or 0.0) >= 6.0]
-        pool = bt_filtered if len(bt_filtered) >= limit else all_clusters
-        # Sort by latest date (YYYY-MM-DD) first, then highest combined_rank_score, then exact timestamp
-        clusters = sorted(
-            pool,
-            key=lambda c: (
-                (c.get("latest_pub_date") or "")[:10],
-                float(c.get("combined_rank_score") or 0.0),
-                c.get("latest_pub_date") or "",
-            ),
-            reverse=True,
-        )
+        top_8_plus = [c for c in all_clusters if float(c.get("avg_bt_relevance_score") or 0.0) >= 8.0]
+        if len(top_8_plus) >= limit:
+            clusters = top_8_plus
+        else:
+            bt_6_plus = [c for c in all_clusters if float(c.get("avg_bt_relevance_score") or 0.0) >= 6.0]
+            clusters = bt_6_plus if len(bt_6_plus) >= limit else all_clusters
         out = []
         for c in clusters[:limit]:
             out.append({
