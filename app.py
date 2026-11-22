@@ -113,23 +113,26 @@ def _get_authenticated_email() -> Optional[str]:
 
 
 def _get_landing_top_clusters(limit: int = 3) -> List[dict]:
-    """Return top N highest-scored cross-border clusters with concise 1-line summaries for the public landing screen."""
+    """Return top N latest highest-ranking cross-border clusters matching the Cross-Border tab's default view (BT >= 6.0)."""
     try:
         data = load_radar_data(country_filter="ALL", category_filter="ALL", min_score=0.0, search_query="")
+        all_clusters = data.get("clusters") or []
+        bt_filtered = [c for c in all_clusters if float(c.get("avg_bt_relevance_score") or 0.0) >= 6.0]
+        pool = bt_filtered if len(bt_filtered) >= limit else all_clusters
+        # Sort by latest date (YYYY-MM-DD) first, then highest combined_rank_score, then exact timestamp
         clusters = sorted(
-            data.get("clusters") or [],
-            key=lambda c: (float(c.get("avg_bt_relevance_score") or 0.0), len(c.get("members") or [])),
+            pool,
+            key=lambda c: (
+                (c.get("latest_pub_date") or "")[:10],
+                float(c.get("combined_rank_score") or 0.0),
+                c.get("latest_pub_date") or "",
+            ),
             reverse=True,
         )
         out = []
         for c in clusters[:limit]:
-            raw_summary = re.sub(r"\s+", " ", (c.get("why_cluster_matters") or "").strip())
-            first_sentence = re.split(r"(?<=[.!?])\s+", raw_summary)[0] if raw_summary else ""
-            words = first_sentence.split()
-            short_summary = " ".join(words[:10]) + ("…" if len(words) > 10 else "")
             out.append({
                 "title": c.get("cluster_title") or "Cross-Border ASEAN Story",
-                "summary": short_summary,
                 "markets": ", ".join(c.get("countries_list") or []),
                 "sources": len(c.get("members") or []),
                 "score": f"{float(c.get('avg_bt_relevance_score') or 8.0):.1f}",
