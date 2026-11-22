@@ -739,27 +739,38 @@ def build_synthesized_cluster_header(
                 base_headline = f"Q3 GDP & Investment Growth Across {countries_phrase}"
         else:
             base_headline = f"Regional {topic_cat} Update"
-        topic_name = base_headline[:82].rstrip(" ,;:-")
-        # Build a factual 2-3 sentence fallback summary from the lead articles' summaries
+        if len(base_headline) > 90:
+            topic_name = base_headline[:90].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        else:
+            topic_name = base_headline.rstrip(" ,;:-")
+        # Build a factual root-news-first fallback summary (never start with "However," or truncated "..." RSS snippets)
         summary_sents: List[str] = []
         seen_sent_prefixes: set = set()
+        bad_lead_re = re.compile(r"^(however|meanwhile|moreover|additionally|furthermore|still|but|he said|she said|they said)\b", re.I)
         for m in member_arts[:4]:
             raw_s = re.sub(r"\s+", " ", (m.get("summary_en") or m.get("summary") or "").strip())
             if not raw_s:
                 continue
-            first_s = re.split(r"(?<=[.!?])\s+", raw_s)[0].strip()
-            if len(first_s) < 25:
-                continue
-            prefix = first_s[:45].lower()
-            if prefix not in seen_sent_prefixes:
-                seen_sent_prefixes.add(prefix)
-                summary_sents.append(first_s if first_s.endswith((".", "!", "?")) else first_s + ".")
+            for sent in re.split(r"(?<=[.!?])\s+", raw_s):
+                s_clean = sent.strip()
+                if len(s_clean) < 28 or s_clean.endswith(("…", "...")):
+                    continue
+                if bad_lead_re.match(s_clean) and not summary_sents:
+                    continue
+                prefix = s_clean[:45].lower()
+                if prefix not in seen_sent_prefixes:
+                    seen_sent_prefixes.add(prefix)
+                    summary_sents.append(s_clean if s_clean.endswith((".", "!", "?")) else s_clean + ".")
+                if len(summary_sents) >= 2:
+                    break
             if len(summary_sents) >= 2:
                 break
-        if summary_sents:
+        if summary_sents and not bad_lead_re.match(summary_sents[0]):
             explanation = " ".join(summary_sents)
+        elif summary_sents:
+            explanation = f"{topic_name}. {summary_sents[0]}"
         else:
-            explanation = f"{base_headline}."
+            explanation = f"{topic_name}."
 
     return f"[{markets_badge}] {topic_name}", explanation
 
@@ -837,17 +848,22 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                     )
                     if r_groq.status_code == 400 and use_json_mode:
                         continue
+                    if r_groq.status_code == 429:
+                        time.sleep(2.0)
+                        continue
                     r_groq.raise_for_status()
                     raw_g = (r_groq.json().get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
                     m_j = re.search(r"\{.*\}", raw_g, re.S)
                     parsed_g = json.loads(m_j.group(0) if m_j else raw_g)
                     all_items.extend(parsed_g.get("clusters", []))
+                    time.sleep(0.5)
                     break
                 except Exception:
                     if not use_json_mode:
                         break
         items = all_items
 
+    polished_ids: set = set()
     if items:
         by_id = {it["cluster_id"]: it for it in items if it.get("cluster_id")}
         for c in clusters:
@@ -857,7 +873,9 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                 c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
                 if upd.get("overview"):
                     c["why_cluster_matters"] = upd["overview"].strip()
-        return
+                polished_ids.add(c["cluster_id"])
+        if len(polished_ids) >= len(clusters):
+            return
 
     if not api_key:
         return
