@@ -782,6 +782,9 @@ def build_synthesized_cluster_header(
         )
         for m in member_arts_sorted[:4]:
             raw_s = re.sub(r"\s+", " ", (m.get("summary_en") or m.get("summary") or "").strip())
+            # Skip RSS snippets that were truncated mid-sentence with [...] or […]
+            if re.search(r"(?:\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…)\s*$", raw_s):
+                raw_s = re.sub(r"[^.!?]*(?:\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…)\s*$", "", raw_s).strip()
             raw_s = re.sub(r"\[\s*(?:\.\.\.|…)\s*\]", "", raw_s)
             raw_s = dateline_re.sub("", raw_s)
             raw_s = outlet_noise_re.sub("", raw_s).strip()
@@ -790,6 +793,9 @@ def build_synthesized_cluster_header(
             for sent in sent_split_re.split(raw_s):
                 s_clean = sent.strip()
                 if len(s_clean) < 28 or s_clean.endswith(("…", "...")) or bad_end_abbr_re.search(s_clean):
+                    continue
+                # Skip smashed unpunctuated RSS headline+caption joins (e.g. "...as unfair Together we attended...")
+                if re.search(r"\b[a-z]{3,}\s+(?:Together|Read|Watch|Click|Subscribe|More)\s+[a-z]", s_clean):
                     continue
                 if bad_lead_re.match(s_clean) and not summary_sents:
                     continue
