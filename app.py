@@ -512,25 +512,30 @@ def api_auth_logout():
 
 @app.route("/api/morning-brief/subscribe", methods=["POST"])
 def api_subscribe_morning_brief():
-    """Submit an email request to subscribe to the daily 8am SGT Morning Brief."""
+    """Submit an email request to subscribe to a scheduled SGT Email Brief."""
     payload = request.get_json(force=True, silent=True) or {}
     email, err = normalize_and_validate_email(payload.get("email", ""))
     if err or not email:
         return jsonify({"ok": False, "error": err or "Please enter an approved @sph.com.sg or correspondent email."}), 400
 
+    allowed_times = {"08:00 SGT", "11:00 SGT", "14:00 SGT", "17:00 SGT"}
+    send_time = str(payload.get("send_time", "08:00 SGT")).strip()
+    if send_time not in allowed_times:
+        send_time = "08:00 SGT"
+
     admin_email = os.getenv("DIGEST_ADMIN_EMAIL", "jtran@sph.com.sg").strip()
     requester_note = _get_authenticated_email() or email
-    subject = f"Morning Brief Subscription Request: {email}"
+    subject = f"Email Brief Subscription Request ({send_time}): {email}"
     text_body = (
         f"Hi Jamille,\n\n"
-        f"{email} (signed in as {requester_note}) requested to subscribe to the 8:00 AM SGT "
-        f"ASEAN Cross-Border News Radar Morning Brief.\n\n"
-        f"Reply/confirm to add {email} to DEFAULT_APPROVED_RECIPIENTS."
+        f"{email} (signed in as {requester_note}) requested to subscribe to the ASEAN Cross-Border News Radar "
+        f"Email Brief at {send_time}.\n\n"
+        f"Reply/confirm to add {email} under '{send_time}' in SUBSCRIBERS_BY_TIME."
     )
     sent, send_err = send_email_message(admin_email, subject, text_body)
     if not sent:
         return jsonify({"ok": False, "error": send_err or "Could not submit subscription request."}), 503
-    return jsonify({"ok": True, "email": email, "message": f"Subscription request sent for {email}!"})
+    return jsonify({"ok": True, "email": email, "send_time": send_time, "message": f"Request sent for {email} ({send_time})!"})
 
 
 @app.route("/")

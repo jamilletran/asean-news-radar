@@ -1,16 +1,22 @@
-name: ASEAN News Radar 8am SGT Morning Email
+name: ASEAN News Radar Scheduled Brief (8am, 11am, 2pm, 5pm SGT)
 
 on:
   schedule:
-    # 00:00 UTC = 08:00 AM Singapore Time (SGT, UTC+8) every day
-    - cron: "0 0 * * *"
-  workflow_dispatch: # Allows manual test trigger from GitHub Actions
+    # Exact briefing times in SGT (UTC+8):
+    # 00:00 UTC = 08:00 SGT | 03:00 UTC = 11:00 SGT | 06:00 UTC = 14:00 SGT | 09:00 UTC = 17:00 SGT
+    - cron: "0 0,3,6,9 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Briefing time slot (e.g. 08:00 SGT, 11:00 SGT, 14:00 SGT, 17:00 SGT)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 jobs:
-  morning-briefing:
+  scheduled-brief:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -25,7 +31,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Fetch freshest RSS feeds & rebuild clusters right before 8am SGT email
+      - name: Fetch freshest RSS feeds & rebuild clusters for briefing slot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -37,14 +43,14 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/sample_articles.csv data/dashboard_snapshot.json
           if ! git diff --cached --quiet; then
-            git commit -m "Pre-8am SGT radar refresh: update sample CSV and dashboard snapshot"
+            git commit -m "Scheduled radar refresh before briefing: update sample CSV and dashboard snapshot"
             git pull --rebase origin main
             git push
           else
             echo "No snapshot changes to commit."
           fi
 
-      - name: Send 8am SGT Morning Digest Email to approved team
+      - name: Send Email Brief for active SGT slot
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -53,4 +59,5 @@ jobs:
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           MORNING_DIGEST_RECIPIENTS: ${{ secrets.MORNING_DIGEST_RECIPIENTS }}
+          BRIEF_SLOT: ${{ github.event.inputs.slot }}
         run: python morning_digest.py

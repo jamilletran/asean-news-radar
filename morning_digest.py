@@ -32,16 +32,35 @@ from app import load_radar_data
 
 SGT_TZ = timezone(timedelta(hours=8))
 
-DEFAULT_APPROVED_RECIPIENTS: List[str] = [
-    "jtran@sph.com.sg",
-]
+SUBSCRIBERS_BY_TIME = {
+    "08:00 SGT": ["jtran@sph.com.sg"],
+    "11:00 SGT": [],
+    "14:00 SGT": [],
+    "17:00 SGT": [],
+}
 
 
-def get_morning_recipients() -> List[str]:
+def resolve_active_slot(explicit_slot: Optional[str] = None) -> str:
+    """Resolve the active SGT briefing slot (`08:00 SGT`, `11:00 SGT`, `14:00 SGT`, `17:00 SGT`)."""
+    candidate = (explicit_slot or os.getenv("BRIEF_SLOT", "")).strip()
+    if candidate in SUBSCRIBERS_BY_TIME:
+        return candidate
+    now_sgt = datetime.now(SGT_TZ)
+    hour = now_sgt.hour
+    if hour < 10:
+        return "08:00 SGT"
+    if hour < 13:
+        return "11:00 SGT"
+    if hour < 16:
+        return "14:00 SGT"
+    return "17:00 SGT"
+
+
+def get_morning_recipients(slot: str) -> List[str]:
     override = os.getenv("MORNING_DIGEST_RECIPIENTS", "").strip()
     if override:
         return [e.strip() for e in override.split(",") if e.strip()]
-    return list(DEFAULT_APPROVED_RECIPIENTS)
+    return list(SUBSCRIBERS_BY_TIME.get(slot, []))
 
 
 def select_digest_topics(limit: int = 3) -> Tuple[List[dict], List[dict]]:
@@ -120,16 +139,19 @@ def _format_topic_html(idx: int, c: dict) -> str:
     )
 
 
-def build_digest_email(dashboard_url: str = "https://asean-news-radar.vercel.app/") -> Tuple[str, str, str]:
+def build_digest_email(
+    slot_label: str = "08:00 SGT",
+    dashboard_url: str = "https://asean-news-radar.vercel.app/",
+) -> Tuple[str, str, str]:
     now_sgt = datetime.now(SGT_TZ)
     date_label = now_sgt.strftime("%d %b %Y")
     latest_top, best_fit = select_digest_topics(limit=3)
 
-    subject = f"BT ASEAN News Radar Morning Brief ({date_label} · 8am SGT)"
+    subject = f"BT ASEAN News Radar Brief ({date_label} · {slot_label})"
 
     text_body = (
-        f"Good morning team,\n\n"
-        f"Here is your {date_label} (08:00 SGT) ASEAN Cross-Border News Radar briefing.\n\n"
+        f"Good day team,\n\n"
+        f"Here is your {date_label} ({slot_label}) ASEAN Cross-Border News Radar briefing.\n\n"
         f"====================================================\n"
         f"1. THREE LATEST TOP CROSS-BORDER TOPICS (TOP PRIORITY 8+)\n"
         f"====================================================\n\n"
@@ -148,7 +170,7 @@ def build_digest_email(dashboard_url: str = "https://asean-news-radar.vercel.app
         f"<div style='background:#1a1a1a;color:#ffffff;padding:18px 22px;border-bottom:3px solid #fa9b22;border-radius:8px 8px 0 0;'>"
         f"<div style='font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#0086bd;font-weight:700;'>The Business Times &middot; ASEAN Regional Desk</div>"
         f"<h1 style='font-family:Georgia,serif;font-size:22px;margin:4px 0 4px;'>ASEAN Cross-Border News Radar</h1>"
-        f"<div style='font-size:13px;color:#cbd5e1;'>Morning Briefing &middot; {html.escape(date_label)} &middot; 8:00 AM SGT</div>"
+        f"<div style='font-size:13px;color:#cbd5e1;'>Briefing &middot; {html.escape(date_label)} &middot; {html.escape(slot_label)}</div>"
         f"</div>"
         f"<div style='padding:18px 4px;'>"
         f"<h2 style='font-size:15px;color:#007bad;margin:0 0 10px;'>1. Three Latest Top Cross-Border Topics (Top Priority 8+)</h2>"
@@ -163,9 +185,13 @@ def build_digest_email(dashboard_url: str = "https://asean-news-radar.vercel.app
     return subject, text_body, html_body
 
 
-def send_morning_digest(dry_run: bool = False) -> bool:
-    recipients = get_morning_recipients()
-    subject, text_body, html_body = build_digest_email()
+def send_morning_digest(dry_run: bool = False, slot: Optional[str] = None) -> bool:
+    active_slot = resolve_active_slot(slot)
+    recipients = get_morning_recipients(active_slot)
+    if not recipients:
+        print(f"[i] No approved subscribers for {active_slot}; skipping email delivery.")
+        return True
+    subject, text_body, html_body = build_digest_email(slot_label=active_slot)
     if dry_run:
         print(f"[DRY-RUN] Subject: {subject}")
         print(f"[DRY-RUN] Recipients ({len(recipients)}): {', '.join(recipients)}")
@@ -218,7 +244,8 @@ def send_morning_digest(dry_run: bool = False) -> bool:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Send 8:00 AM SGT ASEAN News Radar Morning Digest")
+    parser = argparse.ArgumentParser(description="Send scheduled ASEAN News Radar Brief (8am, 11am, 2pm, 5pm SGT)")
     parser.add_argument("--dry-run", action="store_true", help="Print the email digest without sending")
+    parser.add_argument("--slot", type=str, default="", help="Explicit slot override (e.g. '08:00 SGT')")
     args = parser.parse_args()
-    send_morning_digest(dry_run=args.dry_run)
+    send_morning_digest(dry_run=args.dry_run, slot=args.slot or None)

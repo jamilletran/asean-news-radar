@@ -559,8 +559,14 @@
         <input type="text" id="clusterFilterSearch" placeholder="Search topic clusters (e.g. critical minerals, DEFA, Nvidia, currency)..." onkeyup="applyClusterFilters()" />
       </div>
       <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <span style="font-size:0.8rem; color:var(--muted); font-weight:500;">📩 8:00 AM SGT Morning Brief:</span>
-        <input id="morningSubscribeEmail" type="email" value="{{ user_email or '' }}" placeholder="name@sph.com.sg" style="padding:5px 12px; border-radius:9999px; border:1px solid #cbd5e1; background:#fff; font-size:0.8rem; width:210px; outline:none;" />
+        <span style="font-size:0.8rem; color:var(--muted); font-weight:500;">📩 Email Brief:</span>
+        <input id="morningSubscribeEmail" type="email" value="{{ user_email or '' }}" placeholder="name@sph.com.sg" style="padding:5px 12px; border-radius:9999px; border:1px solid #cbd5e1; background:#fff; font-size:0.8rem; width:205px; outline:none;" />
+        <select id="morningSubscribeTime" style="padding:5px 10px; border-radius:9999px; border:1px solid #cbd5e1; background:#fff; font-size:0.8rem; outline:none;">
+          <option value="08:00 SGT" selected>8:00 AM SGT</option>
+          <option value="11:00 SGT">11:00 AM SGT</option>
+          <option value="14:00 SGT">2:00 PM SGT</option>
+          <option value="17:00 SGT">5:00 PM SGT</option>
+        </select>
         <button class="btn btn-navy" style="border-radius:9999px; padding:5px 14px; font-size:0.78rem; white-space:nowrap;" onclick="subscribeMorningBrief()">Subscribe</button>
         <span id="morningSubscribeStatus" style="font-size:0.78rem; color:var(--muted);"></span>
       </div>
@@ -1371,8 +1377,10 @@
 
     async function subscribeMorningBrief() {
       const inputEl = document.getElementById('morningSubscribeEmail');
+      const timeEl = document.getElementById('morningSubscribeTime');
       const statusEl = document.getElementById('morningSubscribeStatus');
       const email = (inputEl ? inputEl.value : '').trim();
+      const send_time = timeEl ? timeEl.value : '08:00 SGT';
       if (!email) {
         statusEl.style.color = '#b91c1c';
         statusEl.textContent = 'Enter your email first.';
@@ -1384,7 +1392,7 @@
         const resp = await fetch('/api/morning-brief/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, send_time }),
         });
         const data = await resp.json();
         if (resp.ok && data.ok) {
