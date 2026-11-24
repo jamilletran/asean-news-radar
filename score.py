@@ -746,12 +746,27 @@ def build_synthesized_cluster_header(
                 base_headline = f"Q3 GDP & Investment Growth Across {countries_phrase}"
         else:
             base_headline = f"Regional {topic_cat} Update"
+        # Strip trailing UI/scrape artifacts (e.g. "Close", "Read more") before trimming length
+        base_headline = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", base_headline, flags=re.I).strip(" ,;:-")
         if len(base_headline) > 90:
-            topic_name = base_headline[:90].rsplit(" ", 1)[0].rstrip(" ,;:-")
+            cut = base_headline[:90].rsplit(" ", 1)[0].rstrip(" ,;:-")
+            # Prefer breaking at a clean comma clause if the main clause is substantial (>= 38 chars)
+            if "," in cut and len(cut.rsplit(",", 1)[0].strip()) >= 38:
+                cut = cut.rsplit(",", 1)[0].strip()
+            # Never end a truncated headline on a dangling preposition/conjunction/article
+            while True:
+                nc = re.sub(
+                    r"\s+(?:to|of|in|on|at|for|and|or|the|a|an|with|by|from|as|over|into|amid|after|that|which|who)$",
+                    "",
+                    cut,
+                    flags=re.I,
+                ).strip(" ,;:-")
+                if nc == cut:
+                    break
+                cut = nc
+            topic_name = cut
         else:
             topic_name = base_headline.rstrip(" ,;:-")
-        # Strip trailing UI/scrape artifacts (e.g. "Close", "Read more") from translated headlines
-        topic_name = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", topic_name, flags=re.I).strip(" ,;:-")
         # Build a factual root-news-first fallback summary (strip datelines, outlet suffixes, truncated snippets)
         summary_sents: List[str] = []
         seen_sent_prefixes: set = set()
