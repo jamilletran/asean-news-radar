@@ -63,33 +63,40 @@ def get_morning_recipients(slot: str) -> List[str]:
     return list(SUBSCRIBERS_BY_TIME.get(slot, []))
 
 
-def select_digest_topics(limit: int = 3) -> Tuple[List[dict], List[dict]]:
+def select_digest_topics(limit: int = 5, max_age_hours: int = 24) -> List[dict]:
     """
-    Return `(latest_top_clusters, best_fit_clusters)`:
-      - `latest_top_clusters`: newest Top Priority (BT >= 8.0) clusters in reverse chronological order.
-      - `best_fit_clusters`: first-page criteria (latest date YYYY-MM-DD, then highest combined_rank_score on BT >= 6.0).
+    Return the top `limit` (5) cross-border clusters from the last `max_age_hours` (24h)
+    with BT Relevance >= 6.0, ranked in descending order of priority (`combined_rank_score` / `avg_bt_relevance_score`).
     """
     data = load_radar_data(country_filter="ALL", category_filter="ALL", min_score=0.0, search_query="")
     all_clusters = data.get("clusters") or []
+    cutoff_utc = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
 
-    top_8 = [c for c in all_clusters if float(c.get("avg_bt_relevance_score") or 0.0) >= 8.0]
-    bt_6 = [c for c in all_clusters if float(c.get("avg_bt_relevance_score") or 0.0) >= 6.0]
+    recent_6_plus: List[dict] = []
+    for c in all_clusters:
+        if float(c.get("avg_bt_relevance_score") or 0.0) < 6.0:
+            continue
+        pub_raw = (c.get("latest_pub_date") or "").strip()
+        if not pub_raw:
+            continue
+        try:
+            pub_dt = datetime.fromisoformat(pub_raw.replace("Z", "+00:00"))
+            if pub_dt.tzinfo is None:
+                pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+        if pub_dt >= cutoff_utc:
+            recent_6_plus.append(c)
 
-    latest_pool = top_8 if len(top_8) >= limit else (bt_6 if len(bt_6) >= limit else all_clusters)
-    latest_top = latest_pool[:limit]
-
-    fit_pool = bt_6 if len(bt_6) >= limit else all_clusters
-    best_fit = sorted(
-        fit_pool,
+    recent_6_plus.sort(
         key=lambda c: (
-            (c.get("latest_pub_date") or "")[:10],
             float(c.get("combined_rank_score") or 0.0),
+            float(c.get("avg_bt_relevance_score") or 0.0),
             c.get("latest_pub_date") or "",
         ),
         reverse=True,
-    )[:limit]
-
-    return latest_top, best_fit
+    )
+    return recent_6_plus[:limit]
 
 
 def _format_topic_text(idx: int, c: dict) -> str:
@@ -145,41 +152,40 @@ def build_digest_email(
 ) -> Tuple[str, str, str]:
     now_sgt = datetime.now(SGT_TZ)
     date_label = now_sgt.strftime("%d %b %Y")
-    latest_top, best_fit = select_digest_topics(limit=3)
+    top_clusters = select_digest_topics(limit=5, max_age_hours=24)
 
     subject = f"BT ASEAN News Radar Brief ({date_label} · {slot_label})"
 
     text_body = (
         f"Good day team,\n\n"
-        f"Here is your {date_label} ({slot_label}) ASEAN Cross-Border News Radar briefing.\n\n"
+        f"Here is your {date_label} ({slot_label}) ASEAN Cross-Border News Radar briefing (last 24 hours).\n\n"
         f"====================================================\n"
-        f"1. THREE LATEST TOP CROSS-BORDER TOPICS (TOP PRIORITY 8+)\n"
+        f"LATEST TOP CROSS-BORDER TOPICS (TOP PRIORITY 6+)\n"
         f"====================================================\n\n"
-        + ("\n\n".join(_format_topic_text(i + 1, c) for i, c in enumerate(latest_top)) or "No topics found.")
-        + "\n\n====================================================\n"
-        f"2. THREE BEST FIT TOPICS FOR THE BUSINESS TIMES\n"
-        f"====================================================\n\n"
-        + ("\n\n".join(_format_topic_text(i + 1, c) for i, c in enumerate(best_fit)) or "No topics found.")
-        + f"\n\nOpen full dashboard & AI Pitch Composer: {dashboard_url}\n"
+        + (
+            "\n\n".join(_format_topic_text(i + 1, c) for i, c in enumerate(top_clusters))
+            or "No new Top Priority 6+ cross-border topics in the last 24 hours."
+        )
+        + f"\n\nExplore More — Open Radar & Draft Pitch: {dashboard_url}\n"
     )
 
-    latest_html = "".join(_format_topic_html(i + 1, c) for i, c in enumerate(latest_top))
-    fit_html = "".join(_format_topic_html(i + 1, c) for i, c in enumerate(best_fit))
+    topics_html = (
+        "".join(_format_topic_html(i + 1, c) for i, c in enumerate(top_clusters))
+        or "<p style='font-size:13px;color:#475569;'>No new Top Priority 6+ cross-border topics in the last 24 hours.</p>"
+    )
     html_body = (
         f"<div style='font-family:Arial,sans-serif;max-width:680px;margin:0 auto;background:#f8fafc;padding:20px;color:#1e293b;'>"
         f"<div style='background:#1a1a1a;color:#ffffff;padding:18px 22px;border-bottom:3px solid #fa9b22;border-radius:8px 8px 0 0;'>"
         f"<div style='font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#0086bd;font-weight:700;'>The Business Times &middot; ASEAN Regional Desk</div>"
         f"<h1 style='font-family:Georgia,serif;font-size:22px;margin:4px 0 4px;'>ASEAN Cross-Border News Radar</h1>"
-        f"<div style='font-size:13px;color:#cbd5e1;'>Briefing &middot; {html.escape(date_label)} &middot; {html.escape(slot_label)}</div>"
+        f"<div style='font-size:13px;color:#cbd5e1;'>Briefing &middot; {html.escape(date_label)} &middot; {html.escape(slot_label)} (Last 24 Hours)</div>"
         f"</div>"
         f"<div style='padding:18px 4px;'>"
-        f"<h2 style='font-size:15px;color:#007bad;margin:0 0 10px;'>1. Three Latest Top Cross-Border Topics (Top Priority 8+)</h2>"
-        f"{latest_html}"
-        f"<h2 style='font-size:15px;color:#007bad;margin:18px 0 10px;'>2. Three Best Fit Topics for The Business Times</h2>"
-        f"{fit_html}"
+        f"<h2 style='font-size:15px;color:#007bad;margin:0 0 12px;'>Latest Top Cross-Border Topics (Top Priority 6+)</h2>"
+        f"{topics_html}"
         f"<div style='text-align:center;margin-top:20px;'>"
         f"<a href='{html.escape(dashboard_url)}' style='display:inline-block;background:#fa9b22;color:#1a1a1a;font-weight:700;"
-        f"text-decoration:none;padding:11px 24px;border-radius:9999px;font-size:14px;'>Open Radar &amp; Draft Pitch &rarr;</a>"
+        f"text-decoration:none;padding:11px 24px;border-radius:9999px;font-size:14px;'>Explore More &mdash; Open Radar &amp; Draft Pitch &rarr;</a>"
         f"</div></div></div>"
     )
     return subject, text_body, html_body
