@@ -34,9 +34,9 @@ SGT_TZ = timezone(timedelta(hours=8))
 
 SUBSCRIBERS_BY_TIME = {
     "08:00 SGT": ["jtran@sph.com.sg"],
-    "11:00 SGT": [],
-    "14:00 SGT": [],
-    "17:00 SGT": [],
+    "11:00 SGT": ["jtran@sph.com.sg"],
+    "14:00 SGT": ["jtran@sph.com.sg"],
+    "17:00 SGT": ["jtran@sph.com.sg"],
 }
 
 
