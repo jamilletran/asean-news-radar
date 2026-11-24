@@ -1,0 +1,56 @@
+name: ASEAN News Radar 8am SGT Morning Email
+
+on:
+  schedule:
+    # 00:00 UTC = 08:00 AM Singapore Time (SGT, UTC+8) every day
+    - cron: "0 0 * * *"
+  workflow_dispatch: # Allows manual test trigger from GitHub Actions
+
+permissions:
+  contents: write
+
+jobs:
+  morning-briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch freshest RSS feeds & rebuild clusters right before 8am SGT email
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python pipeline.py
+
+      - name: Commit refreshed snapshot before sending email
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sample_articles.csv data/dashboard_snapshot.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Pre-8am SGT radar refresh: update sample CSV and dashboard snapshot"
+            git pull --rebase origin main
+            git push
+          else
+            echo "No snapshot changes to commit."
+          fi
+
+      - name: Send 8am SGT Morning Digest Email to approved team
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MORNING_DIGEST_RECIPIENTS: ${{ secrets.MORNING_DIGEST_RECIPIENTS }}
+        run: python morning_digest.py

@@ -709,9 +709,15 @@ def build_synthesized_cluster_header(
             f"and institutional reform proposals for deeper ASEAN economic integration ({len(member_arts)} stories)."
         )
     else:
-        # Use the cleanest lead headline (stripped of outlet/prefix noise) as a readable topic headline,
-        # rather than concatenating random keywords with '&'.
-        clean_candidates = [t for t in cleaned_titles if len(t) >= 20]
+        # Use the cleanest lead headline, prioritizing newest stories and majority latest trends
+        member_arts_sorted = sorted(member_arts, key=lambda m: (m.get("pub_date") or ""), reverse=True)
+        latest_date_str = max(((m.get("pub_date") or "")[:10] for m in member_arts_sorted), default="")
+        dated_candidates = []
+        for m in member_arts_sorted:
+            t_raw = (m.get("title_en") or m.get("title") or "").strip()
+            t_clean = re.sub(r"\s+[-|]\s+[^-|]{2,45}$", "", t_raw).strip()
+            if len(t_clean) >= 20:
+                dated_candidates.append((t_clean, (m.get("pub_date") or "")[:10]))
         asean_names_map = {
             "singapore": "Singapore", "malaysia": "Malaysia", "thailand": "Thailand",
             "vietnam": "Vietnam", "indonesia": "Indonesia", "philippines": "Philippines",
@@ -719,18 +725,19 @@ def build_synthesized_cluster_header(
         named_across_cluster = sorted({
             label for t in cleaned_titles for key, label in asean_names_map.items() if key in t.lower()
         })
-        if clean_candidates:
-            # Prefer a headline that reflects the broader regional scope across all countries in the cluster
+        if dated_candidates:
             scope_target = max(len(countries_list), len(named_across_cluster))
 
-            def _headline_rank(s: str) -> tuple:
+            def _headline_rank(item: tuple) -> tuple:
+                s, d_str = item
                 sl = s.lower()
+                is_latest = 1 if (latest_date_str and d_str == latest_date_str) else 0
                 is_broad = 1 if (scope_target >= 2 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
                 named = sum(1 for c_word in asean_names_map if c_word in sl)
                 narrow_penalty = -1 if (scope_target >= 2 and 1 <= named < scope_target) else 0
-                return (is_broad + narrow_penalty, -abs(len(s) - 68))
+                return (is_latest, is_broad + narrow_penalty, -abs(len(s) - 68))
 
-            base_headline = max(clean_candidates, key=_headline_rank)
+            base_headline = max(dated_candidates, key=_headline_rank)[0]
             # If the cluster spans 2+ named ASEAN countries (e.g. Malaysia + Thailand GDP) but base_headline only names 1,
             # synthesize an accurate multi-country umbrella title instead of misleadingly naming just one country.
             bh_named = [label for key, label in asean_names_map.items() if key in base_headline.lower()]
@@ -802,7 +809,8 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
         "(when `markets` has 3+ countries, use 'Southeast Asia' or 'ASEAN' or name all of them — NEVER narrow the title to only 1-2 countries; for 2-country macro clusters like MY+TH Q3 GDP, name both countries; do NOT include country tags like [MY/VN] or outlet names).\n"
         "2. `overview`: A 2-3 sentence factual news summary matching `topic_title` and the style of a Business Times NEWS SUMMARY:\n"
         "   - Sentence 1 MUST state the root news and core verified fact (what underlying policy, regulation, deal, or event happened — NEVER start with stock/market reactions or commentary).\n"
-        "   - Sentences 2-3 MUST summarize the key cross-border developments/impacts across ALL grouped articles in `markets` (plain prose, no outlet names, no bullet points).\n\n"
+        "   - Sentences 2-3 MUST summarize the key cross-border developments/impacts across ALL grouped articles in `markets` (plain prose, no outlet names, no bullet points).\n"
+        "   - CONFLICT / RECENCY RULE: If stories in a cluster have different dates or conflicting directions (e.g., an earlier selloff vs. a newer rally), prioritize the NEWEST stories' `pub_date` and frame `topic_title` + Sentence 1 around the latest verified development and majority trend.\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )
@@ -818,6 +826,7 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                     "markets": c["countries"],
                     "stories": [
                         {
+                            "pub_date": (m.get("pub_date") or "")[:16],
                             "headline": m.get("title_en") or m.get("title"),
                             "summary": (m.get("summary_en") or m.get("summary") or "")[:160],
                         }
@@ -977,18 +986,32 @@ def build_cross_border_clusters(
 
     sim_matrix = np.matmul(emb, emb.T)
 
-    # Find cross-country candidate pairs that pass BOTH vector similarity AND subject token verification
+    def _within_cluster_time_window(pub_a: Optional[str], pub_b: Optional[str], max_days: float = 3.0) -> bool:
+        if not pub_a or not pub_b:
+            return True
+        try:
+            dt_a = datetime.fromisoformat(str(pub_a).replace("Z", "+00:00"))
+            dt_b = datetime.fromisoformat(str(pub_b).replace("Z", "+00:00"))
+            return abs((dt_a - dt_b).total_seconds()) <= max_days * 86400.0
+        except Exception:
+            return True
+
+    # Find cross-country candidate pairs that pass time-window, vector similarity, AND subject token verification
     candidate_pairs: List[Tuple[float, int, int, set]] = []
     for idx_a_pos in range(len(asean_pos)):
         i = asean_pos[idx_a_pos]
         id_a = ids[i]
         ca = metas[i].get("country")
+        pub_a = (articles_by_id.get(id_a) or {}).get("pub_date")
         tokens_a = subject_tokens_by_id.get(id_a, set())
         for idx_b_pos in range(idx_a_pos + 1, len(asean_pos)):
             j = asean_pos[idx_b_pos]
             id_b = ids[j]
             cb = metas[j].get("country")
             if ca == cb:
+                continue
+            pub_b = (articles_by_id.get(id_b) or {}).get("pub_date")
+            if not _within_cluster_time_window(pub_a, pub_b, max_days=3.0):
                 continue
             sim = float(sim_matrix[i, j])
             if sim < min_pair_similarity:
@@ -1025,12 +1048,13 @@ def build_cross_border_clusters(
         if (art_a["cross_border_score"] or 0) < 3.5 and (art_b["cross_border_score"] or 0) < 3.5:
             continue
 
-        # Anchor article is always from the core pair (i, j) so a 3rd article can never hijack the title
-        anchor_art = (
-            art_a
-            if (art_a["cross_border_score"] or 0) + (art_a["bt_relevance_score"] or 0)
-            >= (art_b["cross_border_score"] or 0) + (art_b["bt_relevance_score"] or 0)
-            else art_b
+        # Anchor article favors the newest core story, then highest combined editorial score
+        anchor_art = max(
+            (art_a, art_b),
+            key=lambda a: (
+                (a.get("pub_date") or "")[:10],
+                (a["cross_border_score"] or 0) + (a["bt_relevance_score"] or 0),
+            ),
         )
 
         member_indices = [i, j]
@@ -1044,6 +1068,9 @@ def build_cross_border_clusters(
         for k in asean_pos:
             id_k = ids[k]
             if id_k in assigned_articles or k in (i, j):
+                continue
+            pub_k = (articles_by_id.get(id_k) or {}).get("pub_date")
+            if not _within_cluster_time_window(anchor_art.get("pub_date"), pub_k, max_days=3.0):
                 continue
             tokens_k = subject_tokens_by_id.get(id_k, set())
             matched_tokens = (tokens_k & pair_shared_tokens) if pair_shared_tokens else (tokens_k & anchor_tokens)

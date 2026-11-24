@@ -74,6 +74,7 @@ from auth import (
     get_auth_secret,
     is_email_authorized,
     normalize_and_validate_email,
+    send_email_message,
     send_otp_email,
     verify_otp_challenge,
 )
@@ -507,6 +508,29 @@ def api_auth_verify_code():
 def api_auth_logout():
     session.clear()
     return jsonify({"ok": True})
+
+
+@app.route("/api/morning-brief/subscribe", methods=["POST"])
+def api_subscribe_morning_brief():
+    """Submit an email request to subscribe to the daily 8am SGT Morning Brief."""
+    payload = request.get_json(force=True, silent=True) or {}
+    email, err = normalize_and_validate_email(payload.get("email", ""))
+    if err or not email:
+        return jsonify({"ok": False, "error": err or "Please enter an approved @sph.com.sg or correspondent email."}), 400
+
+    admin_email = os.getenv("DIGEST_ADMIN_EMAIL", "jtran@sph.com.sg").strip()
+    requester_note = _get_authenticated_email() or email
+    subject = f"Morning Brief Subscription Request: {email}"
+    text_body = (
+        f"Hi Jamille,\n\n"
+        f"{email} (signed in as {requester_note}) requested to subscribe to the 8:00 AM SGT "
+        f"ASEAN Cross-Border News Radar Morning Brief.\n\n"
+        f"Reply/confirm to add {email} to DEFAULT_APPROVED_RECIPIENTS."
+    )
+    sent, send_err = send_email_message(admin_email, subject, text_body)
+    if not sent:
+        return jsonify({"ok": False, "error": send_err or "Could not submit subscription request."}), 503
+    return jsonify({"ok": True, "email": email, "message": f"Subscription request sent for {email}!"})
 
 
 @app.route("/")

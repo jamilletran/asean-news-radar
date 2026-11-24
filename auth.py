@@ -140,28 +140,19 @@ def verify_otp_challenge(challenge: Optional[dict], typed_code: str) -> Tuple[bo
     return False, f"Incorrect code. {remaining} attempt(s) remaining.", updated
 
 
-def send_otp_email(recipient_email: str, code: str) -> Tuple[bool, Optional[str]]:
-    """Send the 6-digit verification code via Resend API or SMTP."""
-    subject = f"{code} is your ASEAN Cross-Border News Radar sign-in code"
-    text_body = (
-        f"Your 6-digit verification code for ASEAN Cross-Border News Radar is:\n\n"
-        f"    {code}\n\n"
-        f"This code expires in 10 minutes. If you did not request this, you can ignore this email."
-    )
-    html_body = (
-        f"<div style='font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:20px;'>"
-        f"<h2 style='color:#0f2744;margin-bottom:8px;'>ASEAN Cross-Border News Radar</h2>"
-        f"<p style='color:#334155;'>Use this 6-digit code to sign in with <strong>{recipient_email}</strong>:</p>"
-        f"<div style='font-size:28px;font-weight:bold;letter-spacing:6px;background:#f8fafc;"
-        f"border:1px solid #cbd5e1;border-radius:8px;padding:14px 20px;text-align:center;"
-        f"color:#0f2744;margin:16px 0;'>{code}</div>"
-        f"<p style='color:#64748b;font-size:13px;'>This code expires in 10 minutes.</p>"
-        f"</div>"
-    )
-
+def send_email_message(recipient_email: str, subject: str, text_body: str, html_body: Optional[str] = None) -> Tuple[bool, Optional[str]]:
+    """Send an email via Resend API or SMTP without duplicating delivery logic."""
     resend_key = os.getenv("RESEND_API_KEY", "").strip()
     if resend_key:
         from_email = os.getenv("RESEND_FROM_EMAIL", "ASEAN News Radar <onboarding@resend.dev>").strip()
+        payload = {
+            "from": from_email,
+            "to": [recipient_email],
+            "subject": subject,
+            "text": text_body,
+        }
+        if html_body:
+            payload["html"] = html_body
         try:
             resp = requests.post(
                 "https://api.resend.com/emails",
@@ -169,13 +160,7 @@ def send_otp_email(recipient_email: str, code: str) -> Tuple[bool, Optional[str]
                     "Authorization": f"Bearer {resend_key}",
                     "Content-Type": "application/json",
                 },
-                json={
-                    "from": from_email,
-                    "to": [recipient_email],
-                    "subject": subject,
-                    "text": text_body,
-                    "html": html_body,
-                },
+                json=payload,
                 timeout=12,
             )
             if 200 <= resp.status_code < 300:
@@ -197,7 +182,8 @@ def send_otp_email(recipient_email: str, code: str) -> Tuple[bool, Optional[str]
             msg["From"] = smtp_from
             msg["To"] = recipient_email
             msg.set_content(text_body)
-            msg.add_alternative(html_body, subtype="html")
+            if html_body:
+                msg.add_alternative(html_body, subtype="html")
 
             if smtp_port == 465:
                 with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=12) as server:
@@ -218,3 +204,24 @@ def send_otp_email(recipient_email: str, code: str) -> Tuple[bool, Optional[str]
         False,
         "Email delivery is not configured yet. Set RESEND_API_KEY (or SMTP_HOST/SMTP_USER/SMTP_PASS) in Vercel / .env.",
     )
+
+
+def send_otp_email(recipient_email: str, code: str) -> Tuple[bool, Optional[str]]:
+    """Send the 6-digit verification code via Resend API or SMTP."""
+    subject = f"{code} is your ASEAN Cross-Border News Radar sign-in code"
+    text_body = (
+        f"Your 6-digit verification code for ASEAN Cross-Border News Radar is:\n\n"
+        f"    {code}\n\n"
+        f"This code expires in 10 minutes. If you did not request this, you can ignore this email."
+    )
+    html_body = (
+        f"<div style='font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:20px;'>"
+        f"<h2 style='color:#0f2744;margin-bottom:8px;'>ASEAN Cross-Border News Radar</h2>"
+        f"<p style='color:#334155;'>Use this 6-digit code to sign in with <strong>{recipient_email}</strong>:</p>"
+        f"<div style='font-size:28px;font-weight:bold;letter-spacing:6px;background:#f8fafc;"
+        f"border:1px solid #cbd5e1;border-radius:8px;padding:14px 20px;text-align:center;"
+        f"color:#0f2744;margin:16px 0;'>{code}</div>"
+        f"<p style='color:#64748b;font-size:13px;'>This code expires in 10 minutes.</p>"
+        f"</div>"
+    )
+    return send_email_message(recipient_email, subject, text_body, html_body)
