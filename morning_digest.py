@@ -37,7 +37,19 @@ SGT_TZ = timezone(timedelta(hours=8))
 UNSUBSCRIBED_FILE = Path(__file__).resolve().parent / "data" / "unsubscribed_slots.json"
 
 SUBSCRIBERS_BY_TIME = {
-    "08:00 SGT": ["jtran@sph.com.sg"],
+    "08:00 SGT": [
+        "jtran@sph.com.sg",
+        "hwee@sph.com.sg",
+        "anitag@sph.com.sg",
+        "saeval@sph.com.sg",
+        "lionellim@sph.com.sg",
+        "rxgoh@sph.com.sg",
+        "yrenald@sph.com.sg",
+        "chuahbeekim@sph.com.sg",
+        "rachelranosa@sph.com.sg",
+        "jasmineis@sph.com.sg",
+        "aileng@sph.com.sg",
+    ],
     "11:00 SGT": ["jtran@sph.com.sg"],
     "14:00 SGT": ["jtran@sph.com.sg"],
     "17:00 SGT": ["jtran@sph.com.sg"],
