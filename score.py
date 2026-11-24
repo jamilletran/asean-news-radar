@@ -806,19 +806,27 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
         {
             "cluster_id": c["cluster_id"],
             "markets": c["countries"],
-            "headlines": [m.get("title_en") or m.get("title") for m in c["members"][:5]],
+            "stories": [
+                {
+                    "pub_date": (m.get("pub_date") or "")[:16],
+                    "headline": m.get("title_en") or m.get("title"),
+                    "summary": (m.get("summary_en") or m.get("summary") or "")[:300],
+                }
+                for m in c["members"][:5]
+            ],
         }
         for c in clusters[:30]
     ]
     prompt = (
         "You are a Senior Editor at The Business Times (Singapore). "
-        "For each news cluster below, read ALL headlines in the cluster and write:\n"
+        "For each news cluster below, read ALL `stories` (`headline` + `summary`) in the cluster and write:\n"
         "1. `topic_title`: A crisp, clear 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in `markets` "
         "(when `markets` has 3+ countries, use 'Southeast Asia' or 'ASEAN' or name all of them — NEVER narrow the title to only 1-2 countries; for 2-country macro clusters like MY+TH Q3 GDP, name both countries; do NOT include country tags like [MY/VN] or outlet names).\n"
-        "2. `overview`: A 2-3 sentence factual news summary matching `topic_title` and the style of a Business Times NEWS SUMMARY:\n"
+        "2. `overview`: A 1-3 sentence factual news summary matching `topic_title` and the style of a Business Times NEWS SUMMARY:\n"
         "   - Sentence 1 MUST state the root news and core verified fact (what underlying policy, regulation, deal, or event happened — NEVER start with stock/market reactions or commentary).\n"
-        "   - Sentences 2-3 MUST summarize the key cross-border developments/impacts across ALL grouped articles in `markets` (plain prose, no outlet names, no bullet points).\n"
-        "   - CONFLICT / RECENCY RULE: If stories in a cluster have different dates or conflicting directions (e.g., an earlier selloff vs. a newer rally), prioritize the NEWEST stories' `pub_date` and frame `topic_title` + Sentence 1 around the latest verified development and majority trend.\n\n"
+        "   - Sentences 2-3 MUST summarize the key developments/impacts across the grouped articles (plain prose, no outlet names, no bullet points).\n"
+        "   - CONFLICT / RECENCY RULE: If stories in a cluster have different dates or conflicting directions (e.g., an earlier selloff vs. a newer rally), prioritize the NEWEST stories' `pub_date` and frame `topic_title` + Sentence 1 around the latest verified development and majority trend.\n"
+        "   - STRICT NO-HALLUCINATION RULE: State ONLY facts, numbers, dates, companies, officials, and countries explicitly written in `stories` (`headline` + `summary`). NEVER invent figures, percentages, dates, quotes, policy details, or background from memory. NEVER treat `markets` (publisher countries) as the event/investor country unless stated in `stories`. If `stories` are brief, keep `overview` to 1-2 strictly grounded sentences rather than guessing extra details.\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )
@@ -836,9 +844,9 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                         {
                             "pub_date": (m.get("pub_date") or "")[:16],
                             "headline": m.get("title_en") or m.get("title"),
-                            "summary": (m.get("summary_en") or m.get("summary") or "")[:160],
+                            "summary": (m.get("summary_en") or m.get("summary") or "")[:300],
                         }
-                        for m in c["members"][:4]
+                        for m in c["members"][:5]
                     ],
                 }
                 for c in chunk
@@ -889,7 +897,16 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                 markets_badge = " • ".join(c["countries"])
                 c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
                 if upd.get("overview"):
-                    c["why_cluster_matters"] = upd["overview"].strip()
+                    cand_ov = upd["overview"].strip()
+                    source_blob = " ".join(
+                        f"{m.get('title_en') or m.get('title', '')} {m.get('summary_en') or m.get('summary', '')}"
+                        for m in c["members"]
+                    )
+                    source_nums = set(re.findall(r"\d+(?:\.\d+)?", source_blob))
+                    ov_nums = set(re.findall(r"\d+(?:\.\d+)?", cand_ov))
+                    # Reject AI overview if it introduces unverified numbers/percentages/years absent from source stories
+                    if ov_nums.issubset(source_nums):
+                        c["why_cluster_matters"] = cand_ov
                 polished_ids.add(c["cluster_id"])
         if len(polished_ids) >= len(clusters):
             return
@@ -899,7 +916,7 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.1,
+            "temperature": 0.0,
             "responseMimeType": "application/json",
             "thinkingConfig": {"thinkingBudget": 0},
         },
@@ -933,7 +950,16 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                 markets_badge = " • ".join(c["countries"])
                 c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
                 if upd.get("overview"):
-                    c["why_cluster_matters"] = upd["overview"].strip()
+                    cand_ov = upd["overview"].strip()
+                    source_blob = " ".join(
+                        f"{m.get('title_en') or m.get('title', '')} {m.get('summary_en') or m.get('summary', '')}"
+                        for m in c["members"]
+                    )
+                    source_nums = set(re.findall(r"\d+(?:\.\d+)?", source_blob))
+                    ov_nums = set(re.findall(r"\d+(?:\.\d+)?", cand_ov))
+                    # Reject AI overview if it introduces unverified numbers/percentages/years absent from source stories
+                    if ov_nums.issubset(source_nums):
+                        c["why_cluster_matters"] = cand_ov
     except Exception as exc:
         record_gemini_response("cluster_label", resp=resp, error=exc)
 
