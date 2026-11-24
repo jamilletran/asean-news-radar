@@ -83,6 +83,21 @@ def is_email_configured() -> bool:
     return bool(os.getenv("RESEND_API_KEY", "").strip() or os.getenv("SMTP_HOST", "").strip())
 
 
+def sign_unsubscribe_token(email: str, slot: str) -> str:
+    """Create a deterministic HMAC-SHA256 signature for one-click brief unsubscription."""
+    secret = get_auth_secret().encode("utf-8")
+    msg = f"unsub:{(email or '').strip().lower()}|{(slot or '').strip()}".encode("utf-8")
+    return hmac.new(secret, msg, hashlib.sha256).hexdigest()
+
+
+def verify_unsubscribe_token(email: str, slot: str, sig: str) -> bool:
+    """Verify one-click unsubscribe signature in constant time."""
+    if not email or not slot or not sig:
+        return False
+    expected = sign_unsubscribe_token(email, slot)
+    return hmac.compare_digest(expected, str(sig).strip())
+
+
 def _hash_otp(email: str, code: str, exp: int) -> str:
     secret = get_auth_secret().encode("utf-8")
     msg = f"{email}|{code}|{exp}".encode("utf-8")

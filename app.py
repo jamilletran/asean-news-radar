@@ -77,6 +77,7 @@ from auth import (
     send_email_message,
     send_otp_email,
     verify_otp_challenge,
+    verify_unsubscribe_token,
 )
 from translate import get_gemini_api_key, translate_batch_gemini, translate_single_fallback
 from usage_monitor import get_usage_report, record_usage_event, save_limits
@@ -100,6 +101,7 @@ AUTH_PUBLIC_PATHS = {
     "/api/auth/verify-code",
     "/api/auth/logout",
     "/api/auth/status",
+    "/api/morning-brief/unsubscribe",
     "/favicon.ico",
 }
 
@@ -536,6 +538,54 @@ def api_subscribe_morning_brief():
     if not sent:
         return jsonify({"ok": False, "error": send_err or "Could not submit subscription request."}), 503
     return jsonify({"ok": True, "email": email, "send_time": send_time, "message": f"Request sent for {email} ({send_time})!"})
+
+
+@app.route("/api/morning-brief/unsubscribe", methods=["GET"])
+def api_unsubscribe_morning_brief():
+    """One-click signed unsubscribe for a specific SGT briefing time slot."""
+    email = (request.args.get("email") or "").strip().lower()
+    slot = (request.args.get("slot") or "").strip()
+    sig = (request.args.get("sig") or "").strip()
+
+    if not verify_unsubscribe_token(email, slot, sig):
+        return (
+            "<div style='font-family:Arial,sans-serif;max-width:480px;margin:60px auto;padding:24px;"
+            "border:1px solid #e2e8f0;border-radius:8px;text-align:center;'>"
+            "<h2 style='color:#b91c1c;'>Invalid or Expired Unsubscribe Link</h2>"
+            "<p style='color:#475569;'>Please use the latest unsubscribe link from your briefing email.</p>"
+            "</div>",
+            400,
+        )
+
+    unsub_path = DATA_DIR / "unsubscribed_slots.json"
+    try:
+        unsub_data = json.loads(unsub_path.read_text(encoding="utf-8")) if unsub_path.exists() else {}
+        slot_list = list(unsub_data.get(slot) or [])
+        if email not in slot_list:
+            slot_list.append(email)
+        unsub_data[slot] = slot_list
+        unsub_path.write_text(json.dumps(unsub_data, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+    admin_email = os.getenv("DIGEST_ADMIN_EMAIL", "jtran@sph.com.sg").strip()
+    send_email_message(
+        admin_email,
+        f"Email Brief Unsubscribe ({slot}): {email}",
+        f"Hi Jamille,\n\n{email} clicked Unsubscribe for the {slot} ASEAN News Radar brief.\nPlease remove {email} from '{slot}' in SUBSCRIBERS_BY_TIME.",
+    )
+
+    return (
+        "<div style='font-family:Arial,sans-serif;max-width:480px;margin:60px auto;padding:28px;"
+        "border:1px solid #e5eef5;border-top:4px solid #fa9b22;border-radius:8px;text-align:center;'>"
+        "<h2 style='color:#1a1a1a;margin-bottom:8px;'>Unsubscribed</h2>"
+        f"<p style='color:#334155;line-height:1.5;'><strong>{email}</strong> has been unsubscribed from the "
+        f"<strong>{slot}</strong> ASEAN Cross-Border News Radar brief.</p>"
+        "<p style='margin-top:18px;'><a href='/' style='color:#007bad;font-weight:600;text-decoration:none;'>"
+        "Return to ASEAN Cross-Border News Radar &rarr;</a></p>"
+        "</div>",
+        200,
+    )
 
 
 @app.route("/")

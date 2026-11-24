@@ -21,6 +21,8 @@ from typing import List, Optional, Tuple
 
 import requests
 
+from urllib.parse import urlencode
+
 try:
     from dotenv import load_dotenv
 
@@ -29,8 +31,10 @@ except ImportError:
     pass
 
 from app import load_radar_data
+from auth import sign_unsubscribe_token
 
 SGT_TZ = timezone(timedelta(hours=8))
+UNSUBSCRIBED_FILE = Path(__file__).resolve().parent / "data" / "unsubscribed_slots.json"
 
 SUBSCRIBERS_BY_TIME = {
     "08:00 SGT": ["jtran@sph.com.sg"],
@@ -56,11 +60,38 @@ def resolve_active_slot(explicit_slot: Optional[str] = None) -> str:
     return "17:00 SGT"
 
 
+def load_unsubscribed_for_slot(slot: str) -> set:
+    if not UNSUBSCRIBED_FILE.exists():
+        return set()
+    try:
+        import json
+
+        data = json.loads(UNSUBSCRIBED_FILE.read_text(encoding="utf-8"))
+        return {str(e).strip().lower() for e in (data.get(slot) or []) if str(e).strip()}
+    except Exception:
+        return set()
+
+
 def get_morning_recipients(slot: str) -> List[str]:
     override = os.getenv("MORNING_DIGEST_RECIPIENTS", "").strip()
-    if override:
-        return [e.strip() for e in override.split(",") if e.strip()]
-    return list(SUBSCRIBERS_BY_TIME.get(slot, []))
+    base = (
+        [e.strip() for e in override.split(",") if e.strip()]
+        if override
+        else list(SUBSCRIBERS_BY_TIME.get(slot, []))
+    )
+    unsub = load_unsubscribed_for_slot(slot)
+    return [e for e in base if e.lower() not in unsub]
+
+
+def make_unsubscribe_url(
+    email: str,
+    slot: str,
+    dashboard_url: str = "https://asean-news-radar.vercel.app/",
+) -> str:
+    base = dashboard_url.rstrip("/")
+    sig = sign_unsubscribe_token(email, slot)
+    qs = urlencode({"email": email.strip().lower(), "slot": slot, "sig": sig})
+    return f"{base}/api/morning-brief/unsubscribe?{qs}"
 
 
 def select_digest_topics(limit: int = 5, max_age_hours: int = 24) -> List[dict]:
@@ -149,12 +180,23 @@ def _format_topic_html(idx: int, c: dict) -> str:
 def build_digest_email(
     slot_label: str = "08:00 SGT",
     dashboard_url: str = "https://asean-news-radar.vercel.app/",
+    recipient_email: str = "",
 ) -> Tuple[str, str, str]:
     now_sgt = datetime.now(SGT_TZ)
     date_label = now_sgt.strftime("%d %b %Y")
     top_clusters = select_digest_topics(limit=5, max_age_hours=24)
 
     subject = f"BT ASEAN News Radar Brief ({date_label} · {slot_label})"
+    unsub_url = make_unsubscribe_url(recipient_email, slot_label, dashboard_url) if recipient_email else ""
+    unsub_text = f"\nUnsubscribe from {slot_label} brief: {unsub_url}\n" if unsub_url else ""
+    unsub_html = (
+        f"<p style='text-align:center;font-size:11px;color:#64748b;margin-top:16px;'>"
+        f"Prefer not to receive the <strong>{html.escape(slot_label)}</strong> brief? "
+        f"<a href='{html.escape(unsub_url)}' style='color:#007bad;text-decoration:underline;'>Unsubscribe from {html.escape(slot_label)}</a>"
+        f"</p>"
+        if unsub_url
+        else ""
+    )
 
     text_body = (
         f"Good day team,\n\n"
@@ -167,6 +209,7 @@ def build_digest_email(
             or "No new Top Priority 6+ cross-border topics in the last 24 hours."
         )
         + f"\n\nExplore More — Open Radar & Draft Pitch: {dashboard_url}\n"
+        + unsub_text
     )
 
     topics_html = (
@@ -186,7 +229,7 @@ def build_digest_email(
         f"<div style='text-align:center;margin-top:20px;'>"
         f"<a href='{html.escape(dashboard_url)}' style='display:inline-block;background:#fa9b22;color:#1a1a1a;font-weight:700;"
         f"text-decoration:none;padding:11px 24px;border-radius:9999px;font-size:14px;'>Explore More &mdash; Open Radar &amp; Draft Pitch &rarr;</a>"
-        f"</div></div></div>"
+        f"</div>{unsub_html}</div></div>"
     )
     return subject, text_body, html_body
 
@@ -197,23 +240,25 @@ def send_morning_digest(dry_run: bool = False, slot: Optional[str] = None) -> bo
     if not recipients:
         print(f"[i] No approved subscribers for {active_slot}; skipping email delivery.")
         return True
-    subject, text_body, html_body = build_digest_email(slot_label=active_slot)
     if dry_run:
+        subject, text_body, _ = build_digest_email(slot_label=active_slot, recipient_email=recipients[0])
         print(f"[DRY-RUN] Subject: {subject}")
         print(f"[DRY-RUN] Recipients ({len(recipients)}): {', '.join(recipients)}")
-        print(text_body[:1200])
+        print(text_body[:1400])
         return True
 
     resend_key = os.getenv("RESEND_API_KEY", "").strip()
     if resend_key:
         from_email = os.getenv("RESEND_FROM_EMAIL", "ASEAN News Radar <onboarding@resend.dev>").strip()
-        resp = requests.post(
-            "https://api.resend.com/emails",
-            headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"},
-            json={"from": from_email, "to": recipients, "subject": subject, "text": text_body, "html": html_body},
-            timeout=20,
-        )
-        resp.raise_for_status()
+        for recipient in recipients:
+            subject, text_body, html_body = build_digest_email(slot_label=active_slot, recipient_email=recipient)
+            resp = requests.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"},
+                json={"from": from_email, "to": [recipient], "subject": subject, "text": text_body, "html": html_body},
+                timeout=20,
+            )
+            resp.raise_for_status()
         print(f"[+] Sent morning digest via Resend to {len(recipients)} recipients.")
         return True
 
@@ -226,24 +271,28 @@ def send_morning_digest(dry_run: bool = False, slot: Optional[str] = None) -> bo
     smtp_pass = os.getenv("SMTP_PASS", "").strip()
     smtp_from = os.getenv("SMTP_FROM", smtp_user or "noreply@sph.com.sg").strip()
 
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = smtp_from
-    msg["To"] = ", ".join(recipients)
-    msg.set_content(text_body)
-    msg.add_alternative(html_body, subtype="html")
+    def _send_all(server):
+        for recipient in recipients:
+            subject, text_body, html_body = build_digest_email(slot_label=active_slot, recipient_email=recipient)
+            msg = EmailMessage()
+            msg["Subject"] = subject
+            msg["From"] = smtp_from
+            msg["To"] = recipient
+            msg.set_content(text_body)
+            msg.add_alternative(html_body, subtype="html")
+            server.send_message(msg)
 
     if smtp_port == 465:
         with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
             if smtp_user and smtp_pass:
                 server.login(smtp_user, smtp_pass)
-            server.send_message(msg)
+            _send_all(server)
     else:
         with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
             server.starttls()
             if smtp_user and smtp_pass:
                 server.login(smtp_user, smtp_pass)
-            server.send_message(msg)
+            _send_all(server)
 
     print(f"[+] Sent morning digest via SMTP to {len(recipients)} recipients.")
     return True
