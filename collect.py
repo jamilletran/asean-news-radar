@@ -293,6 +293,13 @@ def clean_html_text(raw_text: Optional[str]) -> str:
     text = soup.get_text(separator=" ")
     # Collapse multiple spaces/newlines into single space
     text = re.sub(r"\s+", " ", text).strip()
+    # Strip RSS boilerplate footers (e.g. Thai "อ่านข่าวต้นฉบับได้ที่..." / English "Read the original news: ...")
+    text = re.sub(
+        r"\s*(?:\.\.\.|…)?\s*(?:อ่านข่าวต้นฉบับได้ที่|อ่านต่อได้ที่|Read the original news\s*:|Read original news\s*:|Read more\s*:|Continue reading\b|The post\b.*\bappeared first on\b).*$",
+        "",
+        text,
+        flags=re.I,
+    ).strip()
     return text
 
 

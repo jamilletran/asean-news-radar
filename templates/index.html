@@ -881,6 +881,23 @@
       }).join('');
     }
 
+    function cleanStorySummary(str) {
+      let s = (str || '').toString().replace(/[ \t]+/g, ' ').trim();
+      if (!s) return '';
+      s = s.replace(/\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:|Continue reading\b|The post\b[\s\S]*?\bappeared first on\b)[\s\S]*$/i, '').trim();
+      // If truncated with "..." or "…", trim cleanly back to the last complete sentence when possible
+      if (/(\.\.\.|…)\s*$/.test(s)) {
+        const stripped = s.replace(/(\.\.\.|…)\s*$/, '').trim();
+        const lastEnd = Math.max(stripped.lastIndexOf('. '), stripped.lastIndexOf('! '), stripped.lastIndexOf('? '));
+        if (lastEnd >= 40) {
+          s = stripped.slice(0, lastEnd + 1).trim();
+        } else {
+          s = stripped;
+        }
+      }
+      return s;
+    }
+
     function renderArticles(articles) {
       const el = document.getElementById('articlesContainer');
       if (!articles.length) {
@@ -907,7 +924,7 @@
               ${escapeHtml(a.title_en || a.title)}
             </div>
             ${showOrig ? `<div class="orig-headline">Original Headline: ${escapeHtml(a.title)}</div>` : ''}
-            ${a.summary_en ? `<p style="font-size:0.9rem; color:#334155; margin:6px 0;">${escapeHtml(a.summary_en)}</p>` : ''}
+            ${cleanStorySummary(a.summary_en) ? `<p style="font-size:0.9rem; color:#334155; margin:6px 0;">${escapeHtml(cleanStorySummary(a.summary_en))}</p>` : ''}
             ${a.why_it_matters && a.why_it_matters !== 'unknown' ? `<div class="why-box"><strong>Why It Matters:</strong> ${escapeHtml(cleanDisplayText(a.why_it_matters))}</div>` : ''}
             <div class="card-actions">
               <button class="btn btn-outline" onclick="openFullStory('${escapeHtml(a.id)}')">📋 View Key Points Summary</button>
@@ -1034,7 +1051,7 @@
         <h2 style="font-family:Georgia,serif; color:var(--bt-navy); margin-bottom:8px;">${escapeHtml(a.title_en || a.title)}</h2>
 
         <div class="section-label">Key Points Summary (English)</div>
-        <div class="article-body-box">${escapeHtml(a.full_text_en || a.summary_en || a.title_en)}</div>
+        <div class="article-body-box">${escapeHtml(cleanStorySummary(a.full_text_en || a.summary_en || a.title_en))}</div>
 
         <div class="card-actions" style="margin:16px 0;">
           <a class="btn btn-navy" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">

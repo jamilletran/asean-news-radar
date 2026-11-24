@@ -282,6 +282,16 @@ def build_english_key_points(
     for c in candidates:
         cleaned_c = re.sub(r"\s+", " ", (c or "")).strip()
         cleaned_c = re.sub(r"Also read:.*?(?=\.|$)", "", cleaned_c, flags=re.I).strip()
+        cleaned_c = re.sub(
+            r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:|Continue reading\b|The post\b.*?\bappeared first on\b).*$",
+            "",
+            cleaned_c,
+            flags=re.I,
+        ).strip()
+        if cleaned_c.endswith(("...", "…")):
+            stripped = re.sub(r"(?:\.\.\.|…)\s*$", "", cleaned_c).strip()
+            last_end = max(stripped.rfind(". "), stripped.rfind("! "), stripped.rfind("? "))
+            cleaned_c = stripped[: last_end + 1].strip() if last_end >= 40 else stripped
         if not is_substantially_different(cleaned_c, title_en):
             continue
         if not is_redundant_with_existing(cleaned_c, factual_points):
