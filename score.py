@@ -750,12 +750,20 @@ def build_synthesized_cluster_header(
             topic_name = base_headline[:90].rsplit(" ", 1)[0].rstrip(" ,;:-")
         else:
             topic_name = base_headline.rstrip(" ,;:-")
-        # Build a factual root-news-first fallback summary (never start with "However," or truncated "..." RSS snippets)
+        # Build a factual root-news-first fallback summary (strip datelines, outlet suffixes, truncated snippets)
         summary_sents: List[str] = []
         seen_sent_prefixes: set = set()
         bad_lead_re = re.compile(r"^(however|meanwhile|moreover|additionally|furthermore|still|but|he said|she said|they said)\b", re.I)
-        for m in member_arts[:4]:
+        dateline_re = re.compile(r"^(?:\([^)]+\)\s*[-–—:]\s*|[A-Z][A-Z\s,./]{2,28}(?:\([^)]+\))?\s*[-–—:]\s*)")
+        outlet_noise_re = re.compile(
+            r"\s*(?:[-|–]\s*)?\b(?:The Edge Malaysia|BusinessWorld Online|kontan\.co\.id|Astro Awani|Bangkok Post|Prachachat Turakij|VnExpress|Dan Tri|Rappler|Philstar|The Business Times)\b",
+            re.I,
+        )
+        for m in member_arts_sorted[:4]:
             raw_s = re.sub(r"\s+", " ", (m.get("summary_en") or m.get("summary") or "").strip())
+            raw_s = re.sub(r"\[\s*(?:\.\.\.|…)\s*\]", "", raw_s)
+            raw_s = dateline_re.sub("", raw_s)
+            raw_s = outlet_noise_re.sub("", raw_s).strip()
             if not raw_s:
                 continue
             for sent in re.split(r"(?<=[.!?])\s+", raw_s):
@@ -1110,6 +1118,31 @@ def build_cross_border_clusters(
 
         avg_cb = round(float(np.mean([a["cross_border_score"] or 0 for a in member_arts])), 2)
         avg_bt = round(float(np.mean([a["bt_relevance_score"] or 0 for a in member_arts])), 2)
+
+        # Demote clusters whose content is relevant to only ONE country and lacks any
+        # regional/international implications, relations, or cross-border business impact
+        # (even if foreign wire services republished the story).
+        cluster_blob = " ".join(
+            f"{a.get('title_en') or a.get('title', '')} {(a.get('summary_en') or a.get('summary', ''))[:220]}"
+            for a in member_arts
+        ).lower()
+        named_asean_in_text = {
+            c_name for c_name in ("indonesia", "malaysia", "thailand", "vietnam", "philippines", "singapore")
+            if re.search(rf"\b{c_name}\b", cluster_blob)
+        }
+        regional_or_intl_kw = (
+            "asean", "southeast asia", "south-east asia", "regional", "international", "global",
+            "cross-border", "bilateral", "multilateral", "diplomatic", "relations", "geopolitic",
+            "implication", "implications", "spillover", "foreign", "investor", "investors",
+            "tariff", "trade", "export", "import", "fdi", "supply chain", "summit",
+            "china", "beijing", "u.s.", "united states", "washington", "trump", "japan", "eu ",
+            "chip", "semiconductor", "data centre", "data center", "gdp", "central bank",
+            "interest rate", "currency", "ipo", "acquisition", "merger", "energy", "mineral", "nickel",
+        )
+        if len(named_asean_in_text) <= 1 and not any(k in cluster_blob for k in regional_or_intl_kw):
+            avg_cb = min(avg_cb, 4.2)
+            avg_bt = min(avg_bt, 4.5)
+
         combined_rank = round(avg_cb * 0.55 + avg_bt * 0.45 + pair_sim * 2.0, 2)
 
         # Check closest Business Times (SG) prior coverage for the cluster centroid
