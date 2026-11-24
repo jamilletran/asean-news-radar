@@ -2,9 +2,9 @@ name: ASEAN News Radar Scheduled Brief (8am, 11am, 2pm, 5pm SGT)
 
 on:
   schedule:
-    # Exact briefing times in SGT (UTC+8):
-    # 00:00 UTC = 08:00 SGT | 03:00 UTC = 11:00 SGT | 06:00 UTC = 14:00 SGT | 09:00 UTC = 17:00 SGT
-    - cron: "0 0,3,6,9 * * *"
+    # Starts 15 minutes before each SGT briefing slot so pipeline + snapshot finish right on time:
+    # 23:45 UTC = 07:45 SGT (-> 08:00) | 02:45 UTC = 10:45 SGT (-> 11:00) | 05:45 UTC = 13:45 SGT (-> 14:00) | 08:45 UTC = 16:45 SGT (-> 17:00)
+    - cron: "45 23,2,5,8 * * *"
   workflow_dispatch:
     inputs:
       slot:
