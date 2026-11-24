@@ -750,10 +750,16 @@ def build_synthesized_cluster_header(
             topic_name = base_headline[:90].rsplit(" ", 1)[0].rstrip(" ,;:-")
         else:
             topic_name = base_headline.rstrip(" ,;:-")
+        # Strip trailing UI/scrape artifacts (e.g. "Close", "Read more") from translated headlines
+        topic_name = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", topic_name, flags=re.I).strip(" ,;:-")
         # Build a factual root-news-first fallback summary (strip datelines, outlet suffixes, truncated snippets)
         summary_sents: List[str] = []
         seen_sent_prefixes: set = set()
         bad_lead_re = re.compile(r"^(however|meanwhile|moreover|additionally|furthermore|still|but|he said|she said|they said)\b", re.I)
+        bad_end_abbr_re = re.compile(r"\b(?:Gen|Mr|Ms|Mrs|Dr|Prof|Col|Lt|Maj|Sgt|Capt|Rep|Sen)\.$", re.I)
+        sent_split_re = re.compile(
+            r"(?<!\bGen\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bDr\.)(?<!\bProf\.)(?<!\bCol\.)(?<!\bLt\.)(?<!\bMaj\.)(?<!\bSgt\.)(?<!\bSt\.)(?<!\bNo\.)(?<!\bInc\.)(?<!\bCo\.)(?<!\bLtd\.)(?<=[.!?])\s+"
+        )
         dateline_re = re.compile(r"^(?:\([^)]+\)\s*[-–—:]\s*|[A-Z][A-Z\s,./]{2,28}(?:\([^)]+\))?\s*[-–—:]\s*)")
         outlet_noise_re = re.compile(
             r"\s*(?:[-|–]\s*)?\b(?:The Edge Malaysia|BusinessWorld Online|kontan\.co\.id|Astro Awani|Bangkok Post|Prachachat Turakij|VnExpress|Dan Tri|Rappler|Philstar|The Business Times)\b",
@@ -766,9 +772,9 @@ def build_synthesized_cluster_header(
             raw_s = outlet_noise_re.sub("", raw_s).strip()
             if not raw_s:
                 continue
-            for sent in re.split(r"(?<=[.!?])\s+", raw_s):
+            for sent in sent_split_re.split(raw_s):
                 s_clean = sent.strip()
-                if len(s_clean) < 28 or s_clean.endswith(("…", "...")):
+                if len(s_clean) < 28 or s_clean.endswith(("…", "...")) or bad_end_abbr_re.search(s_clean):
                     continue
                 if bad_lead_re.match(s_clean) and not summary_sents:
                     continue
