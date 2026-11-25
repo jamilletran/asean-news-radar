@@ -278,6 +278,15 @@
       "category": "Politics, Policy & Economy",
       "url": "https://www.matichon.co.th/feed",
       "enabled": true
+    },
+    {
+      "id": "wires-reuters-apac",
+      "name": "Reuters Asia-Pacific (Wires)",
+      "country": "Wires",
+      "language": "en",
+      "category": "Wires",
+      "url": "https://feed.quanwenrss.com/feed/reuters-asia-pacific.xml",
+      "enabled": true
     }
   ]
 }

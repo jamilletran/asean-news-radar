@@ -548,7 +548,7 @@ CLUSTER_TOKEN_SYNONYMS: Dict[str, str] = {
     "curbs": "curb", "control": "curb", "controls": "curb",
     "restriction": "curb", "restrictions": "curb", "rule": "curb", "rules": "curb",
     "regulation": "curb", "regulations": "curb", "ban": "curb", "bans": "curb",
-    "tariffs": "tariff", "duty": "tariff", "duties": "tariff", "levy": "tariff", "levies": "tariff",
+    "tariffs": "tariff", "taxes": "tariff", "duty": "tariff", "duties": "tariff", "levy": "tariff", "levies": "tariff",
     "sanctions": "sanction", "negotiation": "talks", "negotiations": "talks",
     "treaty": "pact",
     # Banking, FX, Macro & Market Moves
