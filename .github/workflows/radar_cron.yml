@@ -1,10 +1,7 @@
 name: ASEAN News Radar Scheduled Update
 
 on:
-  schedule:
-    # 20:43 UTC = 04:43 AM SGT daily overnight refresh (data/snapshot only, no email sent)
-    - cron: "43 20 * * *"
-  workflow_dispatch: # Manual 1-click refresh
+  workflow_dispatch: # Triggered by Google Apps Script at 04:43 SGT or manual 1-click refresh
 
 permissions:
   contents: write
