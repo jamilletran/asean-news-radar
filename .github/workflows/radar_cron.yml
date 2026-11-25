@@ -1,7 +1,10 @@
 name: ASEAN News Radar Scheduled Update
 
 on:
-  workflow_dispatch: # Manual 1-click refresh (scheduled runs moved to morning_digest.yml at 8am, 11am, 2pm, 5pm SGT)
+  schedule:
+    # 20:43 UTC = 04:43 AM SGT daily overnight refresh (data/snapshot only, no email sent)
+    - cron: "43 20 * * *"
+  workflow_dispatch: # Manual 1-click refresh
 
 permissions:
   contents: write
