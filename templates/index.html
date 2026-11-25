@@ -245,11 +245,17 @@
     }
     .filter-bar select, .filter-bar input {
       width: 100%;
+      height: 36px;
+      box-sizing: border-box;
       padding: 6px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 0.82rem;
+      line-height: 1.2;
       background: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .filter-bar input[type="text"] {
       grid-column: 1 / -1;
@@ -676,7 +682,7 @@
   <div class="stats-bar" id="statsBar">
     <div class="stats-infographic-inner">
       <div class="stats-top-row">
-        <span class="stats-section-title">ASEAN Coverage Snapshot</span>
+        <span class="stats-section-title">Articles Monitored by Market (ASEAN Coverage)</span>
         <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; font-family:inherit; padding:3px 10px; font-size:0.74rem;">
           📊 Limits: <strong id="usageStatusBadge" style="color:var(--green);">OK</strong>
         </button>
@@ -760,7 +766,7 @@
     <div id="tab-clusters">
       <div class="filter-bar">
         <select id="clusterFilterCountry" onchange="applyClusterFilters()">
-          <option value="ALL">All ASEAN Markets (VN / MY / ID / PH / TH)</option>
+          <option value="ALL">All ASEAN Markets</option>
           <option value="VN">🇻🇳 Involves Vietnam</option>
           <option value="MY">🇲🇾 Involves Malaysia</option>
           <option value="ID">🇮🇩 Involves Indonesia</option>
@@ -779,8 +785,8 @@
         </select>
         <select id="clusterFilterMinBt" onchange="applyClusterFilters()">
           <option value="0">All Topic Clusters</option>
-          <option value="6.0" selected>Important for BT (BT Relevance 6+)</option>
-          <option value="8.0">Top Priority Only (BT Relevance 8+)</option>
+          <option value="6.0" selected>Important for BT (6+)</option>
+          <option value="8.0">Top Priority (8+)</option>
         </select>
         <input type="text" id="clusterFilterSearch" placeholder="Search topic clusters (e.g. critical minerals, DEFA, Nvidia, currency)..." onkeyup="applyClusterFilters()" />
       </div>
@@ -803,7 +809,7 @@
     <div id="tab-feed" class="hidden">
       <div class="filter-bar">
         <select id="filterCountry" onchange="loadRadar()">
-          <option value="ALL">All ASEAN Markets (VN / MY / ID / PH / TH)</option>
+          <option value="ALL">All ASEAN Markets</option>
           <option value="VN">🇻🇳 Vietnam</option>
           <option value="MY">🇲🇾 Malaysia</option>
           <option value="ID">🇮🇩 Indonesia</option>
@@ -823,8 +829,8 @@
         </select>
         <select id="filterMinScore" onchange="loadRadar()">
           <option value="0">All Stories</option>
-          <option value="6.0" selected>Important Regional Stories (Score 6+)</option>
-          <option value="8.0">Top Priority Only (Score 8+)</option>
+          <option value="6.0" selected>Important Stories (6+)</option>
+          <option value="8.0">Top Priority (8+)</option>
         </select>
         <div class="filter-search-row">
           <input type="text" id="filterSearch" placeholder="Search topics (e.g. trade, critical minerals, artificial intelligence, currency)..." oninput="debouncedLoadRadar()" onkeyup="if(event.key==='Enter') loadRadar()" />
@@ -1052,7 +1058,7 @@
       Object.entries(marketCounts).forEach(([code, val]) => {
         animateCounter(document.getElementById('stat' + code), val);
         const pctEl = document.getElementById('pct' + code);
-        if (pctEl) pctEl.textContent = total > 0 ? `${((val / total) * 100).toFixed(1)}% share` : '—';
+        if (pctEl) pctEl.textContent = total > 0 ? `articles · ${((val / total) * 100).toFixed(1)}%` : 'articles';
       });
 
       allClustersCache = data.clusters || [];
