@@ -788,7 +788,10 @@
           <option value="6.0" selected>Important for BT (6+)</option>
           <option value="8.0">Top Priority (8+)</option>
         </select>
-        <input type="text" id="clusterFilterSearch" placeholder="Search topic clusters (e.g. critical minerals, DEFA, Nvidia, currency)..." onkeyup="applyClusterFilters()" />
+        <div class="filter-search-row">
+          <input type="text" id="clusterFilterSearch" placeholder="Search topic clusters (e.g. critical minerals, DEFA, Nvidia, currency)..." oninput="applyClusterFilters()" onkeyup="if(event.key==='Enter') applyClusterFilters()" />
+          <button class="btn btn-navy" onclick="applyClusterFilters()">Search</button>
+        </div>
       </div>
       <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
         <span style="font-size:0.8rem; color:var(--muted); font-weight:500;">📩 Email Brief:</span>
