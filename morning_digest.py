@@ -131,11 +131,11 @@ def select_digest_topics(limit: int = 5, max_age_hours: int = 24) -> List[dict]:
         if pub_dt >= cutoff_utc:
             recent_6_plus.append(c)
 
+    # Match the exact sort order of the Cross-Border Story Topics tab: newest `latest_pub_date` first, then `combined_rank_score`
     recent_6_plus.sort(
         key=lambda c: (
-            float(c.get("combined_rank_score") or 0.0),
-            float(c.get("avg_bt_relevance_score") or 0.0),
             c.get("latest_pub_date") or "",
+            float(c.get("combined_rank_score") or 0.0),
         ),
         reverse=True,
     )
