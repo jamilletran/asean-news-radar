@@ -476,6 +476,63 @@
         font-size: 15px;
       }
     }
+    .tour-highlight {
+      position: relative;
+      z-index: 950 !important;
+      outline: 3px solid var(--bt-gold) !important;
+      outline-offset: 4px;
+      box-shadow: 0 0 0 6px rgba(250, 155, 34, 0.25) !important;
+      border-radius: 8px;
+    }
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 900;
+      display: none;
+    }
+    .tour-backdrop.open { display: block; }
+    .tour-popover {
+      position: fixed;
+      z-index: 1000;
+      width: min(360px, calc(100vw - 24px));
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      display: none;
+    }
+    .tour-popover.open { display: block; }
+    .tour-step-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .tour-title {
+      font-family: "Libre Caslon Text", Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--bt-navy);
+      margin-bottom: 6px;
+    }
+    .tour-desc {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+    .tour-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -491,26 +548,22 @@
         <div class="last-updated-text" id="lastUpdatedText" style="text-align:left; white-space:nowrap;">Latest update: checking...</div>
       </div>
       <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; margin-left:auto;">
-        {% if user_email %}
-        <div style="display:flex; align-items:center; gap:8px; min-height:36px;">
+        <div style="display:flex; align-items:center; gap:8px; min-height:36px; flex-wrap:wrap; justify-content:flex-end;">
+          <button class="btn" style="width:auto; background:rgba(0,134,189,0.22); color:#e0f2fe; border:1px solid rgba(0,134,189,0.55); border-radius:9999px; padding:4px 11px; font-size:0.74rem; font-weight:500; white-space:nowrap;" onclick="startDashboardTour(true)">❔ Quick Tour</button>
+          {% if user_email %}
           <span style="font-size:0.78rem; color:#979797; white-space:nowrap;">{{ user_email }}</span>
           <button class="btn" style="width:auto; background:transparent; color:#d4d4d4; border:1px solid rgba(255,255,255,0.28); border-radius:9999px; padding:4px 11px; font-size:0.74rem; font-weight:500; white-space:nowrap;" onclick="logoutUser()">Log out</button>
+          {% endif %}
         </div>
-        {% endif %}
       </div>
     </div>
   </header>
 
-  <div class="stats-bar" id="statsBar">
-    <div class="stat-pill">Stories Monitored: <strong id="statTotal">—</strong></div>
-    <div class="stat-pill">Major Cross-Border Stories: <strong id="statHigh">—</strong></div>
-    <div class="stat-pill">🇻🇳 Vietnam: <strong id="statVN">—</strong></div>
-    <div class="stat-pill">🇲🇾 Malaysia: <strong id="statMY">—</strong></div>
-    <div class="stat-pill">🇮🇩 Indonesia: <strong id="statID">—</strong></div>
-    <div class="stat-pill">🇵🇭 Philippines: <strong id="statPH">—</strong></div>
-    <div class="stat-pill">🇹🇭 Thailand: <strong id="statTH">—</strong></div>
-    <div class="stat-pill">🇸🇬 Business Times Archive: <strong id="statSG">—</strong></div>
-    <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; margin-left:auto; font-family:inherit;">
+  <div class="stats-bar" id="statsBar" style="padding:8px 28px; font-size:0.78rem; color:var(--muted); gap:14px;">
+    <span>Monitored: <strong id="statTotal" style="color:var(--text);">—</strong></span>
+    <span>Cross-Border: <strong id="statHigh" style="color:var(--text);">—</strong></span>
+    <span>VN <strong id="statVN">—</strong> · MY <strong id="statMY">—</strong> · ID <strong id="statID">—</strong> · PH <strong id="statPH">—</strong> · TH <strong id="statTH">—</strong> · BT <strong id="statSG">—</strong></span>
+    <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; margin-left:auto; font-family:inherit; padding:3px 10px; font-size:0.75rem;">
       📊 Limits: <strong id="usageStatusBadge" style="color:var(--green);">OK</strong>
     </button>
   </div>
@@ -529,9 +582,6 @@
 
     <!-- TAB 1: CROSS-BORDER STORY TOPICS -->
     <div id="tab-clusters">
-      <p style="margin-bottom:14px; color:var(--muted); font-size:0.92rem;">
-        Stories being covered across two or more ASEAN countries at the same time. Click any headline to view an <strong>English summary of key points</strong>, click <strong>Read Full Original Story</strong> to visit the publisher's webpage, or click <strong>Draft Cross-Border Pitch Email</strong> to see AI-suggested ASEAN-focused story angles and prepare a concise (&le;240 words) story pitch for the regional team.
-      </p>
       <div class="filter-bar">
         <select id="clusterFilterCountry" onchange="applyClusterFilters()">
           <option value="ALL">All ASEAN Markets (VN / MY / ID / PH / TH)</option>
@@ -690,6 +740,20 @@
     </div>
   </div>
 
+  <div id="tourBackdrop" class="tour-backdrop" onclick="endDashboardTour()"></div>
+  <div id="tourPopover" class="tour-popover" role="dialog" aria-live="polite">
+    <div id="tourStepBadge" class="tour-step-badge"></div>
+    <div id="tourTitle" class="tour-title"></div>
+    <div id="tourDesc" class="tour-desc"></div>
+    <div class="tour-actions">
+      <button class="btn btn-outline" style="padding:5px 11px; font-size:0.78rem;" onclick="endDashboardTour()">Skip</button>
+      <div style="display:flex; gap:6px;">
+        <button id="tourPrevBtn" class="btn btn-outline" style="padding:5px 11px; font-size:0.78rem;" onclick="prevTourStep()">Back</button>
+        <button id="tourNextBtn" class="btn btn-navy" style="padding:5px 13px; font-size:0.78rem;" onclick="nextTourStep()">Next →</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     function switchTab(tabName, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -822,6 +886,14 @@
       }) + ' UTC';
     }
 
+    function toggleExtraMembers(clusterId, total) {
+      const box = document.getElementById(`extra-members-${clusterId}`);
+      const link = document.getElementById(`toggle-members-${clusterId}`);
+      if (!box || !link) return;
+      const isHidden = box.classList.toggle('hidden');
+      link.textContent = isHidden ? `Show all ${total} connected stories ▾` : `Show fewer stories ▴`;
+    }
+
     function renderClusters(clusters) {
       const el = document.getElementById('clustersContainer');
       if (!clusters.length) {
@@ -830,50 +902,61 @@
       }
       el.innerHTML = clusters.map(c => {
         const markets = (c.countries_list || []).join(' • ');
-        const storyCount = (c.members || []).length;
-        const membersHtml = (c.members || []).map(m => `
-          <div class="member-item">
+        const members = c.members || [];
+        const storyCount = members.length;
+        const renderMemberRow = m => `
+          <div class="member-item" style="padding:8px 0; background:transparent; border:none; border-bottom:1px solid #f1f5f9; border-radius:0;">
             <div>
-              <span class="badge badge-country">${escapeHtml(m.country)}</span>
-              <strong>${escapeHtml(m.source_name)}:</strong>
-              <a href="javascript:void(0)" onclick="openFullStory('${escapeHtml(m.id)}')" style="color:var(--bt-navy); font-weight:600; text-decoration:underline;">
+              <span class="badge badge-country" style="font-size:0.7rem; padding:2px 6px;">${escapeHtml(m.country)}</span>
+              <strong style="font-size:0.84rem;">${escapeHtml(m.source_name)}:</strong>
+              <a href="javascript:void(0)" onclick="openFullStory('${escapeHtml(m.id)}')" style="color:var(--bt-navy); font-weight:600; font-size:0.86rem; text-decoration:none;">
                 ${escapeHtml(m.title_en || m.title)}
               </a>
-              <div style="font-size:0.74rem; color:var(--muted); margin-top:3px;">🕒 Published: ${escapeHtml(formatPubDate(m.pub_date))}</div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">🕒 ${escapeHtml(formatPubDate(m.pub_date))}</div>
             </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="openFullStory('${escapeHtml(m.id)}')">📋 Key Points</button>
-              <a class="btn btn-navy" style="padding:4px 10px; font-size:0.78rem;" href="${escapeHtml(m.link)}" target="_blank" rel="noopener">🔗 Read Full Original Story</a>
+            <div style="display:flex; gap:10px; flex-shrink:0; font-size:0.76rem; font-weight:600; align-items:center;">
+              <a href="javascript:void(0)" onclick="openFullStory('${escapeHtml(m.id)}')" style="color:var(--blue); text-decoration:none; white-space:nowrap;">📋 Key Points</a>
+              <a href="${escapeHtml(m.link)}" target="_blank" rel="noopener" style="color:var(--muted); text-decoration:none; white-space:nowrap;">🔗 Read Full Original Story ↗</a>
             </div>
           </div>
-        `).join('');
+        `;
+        const primaryMembersHtml = members.slice(0, 2).map(renderMemberRow).join('');
+        const extraMembersHtml = members.slice(2).map(renderMemberRow).join('');
 
         return `
-          <div class="cluster-card">
-            <div class="card-top">
-              <div class="badges">
-                <span class="badge badge-country">🌏 Countries Involved: ${escapeHtml(markets)}</span>
-                <span class="badge badge-cat">${escapeHtml(c.topic_category)}</span>
-                <span class="badge badge-score-high">BT Relevance: ${Number(c.avg_bt_relevance_score || 8.5).toFixed(1)}/10</span>
-                <span class="badge badge-score-mid">${storyCount} Connected Stories</span>
+          <div class="cluster-card" style="padding:20px 24px; margin-bottom:16px; border-left:3px solid var(--blue);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
+              <div>
+                <strong style="color:var(--blue);">${escapeHtml(markets)}</strong>
+                &nbsp;·&nbsp; ${escapeHtml(c.topic_category)}
+                &nbsp;·&nbsp; <strong style="color:var(--green);">BT Fit ${Number(c.avg_bt_relevance_score || 8.5).toFixed(1)}/10</strong>
+                &nbsp;·&nbsp; ${storyCount} stories
               </div>
-              <span style="font-size:0.78rem; color:var(--muted);">🕒 Latest update: ${escapeHtml((c.latest_pub_date || '').slice(0, 16).replace('T', ' '))} UTC</span>
+              <span>🕒 ${escapeHtml((c.latest_pub_date || '').slice(0, 16).replace('T', ' '))} UTC</span>
             </div>
-            <div class="headline" style="cursor:default; text-decoration:none;">
+            <div class="headline" style="cursor:default; text-decoration:none; font-size:1.18rem; margin:4px 0 8px;">
               ${escapeHtml(c.cluster_title)}
             </div>
-            <div class="why-box" id="overview-${escapeHtml(c.cluster_id)}">
-              <strong>Cluster Overview:</strong> ${escapeHtml(cleanDisplayText(c.why_cluster_matters))}
+            <div id="overview-${escapeHtml(c.cluster_id)}" style="font-size:0.9rem; color:#334155; line-height:1.55; margin-bottom:8px;">
+              ${escapeHtml(cleanDisplayText(c.why_cluster_matters))}
             </div>
-            <div class="bt-check-box">
-              <strong>🇸🇬 Business Times Coverage Check:</strong> ${escapeHtml(cleanDisplayText(c.bt_prior_coverage))}
+            <div style="font-size:0.8rem; color:var(--blue); margin-bottom:12px;">
+              <strong>🇸🇬 BT Check:</strong> ${escapeHtml(cleanDisplayText(c.bt_prior_coverage))}
             </div>
-            <div class="member-list">
-              ${membersHtml}
+            <div class="member-list" style="margin-top:4px;">
+              ${primaryMembersHtml}
+              ${extraMembersHtml ? `
+                <div id="extra-members-${escapeHtml(c.cluster_id)}" class="hidden">${extraMembersHtml}</div>
+                <div style="margin-top:6px;">
+                  <a id="toggle-members-${escapeHtml(c.cluster_id)}" href="javascript:void(0)" onclick="toggleExtraMembers('${escapeHtml(c.cluster_id)}', ${storyCount})" style="font-size:0.78rem; color:var(--blue); font-weight:600; text-decoration:none;">
+                    Show all ${storyCount} connected stories ▾
+                  </a>
+                </div>
+              ` : ''}
             </div>
-            <div class="card-actions">
-              <button class="btn btn-gold" onclick="openPitchComposer('${escapeHtml(c.cluster_id)}')">
-                ✉️ Draft Cross-Border Pitch Email for This Topic
+            <div class="card-actions" style="margin-top:14px;">
+              <button class="btn btn-gold" style="border-radius:9999px; padding:7px 16px; font-size:0.82rem;" onclick="openPitchComposer('${escapeHtml(c.cluster_id)}')">
+                ✉️ Draft Cross-Border Pitch Email
               </button>
             </div>
           </div>
@@ -1107,7 +1190,7 @@
         if (cachedCluster) cachedCluster.why_cluster_matters = p.news_summary;
         const overviewEl = document.getElementById(`overview-${clusterId}`);
         if (overviewEl) {
-          overviewEl.innerHTML = `<strong>Cluster Overview:</strong> ${escapeHtml(p.news_summary)}`;
+          overviewEl.textContent = p.news_summary;
         }
       }
       const allClusterStories = [p.lead_article, ...(p.related_articles_used || [])].filter(Boolean);
@@ -1430,7 +1513,119 @@
       window.location.href = '/';
     }
 
-    loadRadar();
+    const TOUR_STEPS = [
+      {
+        selector: '#refreshBtn',
+        title: 'Check for Latest Stories',
+        desc: 'Click here anytime to fetch fresh headlines from all monitored ASEAN outlets and Reuters Wires on demand.'
+      },
+      {
+        selector: '.tabs',
+        title: 'Switch Between 3 Views',
+        desc: 'Browse 2+ market Cross-Border Story Topics, scan All Regional Stories, or suggest and manage feeds in Manage News Sources.'
+      },
+      {
+        selector: '#tab-clusters .filter-bar',
+        title: 'Filter by Market, Beat & Priority',
+        desc: 'Narrow topics by ASEAN market (VN, MY, ID, PH, TH), beat, BT Relevance (6+ or 8+), or search any company or policy.'
+      },
+      {
+        selector: '#morningSubscribeEmail',
+        title: 'Subscribe to Scheduled Email Briefs',
+        desc: 'Pick 8:00 AM, 11:00 AM, 2:00 PM, or 5:00 PM SGT and click Subscribe to request scheduled topic digests in your inbox.'
+      },
+      {
+        selector: '#clustersContainer',
+        title: 'Key Points, BT Coverage & Pitch Email',
+        desc: 'Click any story headline for translated English key points, check whether BT has covered it, or click Draft Cross-Border Pitch Email.'
+      },
+      {
+        selector: '#clustersContainer .member-item a[target="_blank"]',
+        title: 'Read Full Original Story (Local Language)',
+        desc: 'Click "Read Full Original Story" next to any headline to open the original local-language article directly on the publisher’s website.'
+      }
+    ];
+
+    let currentTourIdx = 0;
+    let activeTourEl = null;
+
+    function clearTourHighlight() {
+      if (activeTourEl) {
+        activeTourEl.classList.remove('tour-highlight');
+        activeTourEl = null;
+      }
+    }
+
+    function positionTourPopover(targetEl) {
+      const pop = document.getElementById('tourPopover');
+      const rect = targetEl.getBoundingClientRect();
+      const popW = Math.min(360, window.innerWidth - 24);
+      const popH = pop.offsetHeight || 190;
+      let top = rect.bottom + 12;
+      if (top + popH > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - popH - 12);
+      }
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 12) {
+        left = Math.max(12, window.innerWidth - popW - 12);
+      }
+      pop.style.top = `${Math.max(12, top)}px`;
+      pop.style.left = `${Math.max(12, left)}px`;
+    }
+
+    function renderTourStep() {
+      clearTourHighlight();
+      const step = TOUR_STEPS[currentTourIdx];
+      const targetEl = document.querySelector(step.selector);
+      if (!targetEl) {
+        endDashboardTour();
+        return;
+      }
+      activeTourEl = targetEl;
+      targetEl.classList.add('tour-highlight');
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      document.getElementById('tourStepBadge').textContent = `Step ${currentTourIdx + 1} of ${TOUR_STEPS.length}`;
+      document.getElementById('tourTitle').textContent = step.title;
+      document.getElementById('tourDesc').textContent = step.desc;
+      document.getElementById('tourPrevBtn').style.display = currentTourIdx === 0 ? 'none' : 'inline-flex';
+      document.getElementById('tourNextBtn').textContent = currentTourIdx === TOUR_STEPS.length - 1 ? 'Done ✓' : 'Next →';
+
+      document.getElementById('tourBackdrop').classList.add('open');
+      document.getElementById('tourPopover').classList.add('open');
+      setTimeout(() => positionTourPopover(targetEl), 120);
+    }
+
+    function startDashboardTour(manual = false) {
+      if (!manual && localStorage.getItem('asean_radar_tour_seen_v1') === '1') return;
+      currentTourIdx = 0;
+      renderTourStep();
+    }
+
+    function nextTourStep() {
+      if (currentTourIdx >= TOUR_STEPS.length - 1) {
+        endDashboardTour();
+        return;
+      }
+      currentTourIdx += 1;
+      renderTourStep();
+    }
+
+    function prevTourStep() {
+      if (currentTourIdx > 0) {
+        currentTourIdx -= 1;
+        renderTourStep();
+      }
+    }
+
+    function endDashboardTour() {
+      clearTourHighlight();
+      document.getElementById('tourBackdrop').classList.remove('open');
+      document.getElementById('tourPopover').classList.remove('open');
+      localStorage.setItem('asean_radar_tour_seen_v1', '1');
+    }
+
+    loadRadar().then(() => startDashboardTour(false));
     loadUsageAlerts();
   </script>
 </body>

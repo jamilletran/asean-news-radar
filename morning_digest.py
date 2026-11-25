@@ -106,18 +106,20 @@ def make_unsubscribe_url(
     return f"{base}/api/morning-brief/unsubscribe?{qs}"
 
 
-def select_digest_topics(limit: int = 7, max_age_hours: int = 24) -> List[dict]:
+def select_digest_topics(limit: int = 7, max_age_hours: int = 24, slot_label: str = "08:00 SGT") -> List[dict]:
     """
-    Return the top `limit` (7) cross-border clusters from the last `max_age_hours` (24h)
-    with BT Relevance >= 6.0, matching the Cross-Border tab order (`latest_pub_date`, `combined_rank_score` descending).
+    - For `08:00 SGT`: return top `limit` (7) highest-scoring cross-border clusters from the past 24h (`BT >= 6.0`).
+    - For `11:00 SGT`, `14:00 SGT`, `17:00 SGT`: return `limit` (7) latest intraday clusters with `BT > 8.0` (`>= 8.0`), newest first.
     """
     data = load_radar_data(country_filter="ALL", category_filter="ALL", min_score=0.0, search_query="")
     all_clusters = data.get("clusters") or []
     cutoff_utc = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
+    is_morning = slot_label == "08:00 SGT"
+    min_bt = 6.0 if is_morning else 8.0
 
-    recent_6_plus: List[dict] = []
+    filtered: List[dict] = []
     for c in all_clusters:
-        if float(c.get("avg_bt_relevance_score") or 0.0) < 6.0:
+        if float(c.get("avg_bt_relevance_score") or 0.0) < min_bt:
             continue
         pub_raw = (c.get("latest_pub_date") or "").strip()
         if not pub_raw:
@@ -129,17 +131,28 @@ def select_digest_topics(limit: int = 7, max_age_hours: int = 24) -> List[dict]:
         except Exception:
             continue
         if pub_dt >= cutoff_utc:
-            recent_6_plus.append(c)
+            filtered.append(c)
 
-    # Match the exact sort order of the Cross-Border Story Topics tab: newest `latest_pub_date` first, then `combined_rank_score`
-    recent_6_plus.sort(
-        key=lambda c: (
-            c.get("latest_pub_date") or "",
-            float(c.get("combined_rank_score") or 0.0),
-        ),
-        reverse=True,
-    )
-    return recent_6_plus[:limit]
+    if is_morning:
+        # 8am SGT: highest scoring in the past 24h
+        filtered.sort(
+            key=lambda c: (
+                float(c.get("combined_rank_score") or 0.0),
+                float(c.get("avg_bt_relevance_score") or 0.0),
+                c.get("latest_pub_date") or "",
+            ),
+            reverse=True,
+        )
+    else:
+        # 11am / 2pm / 5pm SGT: latest breaking developments (BT >= 8.0), newest first
+        filtered.sort(
+            key=lambda c: (
+                c.get("latest_pub_date") or "",
+                float(c.get("combined_rank_score") or 0.0),
+            ),
+            reverse=True,
+        )
+    return filtered[:limit]
 
 
 def _format_topic_text(idx: int, c: dict) -> str:
@@ -196,7 +209,12 @@ def build_digest_email(
 ) -> Tuple[str, str, str]:
     now_sgt = datetime.now(SGT_TZ)
     date_label = now_sgt.strftime("%d %b %Y")
-    top_clusters = select_digest_topics(limit=7, max_age_hours=24)
+    top_clusters = select_digest_topics(limit=7, max_age_hours=24, slot_label=slot_label)
+    section_title = (
+        "Latest Top Cross-Border Topics (Top Priority 6+)"
+        if slot_label == "08:00 SGT"
+        else "Latest Intraday Cross-Border Updates (Top Priority 8+)"
+    )
 
     subject = f"BT ASEAN News Radar Brief ({date_label} · {slot_label})"
     unsub_url = make_unsubscribe_url(recipient_email, slot_label, dashboard_url) if recipient_email else ""
@@ -214,7 +232,7 @@ def build_digest_email(
         f"Good day team,\n\n"
         f"Here is your {date_label} ({slot_label}) ASEAN Cross-Border News Radar briefing (last 24 hours).\n\n"
         f"====================================================\n"
-        f"LATEST TOP CROSS-BORDER TOPICS (TOP PRIORITY 6+)\n"
+        f"{section_title.upper()}\n"
         f"====================================================\n\n"
         + (
             "\n\n".join(_format_topic_text(i + 1, c) for i, c in enumerate(top_clusters))
@@ -236,7 +254,7 @@ def build_digest_email(
         f"<div style='font-size:13px;color:#cbd5e1;'>Briefing &middot; {html.escape(date_label)} &middot; {html.escape(slot_label)} (Last 24 Hours)</div>"
         f"</div>"
         f"<div style='padding:18px 4px;'>"
-        f"<h2 style='font-size:15px;color:#007bad;margin:0 0 12px;'>Latest Top Cross-Border Topics (Top Priority 6+)</h2>"
+        f"<h2 style='font-size:15px;color:#007bad;margin:0 0 12px;'>{html.escape(section_title)}</h2>"
         f"{topics_html}"
         f"<div style='text-align:center;margin-top:20px;'>"
         f"<a href='{html.escape(dashboard_url)}' style='display:inline-block;background:#fa9b22;color:#1a1a1a;font-weight:700;"

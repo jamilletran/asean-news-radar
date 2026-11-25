@@ -129,6 +129,24 @@ def build_six_part_prompt(batch_items: List[dict]) -> str:
     )
 
 
+ASEAN_CONTENT_RE = re.compile(
+    r"\b(?:asean|southeast asia|south-east asia|south east asia|"
+    r"indonesia|indonesian|jakarta|rupiah|ihsg|"
+    r"malaysia|malaysian|kuala lumpur|ringgit|klci|bursa malaysia|petronas|"
+    r"thailand|thai|bangkok|baht|boi|"
+    r"vietnam|vietnamese|hanoi|ho chi minh|hcmc|dong|vn-index|"
+    r"philippines|philippine|filipino|manila|peso|psei|"
+    r"singapore|singaporean|mas|temasek|sgx|"
+    r"myanmar|cambodia|laos|brunei)\b",
+    re.I,
+)
+
+
+def mentions_asean_in_text(text: str) -> bool:
+    """Return True only when the story/cluster text itself involves at least one ASEAN country/market."""
+    return bool(ASEAN_CONTENT_RE.search(text or ""))
+
+
 def score_batch_gemini(batch_items: List[dict], api_key: str) -> Dict[str, dict]:
     """Call Gemini Flash API with temperature=0.0 and parse structured JSON scores."""
     compact_items = [
@@ -480,6 +498,10 @@ def score_articles(
             # Clamp scores to [0.0, 10.0] and validate category
             cb_score = max(0.0, min(10.0, float(res.get("cross_border_score", 0.0))))
             bt_score = max(0.0, min(10.0, float(res.get("bt_relevance_score", 0.0))))
+            story_text = f"{item.get('title_en') or item.get('title', '')} {item.get('summary_en') or item.get('summary', '')}"
+            if not mentions_asean_in_text(story_text):
+                cb_score = min(cb_score, 6.5)
+                bt_score = min(bt_score, 6.5)
             affected = res.get("affected_countries") or [item["country"]]
             category = res.get("ai_topic_category") or "Local / Domestic Only"
             if category not in ALLOWED_CATEGORIES:
@@ -1213,6 +1235,11 @@ def build_cross_border_clusters(
         if len(named_asean_in_text) <= 1 and not any(k in cluster_blob for k in regional_or_intl_kw):
             avg_cb = min(avg_cb, 4.2)
             avg_bt = min(avg_bt, 4.5)
+
+        # Stories/clusters only involving countries outside of ASEAN must score below 7
+        if not mentions_asean_in_text(cluster_blob):
+            avg_cb = min(avg_cb, 6.5)
+            avg_bt = min(avg_bt, 6.5)
 
         combined_rank = round(avg_cb * 0.55 + avg_bt * 0.45 + pair_sim * 2.0, 2)
 
