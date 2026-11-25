@@ -750,9 +750,9 @@ def build_synthesized_cluster_header(
         base_headline = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", base_headline, flags=re.I).strip(" ,;:-")
         if len(base_headline) > 90:
             cut = base_headline[:90].rsplit(" ", 1)[0].rstrip(" ,;:-")
-            # Prefer breaking at a clean comma clause if the main clause is substantial (>= 38 chars)
-            if "," in cut and len(cut.rsplit(",", 1)[0].strip()) >= 38:
-                cut = cut.rsplit(",", 1)[0].strip()
+            # Prefer breaking at a clean comma clause (", " — never inside numbers like "27,000")
+            if ", " in cut and len(cut.rsplit(", ", 1)[0].strip()) >= 38:
+                cut = cut.rsplit(", ", 1)[0].strip()
             # Never end a truncated headline on a dangling preposition/conjunction/article
             while True:
                 nc = re.sub(
@@ -782,6 +782,12 @@ def build_synthesized_cluster_header(
         )
         for m in member_arts_sorted[:4]:
             raw_s = re.sub(r"\s+", " ", (m.get("summary_en") or m.get("summary") or "").strip())
+            raw_s = re.sub(
+                r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:|Continue reading\b|The post\b.*?\bappeared first on\b).*$",
+                "",
+                raw_s,
+                flags=re.I,
+            ).strip()
             # Skip RSS snippets that were truncated mid-sentence with [...] or […]
             if re.search(r"(?:\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…)\s*$", raw_s):
                 raw_s = re.sub(r"[^.!?]*(?:\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…)\s*$", "", raw_s).strip()
@@ -922,9 +928,15 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
             upd = by_id.get(c["cluster_id"])
             if upd and upd.get("topic_title"):
                 markets_badge = " • ".join(c["countries"])
-                c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
+                clean_tt = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", upd["topic_title"].strip(), flags=re.I).strip(" ,;:-")
+                c["cluster_title"] = f"[{markets_badge}] {clean_tt}"
                 if upd.get("overview"):
-                    cand_ov = upd["overview"].strip()
+                    cand_ov = re.sub(
+                        r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:).*$",
+                        "",
+                        upd["overview"].strip(),
+                        flags=re.I,
+                    ).strip()
                     source_blob = " ".join(
                         f"{m.get('title_en') or m.get('title', '')} {m.get('summary_en') or m.get('summary', '')}"
                         for m in c["members"]
@@ -975,9 +987,15 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
             upd = by_id.get(c["cluster_id"])
             if upd and upd.get("topic_title"):
                 markets_badge = " • ".join(c["countries"])
-                c["cluster_title"] = f"[{markets_badge}] {upd['topic_title'].strip()}"
+                clean_tt = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", upd["topic_title"].strip(), flags=re.I).strip(" ,;:-")
+                c["cluster_title"] = f"[{markets_badge}] {clean_tt}"
                 if upd.get("overview"):
-                    cand_ov = upd["overview"].strip()
+                    cand_ov = re.sub(
+                        r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:).*$",
+                        "",
+                        upd["overview"].strip(),
+                        flags=re.I,
+                    ).strip()
                     source_blob = " ".join(
                         f"{m.get('title_en') or m.get('title', '')} {m.get('summary_en') or m.get('summary', '')}"
                         for m in c["members"]
