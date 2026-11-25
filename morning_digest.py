@@ -106,10 +106,10 @@ def make_unsubscribe_url(
     return f"{base}/api/morning-brief/unsubscribe?{qs}"
 
 
-def select_digest_topics(limit: int = 5, max_age_hours: int = 24) -> List[dict]:
+def select_digest_topics(limit: int = 7, max_age_hours: int = 24) -> List[dict]:
     """
-    Return the top `limit` (5) cross-border clusters from the last `max_age_hours` (24h)
-    with BT Relevance >= 6.0, ranked in descending order of priority (`combined_rank_score` / `avg_bt_relevance_score`).
+    Return the top `limit` (7) cross-border clusters from the last `max_age_hours` (24h)
+    with BT Relevance >= 6.0, matching the Cross-Border tab order (`latest_pub_date`, `combined_rank_score` descending).
     """
     data = load_radar_data(country_filter="ALL", category_filter="ALL", min_score=0.0, search_query="")
     all_clusters = data.get("clusters") or []
@@ -196,7 +196,7 @@ def build_digest_email(
 ) -> Tuple[str, str, str]:
     now_sgt = datetime.now(SGT_TZ)
     date_label = now_sgt.strftime("%d %b %Y")
-    top_clusters = select_digest_topics(limit=5, max_age_hours=24)
+    top_clusters = select_digest_topics(limit=7, max_age_hours=24)
 
     subject = f"BT ASEAN News Radar Brief ({date_label} · {slot_label})"
     unsub_url = make_unsubscribe_url(recipient_email, slot_label, dashboard_url) if recipient_email else ""
