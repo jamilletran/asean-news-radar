@@ -183,9 +183,15 @@
     </section>
 
     <div class="cta-row">
+      {% if public_access %}
+      <button class="btn-pill" type="button" onclick="window.location.href='/dashboard'">
+        Explore the Live Dashboard →
+      </button>
+      {% else %}
       <button class="btn-pill" type="button" onclick="window.location.href='/login'">
         Explore more — Sign in with SPH email →
       </button>
+      {% endif %}
     </div>
   </main>
 </body>

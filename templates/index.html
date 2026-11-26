@@ -1793,18 +1793,19 @@
     function positionTourPopover(targetEl) {
       const pop = document.getElementById('tourPopover');
       const rect = targetEl.getBoundingClientRect();
-      const popW = Math.min(360, window.innerWidth - 24);
-      const popH = pop.offsetHeight || 190;
-      let top = rect.bottom + 12;
-      if (top + popH > window.innerHeight - 12) {
-        top = Math.max(12, rect.top - popH - 12);
+      const popW = pop.offsetWidth || Math.min(360, window.innerWidth - 24);
+      const popH = pop.offsetHeight || 210;
+      let top;
+      if (rect.bottom + 12 + popH <= window.innerHeight - 12) {
+        top = rect.bottom + 12;
+      } else if (rect.top - 12 - popH >= 12) {
+        top = rect.top - popH - 12;
+      } else {
+        top = Math.min(Math.max(12, rect.top + 16), Math.max(12, window.innerHeight - popH - 12));
       }
-      let left = rect.left;
-      if (left + popW > window.innerWidth - 12) {
-        left = Math.max(12, window.innerWidth - popW - 12);
-      }
-      pop.style.top = `${Math.max(12, top)}px`;
-      pop.style.left = `${Math.max(12, left)}px`;
+      const left = Math.min(Math.max(12, rect.left), Math.max(12, window.innerWidth - popW - 12));
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
     }
 
     function renderTourStep() {
@@ -1817,7 +1818,7 @@
       }
       activeTourEl = targetEl;
       targetEl.classList.add('tour-highlight');
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
 
       document.getElementById('tourStepBadge').textContent = `Step ${currentTourIdx + 1} of ${TOUR_STEPS.length}`;
       document.getElementById('tourTitle').textContent = step.title;
@@ -1827,7 +1828,7 @@
 
       document.getElementById('tourBackdrop').classList.add('open');
       document.getElementById('tourPopover').classList.add('open');
-      setTimeout(() => positionTourPopover(targetEl), 120);
+      requestAnimationFrame(() => positionTourPopover(targetEl));
     }
 
     function startDashboardTour(manual = false) {

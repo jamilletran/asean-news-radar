@@ -161,7 +161,7 @@ def enforce_sph_login():
     if path.startswith("/api/"):
         return jsonify({"ok": False, "error": "Authentication required. Please sign in with your @sph.com.sg email."}), 401
     if path == "/":
-        return render_template("landing.html", top_clusters=_get_landing_top_clusters(3))
+        return render_template("landing.html", top_clusters=_get_landing_top_clusters(3), public_access=False)
     return render_template("login.html")
 
 
@@ -596,6 +596,13 @@ def api_unsubscribe_morning_brief():
 
 @app.route("/")
 def index():
+    if TEMPORARY_PUBLIC_ACCESS and not _get_authenticated_email():
+        return render_template("landing.html", top_clusters=_get_landing_top_clusters(3), public_access=True)
+    return render_template("index.html", user_email=_get_authenticated_email() or "")
+
+
+@app.route("/dashboard")
+def dashboard():
     return render_template("index.html", user_email=_get_authenticated_email() or "")
 
 
