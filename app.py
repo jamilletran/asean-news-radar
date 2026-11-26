@@ -144,9 +144,15 @@ def _get_landing_top_clusters(limit: int = 3) -> List[dict]:
         return []
 
 
+# Temporary public access mode: set to False to restore @sph.com.sg email sign-in gate
+TEMPORARY_PUBLIC_ACCESS = True
+
+
 @app.before_request
 def enforce_sph_login():
     """Show public landing screen on `/` until signed in, and require `@sph.com.sg` login for workspace & APIs."""
+    if TEMPORARY_PUBLIC_ACCESS:
+        return None
     path = request.path or "/"
     if path in AUTH_PUBLIC_PATHS or path.startswith("/static/"):
         return None

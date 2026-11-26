@@ -1734,14 +1734,14 @@
 
     const TOUR_STEPS = [
       {
-        selector: '#refreshBtn',
-        title: 'Check for Latest Stories',
-        desc: 'Click here anytime to fetch fresh headlines from all monitored ASEAN outlets and Reuters Wires on demand.'
+        selector: '#statsBar .kpi-grid-8',
+        title: 'Articles Monitored Across Markets',
+        desc: 'See total monitored and cross-border articles across Vietnam, Malaysia, Indonesia, Philippines, Thailand, and BT Desk — and spot if any market has too few news sources so you can add more in Manage News Sources.'
       },
       {
-        selector: '.tabs',
-        title: 'Switch Between 3 Views',
-        desc: 'Browse 2+ market Cross-Border Story Topics, scan All Regional Stories, or suggest and manage feeds in Manage News Sources.'
+        selector: '.tab-btn[data-tab="clusters"]',
+        title: 'Cross-Border Story Topics',
+        desc: 'Start here to browse story topics spanning 2+ ASEAN markets, ranked by Business Times relevance and cross-border impact.'
       },
       {
         selector: '#tab-clusters .filter-bar',
@@ -1749,19 +1749,34 @@
         desc: 'Narrow topics by ASEAN market (VN, MY, ID, PH, TH), beat, BT Relevance (6+ or 8+), or search any company or policy.'
       },
       {
+        selector: '#clustersContainer .member-list',
+        title: 'Cluster Articles, Key Points & Full Story',
+        desc: 'Each topic groups related articles across ASEAN. Click any headline or "Key Points" for an English summary, or click "Read Full Original Story" to open the original local-language article on the publisher’s site.'
+      },
+      {
+        selector: '#clustersContainer .cluster-card .btn-gold',
+        title: 'Draft Cross-Border Pitch Email',
+        desc: 'Click "Draft Cross-Border Pitch Email" on any cluster to generate a ready-to-send BT story pitch with regional angles and source links.'
+      },
+      {
+        selector: '.tab-btn[data-tab="feed"]',
+        title: 'Monitor All Stories in Your Market',
+        desc: 'Switch to the "All Regional Stories" tab to browse and filter every individual story tracked across Vietnam, Malaysia, Indonesia, Philippines, Thailand, and Singapore.'
+      },
+      {
+        selector: '.tab-btn[data-tab="feeds-admin"]',
+        title: 'Manage News Sources',
+        desc: 'Open "Manage News Sources" to view all monitored outlets or add and edit regional RSS feeds.'
+      },
+      {
+        selector: '#refreshBtn',
+        title: 'Check for Latest Stories',
+        desc: 'Click here anytime to fetch fresh headlines from all monitored ASEAN outlets and Reuters Wires on demand.'
+      },
+      {
         selector: '#morningSubscribeEmail',
         title: 'Subscribe to Scheduled Email Briefs',
         desc: 'Pick 8:00 AM, 11:00 AM, 2:00 PM, or 5:00 PM SGT and click Subscribe to request scheduled topic digests in your inbox.'
-      },
-      {
-        selector: '#clustersContainer',
-        title: 'Key Points, BT Coverage & Pitch Email',
-        desc: 'Click any story headline for translated English key points, check whether BT has covered it, or click Draft Cross-Border Pitch Email.'
-      },
-      {
-        selector: '#clustersContainer .member-item a[target="_blank"]',
-        title: 'Read Full Original Story (Local Language)',
-        desc: 'Click "Read Full Original Story" next to any headline to open the original local-language article directly on the publisher’s website.'
       }
     ];
 
@@ -1817,6 +1832,10 @@
 
     function startDashboardTour(manual = false) {
       if (!manual && localStorage.getItem('asean_radar_tour_seen_v1') === '1') return;
+      const clustersTabBtn = document.querySelector('.tab-btn[data-tab="clusters"]');
+      if (clustersTabBtn && !clustersTabBtn.classList.contains('active')) {
+        switchTab('clusters', clustersTabBtn);
+      }
       currentTourIdx = 0;
       renderTourStep();
     }
