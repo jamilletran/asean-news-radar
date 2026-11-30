@@ -556,7 +556,7 @@
         border-bottom: none;
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
         box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.22);
       }
@@ -800,6 +800,55 @@
     </div>
   </div>
 
+  <!-- MANAGE NEWS SOURCES — collapsible panel below stats bar -->
+  <div id="feedsAdminPanel" style="background:#fff; border-top:1px solid #e5eef5; border-bottom:1px solid #e5eef5; padding:0 28px;">
+    <button id="feedsAdminToggleBtn" class="feeds-admin-toggle" style="margin:10px 0;" onclick="toggleFeedsAdmin()">
+      ⚙️ Manage News Sources <span id="feedsAdminChevron">▾</span>
+    </button>
+    <div id="feedsAdminContent" style="display:none; padding-bottom:16px;">
+      <div class="story-card" style="margin-bottom:20px;">
+        <h3 style="margin-bottom:10px; color:var(--bt-navy);">➕ Add a New News Website Feed</h3>
+        <div class="filter-bar" style="margin-bottom:0; border:none; padding:0;">
+          <input type="text" id="newFeedName" placeholder="News Outlet Name (e.g. Bangkok Post Business)" />
+          <input type="text" id="newFeedUrl" placeholder="RSS Feed Link (https://...)" />
+          <select id="newFeedCountry">
+            <option value="VN">🇻🇳 Vietnam</option>
+            <option value="MY">🇲🇾 Malaysia</option>
+            <option value="ID">🇮🇩 Indonesia</option>
+            <option value="PH">🇵🇭 Philippines</option>
+            <option value="SG">🇸🇬 Singapore</option>
+            <option value="TH">🇹🇭 Thailand</option>
+          </select>
+          <select id="newFeedLang">
+            <option value="vi">Vietnamese</option>
+            <option value="ms">Bahasa Malaysia</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="th">Thai</option>
+            <option value="en">English</option>
+          </select>
+          <button class="btn btn-gold" onclick="submitNewFeed()">Add News Source</button>
+        </div>
+        <div id="feedAddStatus" style="margin-top:8px; font-size:0.85rem; color:var(--green);"></div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="feed-table">
+          <thead>
+            <tr>
+              <th>Country</th>
+              <th>Language</th>
+              <th>News Outlet</th>
+              <th>Beat / Section</th>
+              <th>Feed Address</th>
+              <th style="width:130px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="feedsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div id="budgetAlertBanner" class="hidden" style="background:#fef2f2; border-bottom:1px solid #fecaca; color:#991b1b; padding:10px 28px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:0.88rem;">
     <div id="budgetAlertBannerText"></div>
     <button class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem; border-color:#f87171; color:#991b1b;" onclick="openUsageModal()">View Usage & Limits</button>
@@ -809,7 +858,6 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="clusters" onclick="switchTab('clusters', this)">🌏 Cross-Border Story Topics</button>
       <button class="tab-btn" data-tab="feed" onclick="switchTab('feed', this)">📰 All Regional Stories</button>
-      <button class="tab-btn" data-tab="feeds-admin" onclick="switchTab('feeds-admin', this)">⚙️ Manage News Sources</button>
     </div>
 
     <!-- TAB 1: CROSS-BORDER STORY TOPICS -->
@@ -893,49 +941,6 @@
       <div id="articlesContainer">Loading regional stories...</div>
     </div>
 
-    <!-- TAB 3: RSS FEED ADMIN -->
-    <div id="tab-feeds-admin" class="hidden">
-      <div class="story-card" style="margin-bottom:20px;">
-        <h3 style="margin-bottom:10px; color:var(--bt-navy);">➕ Add a New News Website Feed</h3>
-        <div class="filter-bar" style="margin-bottom:0; border:none; padding:0;">
-          <input type="text" id="newFeedName" placeholder="News Outlet Name (e.g. Bangkok Post Business)" />
-          <input type="text" id="newFeedUrl" placeholder="RSS Feed Link (https://...)" />
-          <select id="newFeedCountry">
-            <option value="VN">🇻🇳 Vietnam</option>
-            <option value="MY">🇲🇾 Malaysia</option>
-            <option value="ID">🇮🇩 Indonesia</option>
-            <option value="PH">🇵🇭 Philippines</option>
-            <option value="SG">🇸🇬 Singapore</option>
-            <option value="TH">🇹🇭 Thailand</option>
-          </select>
-          <select id="newFeedLang">
-            <option value="vi">Vietnamese</option>
-            <option value="ms">Bahasa Malaysia</option>
-            <option value="id">Bahasa Indonesia</option>
-            <option value="th">Thai</option>
-            <option value="en">English</option>
-          </select>
-          <button class="btn btn-gold" onclick="submitNewFeed()">Add News Source</button>
-        </div>
-        <div id="feedAddStatus" style="margin-top:8px; font-size:0.85rem; color:var(--green);"></div>
-      </div>
-
-      <div class="table-responsive">
-        <table class="feed-table">
-          <thead>
-            <tr>
-              <th>Country</th>
-              <th>Language</th>
-              <th>News Outlet</th>
-              <th>Beat / Section</th>
-              <th>Feed Address</th>
-              <th style="width:130px;">Action</th>
-            </tr>
-          </thead>
-          <tbody id="feedsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
   </div>
 
   <!-- MODAL 1: FULL STORY READER -->
@@ -997,7 +1002,20 @@
       btn.classList.add('active');
       document.getElementById('tab-clusters').classList.toggle('hidden', tabName !== 'clusters');
       document.getElementById('tab-feed').classList.toggle('hidden', tabName !== 'feed');
-      document.getElementById('tab-feeds-admin').classList.toggle('hidden', tabName !== 'feeds-admin');
+    }
+
+    function toggleFeedsAdmin() {
+      const content = document.getElementById('feedsAdminContent');
+      const btn = document.getElementById('feedsAdminToggleBtn');
+      const chevron = document.getElementById('feedsAdminChevron');
+      const isOpen = content.style.display !== 'none';
+      content.style.display = isOpen ? 'none' : 'block';
+      btn.classList.toggle('open', !isOpen);
+      chevron.textContent = isOpen ? '▾' : '▴';
+      if (!isOpen) {
+        // Load feeds table when first opened
+        loadFeedsTable();
+      }
     }
 
     function closeModal(id) {
@@ -1814,9 +1832,9 @@
         desc: 'Switch to the "All Regional Stories" tab to browse and filter every individual story tracked across Vietnam, Malaysia, Indonesia, Philippines, Thailand, and Singapore.'
       },
       {
-        selector: '.tab-btn[data-tab="feeds-admin"]',
+        selector: '#feedsAdminToggleBtn',
         title: 'Manage News Sources',
-        desc: 'Open "Manage News Sources" to view all monitored outlets or add and edit regional RSS feeds.'
+        desc: 'Click "Manage News Sources" below the stats bar to view all monitored outlets or add and edit regional RSS feeds.'
       },
       {
         selector: '#refreshBtn',
