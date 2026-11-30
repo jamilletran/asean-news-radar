@@ -106,6 +106,42 @@ def make_unsubscribe_url(
     return f"{base}/api/morning-brief/unsubscribe?{qs}"
 
 
+def make_track_open_url(
+    email: str,
+    slot: str,
+    dashboard_url: str = "https://asean-news-radar.vercel.app/",
+) -> str:
+    base = dashboard_url.rstrip("/")
+    norm = email.strip().lower()
+    sig = sign_unsubscribe_token(norm, slot)
+    qs = urlencode({"email": norm, "slot": slot, "sig": sig})
+    return f"{base}/t/o?{qs}"
+
+
+def make_track_click_url(
+    target_url: str,
+    email: str,
+    slot: str,
+    label: str = "",
+    cluster_id: str = "",
+    dashboard_url: str = "https://asean-news-radar.vercel.app/",
+) -> str:
+    if not email or not target_url.startswith(("http://", "https://")):
+        return target_url
+    base = dashboard_url.rstrip("/")
+    norm = email.strip().lower()
+    sig = sign_unsubscribe_token(norm, slot)
+    qs = urlencode({
+        "u": target_url,
+        "email": norm,
+        "slot": slot,
+        "sig": sig,
+        "label": label[:80],
+        "cid": cluster_id[:64],
+    })
+    return f"{base}/t/c?{qs}"
+
+
 def select_digest_topics(limit: int = 7, max_age_hours: int = 24, slot_label: str = "08:00 SGT") -> List[dict]:
     """
     - For `08:00 SGT`: return top `limit` (7) highest-scoring cross-border clusters from the past 24h (`BT >= 6.0`).
@@ -174,18 +210,29 @@ def _format_topic_text(idx: int, c: dict) -> str:
     )
 
 
-def _format_topic_html(idx: int, c: dict) -> str:
+def _format_topic_html(
+    idx: int,
+    c: dict,
+    recipient_email: str = "",
+    slot_label: str = "08:00 SGT",
+    dashboard_url: str = "https://asean-news-radar.vercel.app/",
+) -> str:
     markets = html.escape(", ".join(c.get("countries_list") or []))
     score = float(c.get("avg_bt_relevance_score") or 0.0)
     outlets = len(c.get("members") or [])
     title = html.escape(c.get("cluster_title") or "Cross-Border Topic")
     overview = html.escape((c.get("why_cluster_matters") or "").strip())
     bt_check = html.escape((c.get("bt_prior_coverage") or "").strip())
+    cid = c.get("cluster_id") or ""
     links_html = "".join(
         f"<li style='margin:3px 0;font-size:13px;'>"
         f"<strong>[{html.escape(m.get('country', ''))}] {html.escape(m.get('source_name', ''))}:</strong> "
-        f"<a href='{html.escape(m.get('link', '#'))}' style='color:#007bad;text-decoration:underline;'>"
-        f"{html.escape(m.get('title_en') or m.get('title') or '')}</a></li>"
+        + "<a href='" + html.escape(make_track_click_url(
+            m.get('link', '#'), recipient_email, slot_label,
+            label=f"{m.get('country', '')}:{m.get('source_name', '')}",
+            cluster_id=cid, dashboard_url=dashboard_url
+        )) + "' style='color:#007bad;text-decoration:underline;'>"
+        + html.escape(m.get('title_en') or m.get('title') or '') + "</a></li>"
         for m in (c.get("members") or [])[:3]
     )
     return (
@@ -243,8 +290,29 @@ def build_digest_email(
     )
 
     topics_html = (
-        "".join(_format_topic_html(i + 1, c) for i, c in enumerate(top_clusters))
+        "".join(
+            _format_topic_html(
+                i + 1,
+                c,
+                recipient_email=recipient_email,
+                slot_label=slot_label,
+                dashboard_url=dashboard_url,
+            )
+            for i, c in enumerate(top_clusters)
+        )
         or "<p style='font-size:13px;color:#475569;'>No new Top Priority 6+ cross-border topics in the last 24 hours.</p>"
+    )
+    cta_target = dashboard_url.rstrip("/") + "/dashboard"
+    tracked_cta_url = (
+        make_track_click_url(cta_target, recipient_email, slot_label, label="cta_open_dashboard", dashboard_url=dashboard_url)
+        if recipient_email
+        else cta_target
+    )
+    open_pixel_html = (
+        f"<img src='{html.escape(make_track_open_url(recipient_email, slot_label, dashboard_url))}' "
+        f"width='1' height='1' alt='' style='display:block;width:1px;height:1px;border:0;' />"
+        if recipient_email
+        else ""
     )
     html_body = (
         f"<div style='font-family:Arial,sans-serif;max-width:680px;margin:0 auto;background:#f8fafc;padding:20px;color:#1e293b;'>"
@@ -257,9 +325,9 @@ def build_digest_email(
         f"<h2 style='font-size:15px;color:#007bad;margin:0 0 12px;'>{html.escape(section_title)}</h2>"
         f"{topics_html}"
         f"<div style='text-align:center;margin-top:20px;'>"
-        f"<a href='{html.escape(dashboard_url)}' style='display:inline-block;background:#fa9b22;color:#1a1a1a;font-weight:700;"
+        f"<a href='{html.escape(tracked_cta_url)}' style='display:inline-block;background:#fa9b22;color:#1a1a1a;font-weight:700;"
         f"text-decoration:none;padding:11px 24px;border-radius:9999px;font-size:14px;'>Explore More &mdash; Open Radar &amp; Draft Pitch &rarr;</a>"
-        f"</div>{unsub_html}</div></div>"
+        f"</div>{unsub_html}{open_pixel_html}</div></div>"
     )
     return subject, text_body, html_body
 

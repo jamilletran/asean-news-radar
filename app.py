@@ -102,6 +102,10 @@ AUTH_PUBLIC_PATHS = {
     "/api/auth/logout",
     "/api/auth/status",
     "/api/morning-brief/unsubscribe",
+    "/t/o",
+    "/t/c",
+    "/manifest.json",
+    "/sw.js",
     "/favicon.ico",
 }
 
@@ -592,6 +596,176 @@ def api_unsubscribe_morning_brief():
         "</div>",
         200,
     )
+
+
+_TRACKING_GIF = (
+    b"GIF89a\x01\x00\x01\x00\x80\x00\x00\xff\xff\xff\x00\x00\x00"
+    b"!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+)
+
+
+def _email_events_db_path() -> Path:
+    if os.getenv("VERCEL"):
+        return Path("/tmp/asean_email_events.db")
+    return Path(__file__).resolve().parent / "data" / "email_events.db"
+
+
+def _record_email_event(
+    event_type: str,
+    email: str,
+    slot: str,
+    label: str = "",
+    cluster_id: str = "",
+    target_url: str = "",
+) -> None:
+    ts = datetime.now(timezone.utc).isoformat()
+    db_path = _email_events_db_path()
+    try:
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(db_path))
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS email_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                email TEXT NOT NULL,
+                slot TEXT NOT NULL,
+                label TEXT,
+                cluster_id TEXT,
+                target_url TEXT
+            )
+            """
+        )
+        conn.execute(
+            "INSERT INTO email_events (created_at, event_type, email, slot, label, cluster_id, target_url) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (ts, event_type, email, slot, label, cluster_id, target_url),
+        )
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+    webhook_url = os.getenv("EMAIL_TRACKING_WEBHOOK_URL", "").strip()
+    if webhook_url:
+        try:
+            requests.post(
+                webhook_url,
+                json={
+                    "created_at": ts,
+                    "event_type": event_type,
+                    "email": email,
+                    "slot": slot,
+                    "label": label,
+                    "cluster_id": cluster_id,
+                    "target_url": target_url,
+                },
+                timeout=2,
+            )
+        except Exception:
+            pass
+
+
+@app.route("/t/o", methods=["GET"])
+def track_email_open():
+    email = (request.args.get("email") or "").strip().lower()
+    slot = (request.args.get("slot") or "").strip()
+    sig = (request.args.get("sig") or "").strip()
+    if email and slot and verify_unsubscribe_token(email, slot, sig):
+        _record_email_event("open", email, slot)
+    resp = app.response_class(_TRACKING_GIF, mimetype="image/gif")
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
+
+
+@app.route("/t/c", methods=["GET"])
+def track_email_click():
+    target_url = (request.args.get("u") or "").strip()
+    email = (request.args.get("email") or "").strip().lower()
+    slot = (request.args.get("slot") or "").strip()
+    sig = (request.args.get("sig") or "").strip()
+    label = (request.args.get("label") or "").strip()
+    cid = (request.args.get("cid") or "").strip()
+    if not target_url.startswith(("http://", "https://")):
+        target_url = "/dashboard"
+    if email and slot and verify_unsubscribe_token(email, slot, sig):
+        _record_email_event("click", email, slot, label=label, cluster_id=cid, target_url=target_url)
+    return redirect(target_url, code=302)
+
+
+@app.route("/api/email-analytics", methods=["GET"])
+def api_email_analytics():
+    db_path = _email_events_db_path()
+    if not db_path.exists():
+        return jsonify({"ok": True, "by_subscriber": [], "top_links": [], "recent": []})
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    try:
+        by_sub = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT email,
+                       SUM(CASE WHEN event_type='open' THEN 1 ELSE 0 END) AS opens,
+                       SUM(CASE WHEN event_type='click' THEN 1 ELSE 0 END) AS clicks,
+                       MAX(created_at) AS last_activity
+                FROM email_events
+                GROUP BY email
+                ORDER BY clicks DESC, opens DESC
+                """
+            ).fetchall()
+        ]
+        top_links = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT label, target_url, cluster_id, COUNT(*) AS clicks
+                FROM email_events
+                WHERE event_type='click'
+                GROUP BY label, target_url, cluster_id
+                ORDER BY clicks DESC
+                LIMIT 25
+                """
+            ).fetchall()
+        ]
+        recent = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT created_at, event_type, email, slot, label, cluster_id, target_url "
+                "FROM email_events ORDER BY id DESC LIMIT 50"
+            ).fetchall()
+        ]
+        return jsonify({"ok": True, "by_subscriber": by_sub, "top_links": top_links, "recent": recent})
+    except Exception:
+        return jsonify({"ok": True, "by_subscriber": [], "top_links": [], "recent": []})
+    finally:
+        conn.close()
+
+
+@app.route("/manifest.json", methods=["GET"])
+def pwa_manifest():
+    return jsonify({
+        "name": "ASEAN Cross-Border News Radar",
+        "short_name": "ASEAN Radar",
+        "start_url": "/dashboard",
+        "display": "standalone",
+        "background_color": "#0F2D52",
+        "theme_color": "#0F2D52",
+        "icons": [
+            {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"},
+        ],
+    })
+
+
+@app.route("/sw.js", methods=["GET"])
+def pwa_sw():
+    js = (
+        "self.addEventListener('install', e => self.skipWaiting());\n"
+        "self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));\n"
+        "self.addEventListener('fetch', () => {});\n"
+    )
+    return app.response_class(js, mimetype="application/javascript")
 
 
 @app.route("/")

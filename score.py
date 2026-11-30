@@ -845,10 +845,36 @@ def build_synthesized_cluster_header(
     return f"[{markets_badge}] {topic_name}", explanation
 
 
+def _ensure_complete_overview(text: str) -> str:
+    """Strip trailing ellipsis or dangling incomplete clauses so cluster overviews always end cleanly."""
+    clean = re.sub(
+        r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:).*$",
+        "",
+        (text or "").strip(),
+        flags=re.I,
+    ).strip()
+    if not clean:
+        return ""
+    if clean.endswith(("...", "…")):
+        clean = clean.rstrip(".… ").strip()
+        last_end = max(clean.rfind("."), clean.rfind("!"), clean.rfind("?"))
+        if last_end > 30:
+            clean = clean[: last_end + 1].strip()
+    if clean and clean[-1] not in ".!?":
+        last_end = max(clean.rfind("."), clean.rfind("!"), clean.rfind("?"))
+        if last_end > 40:
+            clean = clean[: last_end + 1].strip()
+        else:
+            clean += "."
+    return clean
+
+
 def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
     """
     Use Groq (when GROQ_API_KEY is set) or Gemini Flash to synthesize crisp,
-    newspaper-style umbrella topic names and 1-sentence overviews covering ALL stories in each cluster.
+    newspaper-style umbrella topic names and complete 2-3 sentence overviews
+    (Sentence 1 = root news; Sentences 2-3 = cross-publication arguments/angles)
+    across ALL clusters in chunks.
     """
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key.startswith("your_"):
@@ -857,56 +883,66 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
     if (not groq_key and not api_key) or not clusters:
         return
 
-    payload = [
-        {
-            "cluster_id": c["cluster_id"],
-            "markets": c["countries"],
-            "stories": [
-                {
-                    "pub_date": (m.get("pub_date") or "")[:16],
-                    "headline": m.get("title_en") or m.get("title"),
-                    "summary": (m.get("summary_en") or m.get("summary") or "")[:300],
-                }
-                for m in c["members"][:5]
-            ],
-        }
-        for c in clusters[:30]
-    ]
-    prompt = (
+    def _build_chunk_payload(chunk: List[dict]) -> List[dict]:
+        return [
+            {
+                "cluster_id": c["cluster_id"],
+                "markets": c["countries"],
+                "stories": [
+                    {
+                        "country": m.get("country"),
+                        "source": m.get("source_name"),
+                        "pub_date": (m.get("pub_date") or "")[:16],
+                        "headline": m.get("title_en") or m.get("title"),
+                        "summary": (m.get("summary_en") or m.get("summary") or "")[:550],
+                    }
+                    for m in c["members"][:8]
+                ],
+            }
+            for c in chunk
+        ]
+
+    base_instructions = (
         "You are a Senior Editor at The Business Times (Singapore). "
-        "For each news cluster below, read ALL `stories` (`headline` + `summary`) in the cluster and write:\n"
-        "1. `topic_title`: A crisp, clear 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in `markets` "
+        "For each news cluster below, read ALL `stories` (`country`, `source`, `headline`, `summary`) in the cluster and write:\n"
+        "1. `topic_title`: A crisp, complete 6-12 word umbrella topic headline that accurately reflects ALL stories/countries in `markets` "
         "(when `markets` has 3+ countries, use 'Southeast Asia' or 'ASEAN' or name all of them — NEVER narrow the title to only 1-2 countries; for 2-country macro clusters like MY+TH Q3 GDP, name both countries; do NOT include country tags like [MY/VN] or outlet names).\n"
-        "2. `overview`: A 1-3 sentence factual news summary matching `topic_title` and the style of a Business Times NEWS SUMMARY:\n"
+        "2. `overview`: A complete 2-3 sentence factual news summary matching `topic_title` and the style of a Business Times NEWS SUMMARY:\n"
         "   - Sentence 1 MUST state the root news and core verified fact (what underlying policy, regulation, deal, or event happened — NEVER start with stock/market reactions or commentary).\n"
-        "   - Sentences 2-3 MUST summarize the key developments/impacts across the grouped articles (plain prose, no outlet names, no bullet points).\n"
+        "   - Sentences 2-3 MUST synthesize the additional arguments, country impacts, or discussion points raised across the grouped articles/publications (plain prose, no bullet points, complete sentences only — NEVER end with '...' or mid-clause).\n"
         "   - CONFLICT / RECENCY RULE: If stories in a cluster have different dates or conflicting directions (e.g., an earlier selloff vs. a newer rally), prioritize the NEWEST stories' `pub_date` and frame `topic_title` + Sentence 1 around the latest verified development and majority trend.\n"
-        "   - STRICT NO-HALLUCINATION RULE: State ONLY facts, numbers, dates, companies, officials, and countries explicitly written in `stories` (`headline` + `summary`). NEVER invent figures, percentages, dates, quotes, policy details, or background from memory. NEVER treat `markets` (publisher countries) as the event/investor country unless stated in `stories`. If `stories` are brief, keep `overview` to 1-2 strictly grounded sentences rather than guessing extra details.\n\n"
+        "   - STRICT NO-HALLUCINATION RULE: State ONLY facts, numbers, dates, companies, officials, and countries explicitly written in `stories`. NEVER invent figures, percentages, dates, quotes, or policy details from memory. NEVER treat `markets` (publisher countries) as the event/investor country unless stated in `stories`.\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
-        f"{json.dumps(payload, ensure_ascii=False)}"
     )
 
-    items = []
+    def _apply_updates(items_list: List[dict], target_clusters: List[dict]) -> set:
+        applied: set = set()
+        by_id = {it["cluster_id"]: it for it in items_list if isinstance(it, dict) and it.get("cluster_id")}
+        for c in target_clusters:
+            upd = by_id.get(c["cluster_id"])
+            if upd and upd.get("topic_title"):
+                markets_badge = " • ".join(c["countries"])
+                clean_tt = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", upd["topic_title"].strip(), flags=re.I).strip(" ,;:-")
+                c["cluster_title"] = f"[{markets_badge}] {clean_tt}"
+                if upd.get("overview"):
+                    cand_ov = _ensure_complete_overview(upd["overview"])
+                    source_blob = " ".join(
+                        f"{m.get('title_en') or m.get('title', '')} {m.get('summary_en') or m.get('summary', '')}"
+                        for m in c["members"]
+                    )
+                    source_nums = set(re.findall(r"\d+(?:\.\d+)?", source_blob))
+                    ov_nums = set(re.findall(r"\d+(?:\.\d+)?", cand_ov))
+                    if cand_ov and ov_nums.issubset(source_nums):
+                        c["why_cluster_matters"] = cand_ov
+                applied.add(c["cluster_id"])
+        return applied
+
+    polished_ids: set = set()
     if groq_key:
         all_items: List[dict] = []
         for start in range(0, len(clusters), 10):
             chunk = clusters[start : start + 10]
-            chunk_payload = [
-                {
-                    "cluster_id": c["cluster_id"],
-                    "markets": c["countries"],
-                    "stories": [
-                        {
-                            "pub_date": (m.get("pub_date") or "")[:16],
-                            "headline": m.get("title_en") or m.get("title"),
-                            "summary": (m.get("summary_en") or m.get("summary") or "")[:300],
-                        }
-                        for m in c["members"][:5]
-                    ],
-                }
-                for c in chunk
-            ]
-            chunk_prompt = prompt.rsplit("\n\n", 1)[0] + "\n\n" + json.dumps(chunk_payload, ensure_ascii=False)
+            chunk_prompt = base_instructions + json.dumps(_build_chunk_payload(chunk), ensure_ascii=False)
             for use_json_mode in (True, False):
                 req_json = {
                     "model": os.getenv("OPENAI_PITCH_MODEL", "openai/gpt-oss-120b"),
@@ -941,94 +977,48 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                 except Exception:
                     if not use_json_mode:
                         break
-        items = all_items
+        polished_ids.update(_apply_updates(all_items, clusters))
 
-    polished_ids: set = set()
-    if items:
-        by_id = {it["cluster_id"]: it for it in items if it.get("cluster_id")}
-        for c in clusters:
-            upd = by_id.get(c["cluster_id"])
-            if upd and upd.get("topic_title"):
-                markets_badge = " • ".join(c["countries"])
-                clean_tt = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", upd["topic_title"].strip(), flags=re.I).strip(" ,;:-")
-                c["cluster_title"] = f"[{markets_badge}] {clean_tt}"
-                if upd.get("overview"):
-                    cand_ov = re.sub(
-                        r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:).*$",
-                        "",
-                        upd["overview"].strip(),
-                        flags=re.I,
-                    ).strip()
-                    source_blob = " ".join(
-                        f"{m.get('title_en') or m.get('title', '')} {m.get('summary_en') or m.get('summary', '')}"
-                        for m in c["members"]
-                    )
-                    source_nums = set(re.findall(r"\d+(?:\.\d+)?", source_blob))
-                    ov_nums = set(re.findall(r"\d+(?:\.\d+)?", cand_ov))
-                    # Reject AI overview if it introduces unverified numbers/percentages/years absent from source stories
-                    if ov_nums.issubset(source_nums):
-                        c["why_cluster_matters"] = cand_ov
-                polished_ids.add(c["cluster_id"])
-        if len(polished_ids) >= len(clusters):
-            return
-
-    if not api_key:
+    remaining = [c for c in clusters if c["cluster_id"] not in polished_ids]
+    if not remaining or not api_key:
         return
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.0,
-            "responseMimeType": "application/json",
-            "thinkingConfig": {"thinkingBudget": 0},
-        },
-    }
-    resp = None
-    try:
-        resp = requests.post(
-            GEMINI_ENDPOINT,
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": api_key,
-                "User-Agent": USER_AGENT,
+
+    for start in range(0, len(remaining), 15):
+        chunk = remaining[start : start + 15]
+        chunk_prompt = base_instructions + json.dumps(_build_chunk_payload(chunk), ensure_ascii=False)
+        body = {
+            "contents": [{"parts": [{"text": chunk_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.0,
+                "responseMimeType": "application/json",
+                "thinkingConfig": {"thinkingBudget": 0},
             },
-            json=body,
-            timeout=18,
-        )
-        resp.raise_for_status()
-        record_gemini_response("cluster_label", resp=resp)
-        raw = (
-            resp.json()
-            .get("candidates", [{}])[0]
-            .get("content", {})
-            .get("parts", [{}])[0]
-            .get("text", "{}")
-        )
-        items = json.loads(raw).get("clusters", [])
-        by_id = {it["cluster_id"]: it for it in items if it.get("cluster_id")}
-        for c in clusters:
-            upd = by_id.get(c["cluster_id"])
-            if upd and upd.get("topic_title"):
-                markets_badge = " • ".join(c["countries"])
-                clean_tt = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", upd["topic_title"].strip(), flags=re.I).strip(" ,;:-")
-                c["cluster_title"] = f"[{markets_badge}] {clean_tt}"
-                if upd.get("overview"):
-                    cand_ov = re.sub(
-                        r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:).*$",
-                        "",
-                        upd["overview"].strip(),
-                        flags=re.I,
-                    ).strip()
-                    source_blob = " ".join(
-                        f"{m.get('title_en') or m.get('title', '')} {m.get('summary_en') or m.get('summary', '')}"
-                        for m in c["members"]
-                    )
-                    source_nums = set(re.findall(r"\d+(?:\.\d+)?", source_blob))
-                    ov_nums = set(re.findall(r"\d+(?:\.\d+)?", cand_ov))
-                    # Reject AI overview if it introduces unverified numbers/percentages/years absent from source stories
-                    if ov_nums.issubset(source_nums):
-                        c["why_cluster_matters"] = cand_ov
-    except Exception as exc:
-        record_gemini_response("cluster_label", resp=resp, error=exc)
+        }
+        resp = None
+        try:
+            resp = requests.post(
+                GEMINI_ENDPOINT,
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                    "User-Agent": USER_AGENT,
+                },
+                json=body,
+                timeout=25,
+            )
+            resp.raise_for_status()
+            record_gemini_response("cluster_label", resp=resp)
+            raw = (
+                resp.json()
+                .get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "{}")
+            )
+            items = json.loads(raw).get("clusters", [])
+            polished_ids.update(_apply_updates(items, chunk))
+        except Exception as exc:
+            record_gemini_response("cluster_label", resp=resp, error=exc)
 
 
 def build_cross_border_clusters(

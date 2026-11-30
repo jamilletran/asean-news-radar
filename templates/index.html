@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ASEAN Radar" />
+  <meta name="theme-color" content="#0F2D52" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
   <title>ASEAN Cross-Border News Radar — The Business Times</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -225,11 +231,31 @@
       border-color: #2dd4bf;
       box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
     }
-    .tab-btn[data-tab="feeds-admin"].active {
-      background: #d97706;
-      color: #ffffff;
-      border-color: #fbbf24;
-      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+    /* feeds-admin is now an inline collapsible panel, not a tab */
+    .feeds-admin-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .feeds-admin-toggle:hover { background: #e2e8f0; color: #1a1a1a; }
+    .feeds-admin-toggle.open { background: #d97706; color: #fff; border-color: #fbbf24; }
+    #feedsAdminPanel {
+      margin-bottom: 14px;
+    }
+    #feedsAdminContent {
+      margin-top: 10px;
+      border: 1px solid #fbbf24;
+      border-radius: 8px;
+      overflow: hidden;
     }
 
     .filter-bar {
@@ -496,33 +522,57 @@
         padding: 10px 14px;
       }
       .stats-bar {
-        padding: 10px 16px;
-        gap: 14px;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        padding: 12px 14px;
       }
-      .stats-bar::-webkit-scrollbar { display: none; }
+      .kpi-grid-8 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .kpi-card {
+        padding: 9px 11px;
+      }
+      .kpi-num {
+        font-size: 1.35rem;
+      }
       .stat-pill {
         white-space: nowrap;
         flex-shrink: 0;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
       }
       .container {
-        padding: 14px 12px 48px;
+        padding: 12px 12px calc(86px + env(safe-area-inset-bottom));
       }
       .tabs {
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        -webkit-overflow-scrolling: touch;
-        gap: 4px;
-        scrollbar-width: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        z-index: 85;
+        margin-bottom: 0;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.22);
       }
-      .tabs::-webkit-scrollbar { display: none; }
       .tab-btn {
         white-space: nowrap;
-        flex-shrink: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 9px 6px;
+        font-size: 0.74rem;
+        text-align: center;
+      }
+      .filter-bar {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 8px;
+      }
         padding: 10px 12px;
         font-size: 0.86rem;
       }
@@ -1864,6 +1914,9 @@
       localStorage.setItem('asean_radar_tour_seen_v1', '1');
     }
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
     loadRadar().then(() => startDashboardTour(false));
     loadUsageAlerts();
   </script>
