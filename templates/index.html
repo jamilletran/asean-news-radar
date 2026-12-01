@@ -1183,8 +1183,39 @@
 
       allClustersCache = data.clusters || [];
       applyClusterFilters();
+      focusDeepLinkedCluster();
       renderArticles(data.articles || []);
       renderFeedsTable(data.feeds || []);
+    }
+
+    let deepLinkHandled = false;
+    function focusDeepLinkedCluster() {
+      if (deepLinkHandled) return;
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('cluster');
+      if (!targetId) return;
+      deepLinkHandled = true;
+
+      const clustersTabBtn = document.querySelector('.tab-btn[data-tab="clusters"]');
+      if (clustersTabBtn) switchTab('clusters', clustersTabBtn);
+
+      let card = document.getElementById(`cluster-${targetId}`);
+      if (!card && allClustersCache.some(c => c.cluster_id === targetId)) {
+        // Reset filters if the linked cluster was filtered out (e.g. BT Fit < 6)
+        document.getElementById('clusterFilterMinBt').value = '0';
+        document.getElementById('clusterFilterCountry').value = 'ALL';
+        document.getElementById('clusterFilterCategory').value = 'ALL';
+        document.getElementById('clusterFilterSearch').value = '';
+        applyClusterFilters();
+        card = document.getElementById(`cluster-${targetId}`);
+      }
+      if (card) {
+        setTimeout(() => {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.style.boxShadow = '0 0 0 3px #fa9b22, 0 8px 24px rgba(250, 155, 34, 0.25)';
+          setTimeout(() => { card.style.boxShadow = ''; }, 4500);
+        }, 120);
+      }
     }
 
     function applyClusterFilters() {
@@ -1260,7 +1291,7 @@
         const extraMembersHtml = members.slice(2).map(renderMemberRow).join('');
 
         return `
-          <div class="cluster-card" style="padding:20px 24px; margin-bottom:16px; border-left:3px solid var(--blue);">
+          <div id="cluster-${escapeHtml(c.cluster_id)}" class="cluster-card" style="padding:20px 24px; margin-bottom:16px; border-left:3px solid var(--blue); transition:box-shadow 0.4s;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
               <div>
                 <strong style="color:var(--blue);">${escapeHtml(markets)}</strong>

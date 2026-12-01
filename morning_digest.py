@@ -224,6 +224,21 @@ def _format_topic_html(
     overview = html.escape((c.get("why_cluster_matters") or "").strip())
     bt_check = html.escape((c.get("bt_prior_coverage") or "").strip())
     cid = c.get("cluster_id") or ""
+    topic_dash_url = f"{dashboard_url.rstrip('/')}/dashboard"
+    if cid:
+        topic_dash_url = f"{topic_dash_url}?{urlencode({'cluster': cid})}#cluster-{cid}"
+    tracked_topic_url = (
+        make_track_click_url(
+            topic_dash_url,
+            recipient_email,
+            slot_label,
+            label=f"open_cluster:{cid}",
+            cluster_id=cid,
+            dashboard_url=dashboard_url,
+        )
+        if recipient_email
+        else topic_dash_url
+    )
     links_html = "".join(
         f"<li style='margin:3px 0;font-size:13px;'>"
         f"<strong>[{html.escape(m.get('country', ''))}] {html.escape(m.get('source_name', ''))}:</strong> "
@@ -244,7 +259,10 @@ def _format_topic_html(
         f"<div style='font-family:Georgia,serif;font-size:16px;font-weight:700;color:#1a1a1a;margin-bottom:6px;'>{title}</div>"
         f"<div style='font-size:13px;color:#334155;line-height:1.5;margin-bottom:6px;'>{overview}</div>"
         f"<div style='font-size:12px;color:#475569;margin-bottom:8px;'><strong>🇸🇬 BT Check:</strong> {bt_check}</div>"
-        f"<ul style='margin:0;padding-left:18px;color:#334155;'>{links_html}</ul>"
+        f"<ul style='margin:0 0 10px;padding-left:18px;color:#334155;'>{links_html}</ul>"
+        f"<div><a href='{html.escape(tracked_topic_url)}' style='display:inline-block;background:#fa9b22;color:#1a1a1a;"
+        f"font-weight:700;text-decoration:none;padding:6px 14px;border-radius:9999px;font-size:12px;'>"
+        f"&#9993;&#65039; Open Topic &amp; Draft Pitch &rarr;</a></div>"
         f"</div>"
     )
 
