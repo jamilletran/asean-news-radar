@@ -303,6 +303,45 @@ def clean_html_text(raw_text: Optional[str]) -> str:
     return text
 
 
+def _is_valid_news_image(url: str) -> bool:
+    """Filter out tracking pixels, blank icons, and non-HTTP URLs."""
+    u = (url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return False
+    low = u.lower()
+    if any(bad in low for bad in ("1x1", "pixel", "spacer", "blank.gif", "gravatar.com", "favicon", "sprite")):
+        return False
+    return True
+
+
+def _extract_entry_image(entry: dict, raw_html: str = "") -> Optional[str]:
+    """Extract the best image URL from RSS media_content, media_thumbnail, enclosure, or HTML <img>."""
+    for mc in (entry.get("media_content") or []):
+        if isinstance(mc, dict):
+            url = mc.get("url") or ""
+            mtype = (mc.get("type") or "").lower()
+            if _is_valid_news_image(url) and (not mtype or mtype.startswith("image/")):
+                return url.strip()
+    for mt in (entry.get("media_thumbnail") or []):
+        if isinstance(mt, dict) and _is_valid_news_image(mt.get("url") or ""):
+            return mt["url"].strip()
+    for enc in (entry.get("enclosures") or []):
+        if isinstance(enc, dict):
+            etype = (enc.get("type") or "").lower()
+            href = enc.get("href") or enc.get("url") or ""
+            if _is_valid_news_image(href) and (etype.startswith("image/") or href.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))):
+                return href.strip()
+    html_blobs = [raw_html or ""]
+    for c in (entry.get("content") or []):
+        if isinstance(c, dict) and c.get("value"):
+            html_blobs.append(c["value"])
+    for blob in html_blobs:
+        m = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', blob, flags=re.I)
+        if m and _is_valid_news_image(m.group(1)):
+            return m.group(1).strip()
+    return None
+
+
 def make_article_id(link: str, title: str) -> str:
     """Create a deterministic SHA-256 hash ID for deduplication."""
     basis = (link.strip() or title.strip()).encode("utf-8", errors="ignore")
@@ -383,10 +422,14 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
             affected_countries TEXT,
             ai_topic_category TEXT,
             why_it_matters TEXT,
-            cluster_id TEXT
+            cluster_id TEXT,
+            image_url TEXT
         )
         """
     )
+    existing_cols = {r[1] for r in conn.execute("PRAGMA table_info(articles)").fetchall()}
+    if "image_url" not in existing_cols:
+        conn.execute("ALTER TABLE articles ADD COLUMN image_url TEXT")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS feed_logs (
@@ -611,14 +654,15 @@ def collect_all_feeds(limit_per_feed: int = 25) -> Dict[str, int]:
             # If already in English, pre-populate title_en / summary_en
             title_en = title if language == "en" else None
             summary_en = summary if language == "en" else None
+            image_url = _extract_entry_image(entry, raw_summary)
 
             cursor = conn.execute(
                 """
                 INSERT OR IGNORE INTO articles (
                     id, feed_id, source_name, country, language,
                     title, summary, link, pub_date, collected_at,
-                    keyword_topics, title_en, summary_en
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    keyword_topics, title_en, summary_en, image_url
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     article_id,
@@ -634,6 +678,7 @@ def collect_all_feeds(limit_per_feed: int = 25) -> Dict[str, int]:
                     topics_json,
                     title_en,
                     summary_en,
+                    image_url,
                 ),
             )
             if cursor.rowcount > 0:

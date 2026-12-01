@@ -138,7 +138,10 @@ def _get_landing_top_clusters(limit: int = 3) -> List[dict]:
         out = []
         for c in clusters[:limit]:
             out.append({
+                "cluster_id": c.get("cluster_id") or "",
                 "title": c.get("cluster_title") or "Cross-Border ASEAN Story",
+                "overview": (c.get("why_cluster_matters") or "").strip(),
+                "bt_check": (c.get("bt_prior_coverage") or "").strip(),
                 "markets": ", ".join(c.get("countries_list") or []),
                 "sources": len(c.get("members") or []),
                 "score": f"{float(c.get('avg_bt_relevance_score') or 8.0):.1f}",

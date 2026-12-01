@@ -77,10 +77,14 @@ def init_cluster_table(conn: sqlite3.Connection) -> None:
             max_pair_similarity REAL NOT NULL,
             why_cluster_matters TEXT NOT NULL,
             bt_prior_coverage TEXT,
+            image_url TEXT,
             created_at TEXT NOT NULL
         )
         """
     )
+    existing_cols = {r[1] for r in conn.execute("PRAGMA table_info(story_clusters)").fetchall()}
+    if "image_url" not in existing_cols:
+        conn.execute("ALTER TABLE story_clusters ADD COLUMN image_url TEXT")
     conn.commit()
 
 
@@ -1069,6 +1073,53 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
             record_gemini_response("cluster_label", resp=resp, error=exc)
 
 
+def fetch_og_image(article_url: str, timeout: int = 4) -> Optional[str]:
+    """Fetch og:image or twitter:image from a lead article URL for cluster thumbnails."""
+    u = (article_url or "").strip()
+    if not u.startswith(("http://", "https://")) or "news.google.com/" in u:
+        return None
+    try:
+        resp = requests.get(u, headers={"User-Agent": USER_AGENT}, timeout=timeout, allow_redirects=True)
+        if resp.status_code != 200 or "text/html" not in (resp.headers.get("Content-Type") or "").lower():
+            return None
+        head_html = resp.text[:45000]
+        for pattern in (
+            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+            r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']twitter:image["\']',
+        ):
+            m = re.search(pattern, head_html, flags=re.I)
+            if m:
+                img = m.group(1).strip()
+                low = img.lower()
+                if img.startswith(("http://", "https://")) and not any(
+                    bad in low for bad in ("1x1", "pixel", "spacer", "favicon", "default-logo", "site-logo")
+                ):
+                    return img
+    except Exception:
+        return None
+    return None
+
+
+def _resolve_cluster_image(member_arts: List[dict], conn: sqlite3.Connection) -> Optional[str]:
+    """Pick the best image from RSS metadata or fall back to og:image of the lead articles."""
+    ordered = sorted(member_arts, key=lambda m: (m.get("pub_date") or ""), reverse=True)
+    for m in ordered:
+        if m.get("image_url"):
+            return m["image_url"]
+    for m in ordered[:2]:
+        img = fetch_og_image(m.get("link") or "")
+        if img:
+            m["image_url"] = img
+            try:
+                conn.execute("UPDATE articles SET image_url = ? WHERE id = ?", (img, m["id"]))
+            except Exception:
+                pass
+            return img
+    return None
+
+
 def build_cross_border_clusters(
     min_pair_similarity: float = 0.55, db_path: Path = DB_PATH
 ) -> List[dict]:
@@ -1367,9 +1418,11 @@ def build_cross_border_clusters(
     clusters.sort(key=lambda c: c["combined_rank"], reverse=True)
     polish_cluster_headers_with_gemini(clusters)
     for c in clusters:
+        img_url = _resolve_cluster_image(c.get("members") or [], conn)
+        c["image_url"] = img_url
         conn.execute(
-            "UPDATE story_clusters SET cluster_title = ?, why_cluster_matters = ? WHERE cluster_id = ?",
-            (c["cluster_title"], c["why_cluster_matters"], c["cluster_id"]),
+            "UPDATE story_clusters SET cluster_title = ?, why_cluster_matters = ?, image_url = ? WHERE cluster_id = ?",
+            (c["cluster_title"], c["why_cluster_matters"], img_url, c["cluster_id"]),
         )
 
     conn.commit()

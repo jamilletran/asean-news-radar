@@ -322,6 +322,35 @@
     .cluster-card {
       border-left: 5px solid var(--bt-gold);
     }
+    .cluster-top-grid {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .cluster-top-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .cluster-thumb {
+      width: 190px;
+      height: 124px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #f1f5f9;
+    }
+    @media (max-width: 768px) {
+      .cluster-top-grid {
+        flex-direction: column-reverse;
+        gap: 10px;
+      }
+      .cluster-thumb {
+        width: 100%;
+        height: 165px;
+      }
+    }
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -764,9 +793,9 @@
           <div class="kpi-sub muted">All ASEAN &amp; BT feeds</div>
         </div>
         <div class="kpi-card kpi-cb">
-          <div class="kpi-head"><span class="kpi-label">Cross-Border</span><span class="kpi-icon">🌏</span></div>
+          <div class="kpi-head"><span class="kpi-label">Cross-Border Clusters</span><span class="kpi-icon">🌏</span></div>
           <div class="kpi-num" id="statHigh">0</div>
-          <div class="kpi-sub" id="pctHigh">—</div>
+          <div class="kpi-sub" id="pctHigh">Active story clusters</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-head">
@@ -1161,11 +1190,11 @@
       };
 
       const total = Number(s.total_articles || 0);
-      const high = Number(s.high_priority_count || 0);
+      const clusterCount = (data.clusters || []).length;
       animateCounter(document.getElementById('statTotal'), total);
-      animateCounter(document.getElementById('statHigh'), high);
+      animateCounter(document.getElementById('statHigh'), clusterCount);
       const pctHighEl = document.getElementById('pctHigh');
-      if (pctHighEl) pctHighEl.textContent = total > 0 ? `▲ ${((high / total) * 100).toFixed(1)}% of monitored` : '—';
+      if (pctHighEl) pctHighEl.textContent = 'cross-border story clusters';
 
       const marketCounts = {
         VN: Number(s.vn_count || 0),
@@ -1290,6 +1319,10 @@
         const primaryMembersHtml = members.slice(0, 2).map(renderMemberRow).join('');
         const extraMembersHtml = members.slice(2).map(renderMemberRow).join('');
 
+        const thumbHtml = c.image_url
+          ? `<img class="cluster-thumb" src="${escapeHtml(c.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />`
+          : '';
+
         return `
           <div id="cluster-${escapeHtml(c.cluster_id)}" class="cluster-card" style="padding:20px 24px; margin-bottom:16px; border-left:3px solid var(--blue); transition:box-shadow 0.4s;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
@@ -1301,14 +1334,19 @@
               </div>
               <span>🕒 ${escapeHtml((c.latest_pub_date || '').slice(0, 16).replace('T', ' '))} UTC</span>
             </div>
-            <div class="headline" style="cursor:default; text-decoration:none; font-size:1.18rem; margin:4px 0 8px;">
-              ${escapeHtml(c.cluster_title)}
-            </div>
-            <div id="overview-${escapeHtml(c.cluster_id)}" style="font-size:0.9rem; color:#334155; line-height:1.55; margin-bottom:8px;">
-              ${escapeHtml(cleanDisplayText(c.why_cluster_matters))}
-            </div>
-            <div style="font-size:0.8rem; color:var(--blue); margin-bottom:12px;">
-              <strong>🇸🇬 BT Check:</strong> ${escapeHtml(cleanDisplayText(c.bt_prior_coverage))}
+            <div class="cluster-top-grid">
+              <div class="cluster-top-text">
+                <div class="headline" style="cursor:default; text-decoration:none; font-size:1.18rem; margin:4px 0 8px;">
+                  ${escapeHtml(c.cluster_title)}
+                </div>
+                <div id="overview-${escapeHtml(c.cluster_id)}" style="font-size:0.9rem; color:#334155; line-height:1.55; margin-bottom:8px;">
+                  ${escapeHtml(cleanDisplayText(c.why_cluster_matters))}
+                </div>
+                <div style="font-size:0.8rem; color:var(--blue); margin-bottom:12px;">
+                  <strong>🇸🇬 BT Check:</strong> ${escapeHtml(cleanDisplayText(c.bt_prior_coverage))}
+                </div>
+              </div>
+              ${thumbHtml}
             </div>
             <div class="member-list" style="margin-top:4px;">
               ${primaryMembersHtml}
@@ -1915,7 +1953,12 @@
       {
         selector: '#statsBar .kpi-grid-8',
         title: 'Articles Monitored Across Markets',
-        desc: 'See total monitored and cross-border articles across Vietnam, Malaysia, Indonesia, Philippines, Thailand, and BT Desk — and spot if any market has too few news sources so you can add more in Manage News Sources.'
+        desc: 'See total monitored articles and cross-border story clusters across Vietnam, Malaysia, Indonesia, Philippines, Thailand, and BT Desk — and spot if any market has too few news sources.'
+      },
+      {
+        selector: window.innerWidth <= 768 ? '.tab-btn[data-tab="feeds-admin"]' : '#feedsAdminToggleBtn',
+        title: 'Manage News Sources',
+        desc: 'Click "Manage News Sources" next to Articles Monitored by Market to view all monitored outlets or add and edit regional RSS feeds.'
       },
       {
         selector: '.tab-btn[data-tab="clusters"]',
@@ -1941,11 +1984,6 @@
         selector: '.tab-btn[data-tab="feed"]',
         title: 'Monitor All Stories in Your Market',
         desc: 'Switch to the "All Regional Stories" tab to browse and filter every individual story tracked across Vietnam, Malaysia, Indonesia, Philippines, Thailand, and Singapore.'
-      },
-      {
-        selector: '#feedsAdminToggleBtn',
-        title: 'Manage News Sources',
-        desc: 'Click "Manage News Sources" next to Articles Monitored by Market to view all monitored outlets or add and edit regional RSS feeds.'
       },
       {
         selector: '#refreshBtn',

@@ -120,6 +120,27 @@
       color: var(--bt-body);
       font-weight: 500;
     }
+    .topic-row { cursor: pointer; transition: background 0.15s ease; }
+    .topic-row:hover { background: #f8fafc; }
+    .topic-overview-panel {
+      display: none;
+      padding: 12px 16px 14px 44px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e5eef5;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .topic-overview-panel.open { display: block; }
+    .topic-overview-bt { margin-top: 8px; font-size: 0.82rem; color: #007bad; }
+    .topic-overview-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #0f2d52;
+      text-decoration: underline;
+    }
     .cta-row {
       display: flex;
       align-items: center;
@@ -162,7 +183,7 @@
       <div class="eyebrow">The Business Times · ASEAN Regional Desk</div>
       <h1 class="hero-title">ASEAN Cross-Border News Radar</h1>
       <p class="hero-sub">
-        Spot business stories breaking across 2+ ASEAN markets today and draft a pitch
+        Spot stories that matter in more than one market and draft a regional follow-up pitch
       </p>
     </section>
 
@@ -170,13 +191,22 @@
       <div class="topics-caption">Top Cross-Border Topics Today</div>
       {% if top_clusters %}
         {% for c in top_clusters %}
-        <div class="topic-row">
+        <div class="topic-row" onclick="toggleLandingTopic({{ loop.index0 }})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLandingTopic({{ loop.index0 }});}">
           <span class="topic-num">0{{ loop.index }}</span>
           <div class="topic-title">{{ c.title }}</div>
           <div class="topic-meta">
             <div class="topic-markets">{{ c.markets }}</div>
-            <div>{{ c.sources }} outlets · BT Fit: {{ c.score }}/10</div>
+            <div>{{ c.sources }} outlets · BT Fit: {{ c.score }}/10 <span id="topic-chev-{{ loop.index0 }}">▾</span></div>
           </div>
+        </div>
+        <div id="topic-overview-{{ loop.index0 }}" class="topic-overview-panel">
+          <div>{{ c.overview or 'Click below to view the full cluster details on the dashboard.' }}</div>
+          {% if c.bt_check %}
+          <div class="topic-overview-bt"><strong>🇸🇬 BT Check:</strong> {{ c.bt_check }}</div>
+          {% endif %}
+          {% if c.cluster_id %}
+          <a class="topic-overview-link" href="/dashboard?cluster={{ c.cluster_id }}">Open Topic &amp; Draft Pitch →</a>
+          {% endif %}
         </div>
         {% endfor %}
       {% else %}
@@ -200,5 +230,14 @@
       {% endif %}
     </div>
   </main>
+  <script>
+    function toggleLandingTopic(idx) {
+      const panel = document.getElementById('topic-overview-' + idx);
+      const chev = document.getElementById('topic-chev-' + idx);
+      if (!panel) return;
+      const isOpen = panel.classList.toggle('open');
+      if (chev) chev.textContent = isOpen ? '▴' : '▾';
+    }
+  </script>
 </body>
 </html>
