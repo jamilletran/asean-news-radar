@@ -792,6 +792,31 @@ def build_synthesized_cluster_header(
         # Build a factual root-news-first fallback summary (strip datelines, outlet suffixes, truncated snippets)
         summary_sents: List[str] = []
         seen_sent_prefixes: set = set()
+        seen_sent_tokens: List[set] = []
+        _stop_words = {
+            "about", "after", "amid", "between", "could", "during", "first", "from", "have",
+            "into", "more", "other", "over", "said", "says", "that", "their", "them", "there",
+            "these", "they", "this", "through", "under", "were", "what", "when", "where",
+            "which", "while", "with", "would", "year", "years", "group", "million", "billion",
+        }
+
+        def _is_duplicate_point(candidate: str) -> bool:
+            toks = {
+                w[:5] for w in re.findall(r"[a-z0-9]{4,}", candidate.lower())
+                if w not in _stop_words
+            }
+            if not toks:
+                return False
+            for prev_toks in seen_sent_tokens:
+                if not prev_toks:
+                    continue
+                shared = len(toks & prev_toks)
+                overlap = shared / min(len(toks), len(prev_toks))
+                if overlap >= 0.25 or shared >= 4:
+                    return True
+            seen_sent_tokens.append(toks)
+            return False
+
         bad_lead_re = re.compile(r"^(however|meanwhile|moreover|additionally|furthermore|still|but|he said|she said|they said)\b", re.I)
         bad_end_abbr_re = re.compile(r"\b(?:Gen|Mr|Ms|Mrs|Dr|Prof|Col|Lt|Maj|Sgt|Capt|Rep|Sen)\.$", re.I)
         sent_split_re = re.compile(
@@ -828,7 +853,7 @@ def build_synthesized_cluster_header(
                 if bad_lead_re.match(s_clean) and not summary_sents:
                     continue
                 prefix = s_clean[:45].lower()
-                if prefix not in seen_sent_prefixes:
+                if prefix not in seen_sent_prefixes and not _is_duplicate_point(s_clean):
                     seen_sent_prefixes.add(prefix)
                     summary_sents.append(s_clean if s_clean.endswith((".", "!", "?")) else s_clean + ".")
                 if len(summary_sents) >= 2:
@@ -909,7 +934,8 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
         "(when `markets` has 3+ countries, use 'Southeast Asia' or 'ASEAN' or name all of them — NEVER narrow the title to only 1-2 countries; for 2-country macro clusters like MY+TH Q3 GDP, name both countries; do NOT include country tags like [MY/VN] or outlet names).\n"
         "2. `overview`: A complete 2-3 sentence factual news summary matching `topic_title` and the style of a Business Times NEWS SUMMARY:\n"
         "   - Sentence 1 MUST state the root news and core verified fact (what underlying policy, regulation, deal, or event happened — NEVER start with stock/market reactions or commentary).\n"
-        "   - Sentences 2-3 MUST synthesize the additional arguments, country impacts, or discussion points raised across the grouped articles/publications (plain prose, no bullet points, complete sentences only — NEVER end with '...' or mid-clause).\n"
+        "   - Sentences 2-3 MUST synthesize genuinely distinct additional arguments, financial/policy details, country impacts, or discussion points raised across the grouped articles/publications (plain prose, no bullet points, complete sentences only — NEVER end with '...' or mid-clause).\n"
+        "   - NO REPETITION RULE: Sentences 2-3 must NEVER restate, paraphrase, or repeat the same event already stated in Sentence 1. If grouped articles only report the same event with no new angle, keep the overview to 1-2 tight sentences without duplicating the core fact.\n"
         "   - CONFLICT / RECENCY RULE: If stories in a cluster have different dates or conflicting directions (e.g., an earlier selloff vs. a newer rally), prioritize the NEWEST stories' `pub_date` and frame `topic_title` + Sentence 1 around the latest verified development and majority trend.\n"
         "   - STRICT NO-HALLUCINATION RULE: State ONLY facts, numbers, dates, companies, officials, and countries explicitly written in `stories`. NEVER invent figures, percentages, dates, quotes, or policy details from memory. NEVER treat `markets` (publisher countries) as the event/investor country unless stated in `stories`.\n\n"
         "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
