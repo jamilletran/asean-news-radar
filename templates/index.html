@@ -848,6 +848,22 @@
         <div id="feedAddStatus" style="margin-top:8px; font-size:0.85rem; color:var(--green);"></div>
       </div>
 
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label for="feedsFilterCountry" style="font-size:0.84rem; font-weight:600; color:var(--bt-navy);">Filter by Market:</label>
+          <select id="feedsFilterCountry" onchange="applyFeedsFilter()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.84rem; background:#fff;">
+            <option value="ALL">All Markets</option>
+            <option value="VN">🇻🇳 Vietnam</option>
+            <option value="MY">🇲🇾 Malaysia</option>
+            <option value="ID">🇮🇩 Indonesia</option>
+            <option value="PH">🇵🇭 Philippines</option>
+            <option value="TH">🇹🇭 Thailand</option>
+            <option value="SG">🇸🇬 Singapore</option>
+          </select>
+        </div>
+        <span id="feedsCountLabel" style="font-size:0.82rem; color:var(--muted);"></span>
+      </div>
+
       <div class="table-responsive">
         <table class="feed-table">
           <thead>
@@ -1341,10 +1357,36 @@
 
     let currentFeedsList = [];
 
-    function renderFeedsTable(feeds) {
-      currentFeedsList = feeds || [];
+    async function loadFeedsTable() {
+      if (currentFeedsList.length > 0) {
+        applyFeedsFilter();
+        return;
+      }
+      try {
+        const res = await fetch('/api/feeds');
+        const data = await res.json();
+        renderFeedsTable(data.feeds || []);
+      } catch (e) {
+        console.error('Failed to load feeds:', e);
+      }
+    }
+
+    function applyFeedsFilter() {
+      const selected = (document.getElementById('feedsFilterCountry')?.value || 'ALL').toUpperCase();
       const tbody = document.getElementById('feedsTableBody');
-      tbody.innerHTML = currentFeedsList.map((f, idx) => `
+      const countEl = document.getElementById('feedsCountLabel');
+      const indexed = currentFeedsList
+        .map((f, idx) => ({ f, idx }))
+        .filter(({ f }) => selected === 'ALL' || (f.country || '').toUpperCase() === selected);
+
+      if (countEl) {
+        countEl.textContent = `Showing ${indexed.length} of ${currentFeedsList.length} sources`;
+      }
+      if (!indexed.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">No news sources found for this market.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = indexed.map(({ f, idx }) => `
         <tr id="feed-row-${idx}">
           <td><span class="badge badge-country">${escapeHtml(f.country)}</span></td>
           <td>${escapeHtml((f.language || '').toUpperCase())}</td>
@@ -1356,6 +1398,11 @@
           </td>
         </tr>
       `).join('');
+    }
+
+    function renderFeedsTable(feeds) {
+      currentFeedsList = feeds || [];
+      applyFeedsFilter();
     }
 
     function startEditFeed(idx) {
