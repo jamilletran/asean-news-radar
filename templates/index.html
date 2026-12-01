@@ -820,12 +820,9 @@
     </div>
   </div>
 
-  <!-- MANAGE NEWS SOURCES — collapsible panel below stats bar -->
-  <div id="feedsAdminPanel" style="background:#fff; border-top:1px solid #e5eef5; border-bottom:1px solid #e5eef5; padding:0 28px;">
-    <button id="feedsAdminToggleBtn" class="feeds-admin-toggle" style="margin:10px 0;" onclick="toggleFeedsAdmin()">
-      ⚙️ Manage News Sources <span id="feedsAdminChevron">▾</span>
-    </button>
-    <div id="feedsAdminContent" style="display:none; padding-bottom:16px;">
+  <!-- MANAGE NEWS SOURCES — collapsible panel -->
+  <div id="feedsAdminPanel" style="background:#fff; padding:0 28px; margin-bottom:0;">
+    <div id="feedsAdminContent" style="display:none; padding:12px 0 16px; border-top:1px solid #e5eef5; border-bottom:1px solid #e5eef5;">
       <div class="story-card" style="margin-bottom:20px;">
         <h3 style="margin-bottom:10px; color:var(--bt-navy);">➕ Add a New News Website Feed</h3>
         <div class="filter-bar" style="margin-bottom:0; border:none; padding:0;">
@@ -1870,7 +1867,7 @@
       {
         selector: '#feedsAdminToggleBtn',
         title: 'Manage News Sources',
-        desc: 'Click "Manage News Sources" below the stats bar to view all monitored outlets or add and edit regional RSS feeds.'
+        desc: 'Click "Manage News Sources" next to Articles Monitored by Market to view all monitored outlets or add and edit regional RSS feeds.'
       },
       {
         selector: '#refreshBtn',
