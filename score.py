@@ -21,6 +21,7 @@ Key JournalismAI Class Principles Applied:
 
 import argparse
 import hashlib
+import html
 import json
 import os
 import re
@@ -1091,7 +1092,7 @@ def fetch_og_image(article_url: str, timeout: int = 4) -> Optional[str]:
         ):
             m = re.search(pattern, head_html, flags=re.I)
             if m:
-                img = m.group(1).strip()
+                img = html.unescape(m.group(1).strip())
                 low = img.lower()
                 if img.startswith(("http://", "https://")) and not any(
                     bad in low for bad in ("1x1", "pixel", "spacer", "favicon", "default-logo", "site-logo")
