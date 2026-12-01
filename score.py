@@ -1103,12 +1103,12 @@ def fetch_og_image(article_url: str, timeout: int = 4) -> Optional[str]:
 
 
 def _resolve_cluster_image(member_arts: List[dict], conn: sqlite3.Connection) -> Optional[str]:
-    """Pick the best image from RSS metadata or fall back to og:image of the lead articles."""
+    """Pick the best image from RSS metadata or fall back to og:image across all member articles."""
     ordered = sorted(member_arts, key=lambda m: (m.get("pub_date") or ""), reverse=True)
     for m in ordered:
         if m.get("image_url"):
             return m["image_url"]
-    for m in ordered[:2]:
+    for m in ordered:
         img = fetch_og_image(m.get("link") or "")
         if img:
             m["image_url"] = img
