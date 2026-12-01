@@ -704,6 +704,25 @@ def track_email_click():
 
 @app.route("/api/email-analytics", methods=["GET"])
 def api_email_analytics():
+    days = max(1, min(90, int(request.args.get("days", 7) or 7)))
+    webhook_url = os.getenv("EMAIL_TRACKING_WEBHOOK_URL", "").strip()
+    if webhook_url:
+        try:
+            r = requests.get(webhook_url, params={"days": days}, timeout=10)
+            r.raise_for_status()
+            events = (r.json() or {}).get("events") or []
+            from weekly_analytics import summarize_events
+            summary = summarize_events(events)
+            return jsonify({
+                "ok": True,
+                "source": "google_sheet",
+                "by_subscriber": summary["subscribers"],
+                "top_links": summary["top_links"],
+                "recent": list(reversed(events[-50:])),
+            })
+        except Exception:
+            pass
+
     db_path = _email_events_db_path()
     if not db_path.exists():
         return jsonify({"ok": True, "by_subscriber": [], "top_links": [], "recent": []})
