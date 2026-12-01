@@ -231,23 +231,32 @@
       border-color: #2dd4bf;
       box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
     }
-    /* feeds-admin is now an inline collapsible panel, not a tab */
+    /* Manage News Sources toggle button (desktop stats-bar) */
     .feeds-admin-toggle {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 14px;
+      padding: 5px 12px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #475569;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
+      white-space: nowrap;
     }
     .feeds-admin-toggle:hover { background: #e2e8f0; color: #1a1a1a; }
     .feeds-admin-toggle.open { background: #d97706; color: #fff; border-color: #fbbf24; }
+    /* Mobile-only 3rd tab — hidden on desktop */
+    .tab-btn-mobile-only { display: none; }
+    .tab-btn[data-tab="feeds-admin"].active {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #fbbf24;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+    }
     #feedsAdminPanel {
       margin-bottom: 14px;
     }
@@ -556,9 +565,15 @@
         border-bottom: none;
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
         box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.22);
+      }
+      .tab-btn-mobile-only {
+        display: block;
+      }
+      #feedsAdminToggleBtn {
+        display: none;
       }
       .tab-btn {
         white-space: nowrap;
@@ -732,10 +747,15 @@
   <div class="stats-bar" id="statsBar">
     <div class="stats-infographic-inner">
       <div class="stats-top-row">
-        <span class="stats-section-title">Articles Monitored by Market (ASEAN Coverage)</span>
-        <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; font-family:inherit; padding:3px 10px; font-size:0.74rem;">
-          📊 Limits: <strong id="usageStatusBadge" style="color:var(--green);">OK</strong>
-        </button>
+        <span class="stats-section-title">Articles Monitored by Market</span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button id="feedsAdminToggleBtn" class="feeds-admin-toggle" onclick="toggleFeedsAdmin()">
+            ⚙️ Manage News Sources <span id="feedsAdminChevron">▾</span>
+          </button>
+          <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; font-family:inherit; padding:3px 10px; font-size:0.74rem;">
+            📊 Limits: <strong id="usageStatusBadge" style="color:var(--green);">OK</strong>
+          </button>
+        </div>
       </div>
       <div class="kpi-grid-8">
         <div class="kpi-card">
@@ -858,6 +878,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="clusters" onclick="switchTab('clusters', this)">🌏 Cross-Border Story Topics</button>
       <button class="tab-btn" data-tab="feed" onclick="switchTab('feed', this)">📰 All Regional Stories</button>
+      <button class="tab-btn tab-btn-mobile-only" data-tab="feeds-admin" onclick="switchTab('feeds-admin', this)">⚙️ Manage Sources</button>
     </div>
 
     <!-- TAB 1: CROSS-BORDER STORY TOPICS -->
@@ -999,9 +1020,24 @@
   <script>
     function switchTab(tabName, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       document.getElementById('tab-clusters').classList.toggle('hidden', tabName !== 'clusters');
       document.getElementById('tab-feed').classList.toggle('hidden', tabName !== 'feed');
+      const content = document.getElementById('feedsAdminContent');
+      const toggleBtn = document.getElementById('feedsAdminToggleBtn');
+      const chevron = document.getElementById('feedsAdminChevron');
+      if (tabName === 'feeds-admin') {
+        content.style.display = 'block';
+        if (toggleBtn) toggleBtn.classList.add('open');
+        if (chevron) chevron.textContent = '▴';
+        loadFeedsTable();
+        const panel = document.getElementById('feedsAdminPanel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (window.innerWidth <= 768) {
+        content.style.display = 'none';
+        if (toggleBtn) toggleBtn.classList.remove('open');
+        if (chevron) chevron.textContent = '▾';
+      }
     }
 
     function toggleFeedsAdmin() {

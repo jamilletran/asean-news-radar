@@ -251,8 +251,14 @@ def load_radar_data(
         params: List[Any] = []
 
         if country_filter and country_filter != "ALL":
-            where_clauses.append("(country = ? OR affected_countries LIKE ?)")
-            params.extend([country_filter, f'%"{country_filter}"%'])
+            if country_filter == "SG":
+                # "Connected to Singapore" matches SG publications or articles mentioning SG
+                where_clauses.append("(country = ? OR affected_countries LIKE ?)")
+                params.extend([country_filter, f'%"{country_filter}"%'])
+            else:
+                # Specific ASEAN market filter shows only stories from that country's publications
+                where_clauses.append("country = ?")
+                params.append(country_filter)
         if category_filter and category_filter != "ALL":
             where_clauses.append("ai_topic_category = ?")
             params.append(category_filter)
@@ -400,7 +406,10 @@ def load_radar_data(
         articles = []
         for a in all_articles:
             if country_filter and country_filter != "ALL":
-                if a.get("country") != country_filter and country_filter not in (a.get("affected_list") or []):
+                if country_filter == "SG":
+                    if a.get("country") != country_filter and country_filter not in (a.get("affected_list") or []):
+                        continue
+                elif a.get("country") != country_filter:
                     continue
             if category_filter and category_filter != "ALL":
                 if a.get("ai_topic_category") != category_filter:
