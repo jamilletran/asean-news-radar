@@ -747,15 +747,15 @@
   <div class="stats-bar" id="statsBar">
     <div class="stats-infographic-inner">
       <div class="stats-top-row">
-        <span class="stats-section-title">Articles Monitored by Market</span>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span class="stats-section-title">Articles Monitored by Market</span>
           <button id="feedsAdminToggleBtn" class="feeds-admin-toggle" onclick="toggleFeedsAdmin()">
             ⚙️ Manage News Sources <span id="feedsAdminChevron">▾</span>
           </button>
-          <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; font-family:inherit; padding:3px 10px; font-size:0.74rem;">
-            📊 Limits: <strong id="usageStatusBadge" style="color:var(--green);">OK</strong>
-          </button>
         </div>
+        <button class="stat-pill" id="usageStatusPill" onclick="openUsageModal()" style="cursor:pointer; border:1px solid #d1d5db; background:#fff; font-family:inherit; padding:3px 10px; font-size:0.74rem;">
+          📊 Limits: <strong id="usageStatusBadge" style="color:var(--green);">OK</strong>
+        </button>
       </div>
       <div class="kpi-grid-8">
         <div class="kpi-card">
