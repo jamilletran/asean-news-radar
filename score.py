@@ -793,12 +793,22 @@ def build_synthesized_cluster_header(
         summary_sents: List[str] = []
         seen_sent_prefixes: set = set()
         seen_sent_tokens: List[set] = []
+        seen_sent_vecs: List[Any] = []
         _stop_words = {
             "about", "after", "amid", "between", "could", "during", "first", "from", "have",
             "into", "more", "other", "over", "said", "says", "that", "their", "them", "there",
             "these", "they", "this", "through", "under", "were", "what", "when", "where",
             "which", "while", "with", "would", "year", "years", "group", "million", "billion",
         }
+
+        def _encode_sentence(text: str):
+            try:
+                import numpy as np
+                from embed import get_embedding_model
+                model = get_embedding_model()
+                return np.asarray(model.encode(text, normalize_embeddings=True), dtype=np.float32)
+            except Exception:
+                return None
 
         def _is_duplicate_point(candidate: str) -> bool:
             toks = {
@@ -814,7 +824,19 @@ def build_synthesized_cluster_header(
                 overlap = shared / min(len(toks), len(prev_toks))
                 if overlap >= 0.25 or shared >= 4:
                     return True
+            cand_vec = None
+            if summary_sents:
+                cand_vec = _encode_sentence(candidate)
+                if cand_vec is not None:
+                    # Lazily encode earlier accepted sentences if needed
+                    while len(seen_sent_vecs) < len(summary_sents):
+                        seen_sent_vecs.append(_encode_sentence(summary_sents[len(seen_sent_vecs)]))
+                    for prev_vec in seen_sent_vecs:
+                        if prev_vec is not None and float((cand_vec * prev_vec).sum()) >= 0.50:
+                            return True
             seen_sent_tokens.append(toks)
+            if cand_vec is not None:
+                seen_sent_vecs.append(cand_vec)
             return False
 
         bad_lead_re = re.compile(r"^(however|meanwhile|moreover|additionally|furthermore|still|but|he said|she said|they said)\b", re.I)
