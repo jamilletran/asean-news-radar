@@ -694,10 +694,23 @@
     .tour-highlight {
       position: relative;
       z-index: 950 !important;
-      outline: 3px solid var(--bt-gold) !important;
+      outline: 3px solid #ef4444 !important;
       outline-offset: 4px;
-      box-shadow: 0 0 0 6px rgba(250, 155, 34, 0.25) !important;
+      box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.28) !important;
       border-radius: 8px;
+    }
+    .tour-focus-ring {
+      position: fixed;
+      z-index: 955;
+      pointer-events: none;
+      border: 3px solid #ef4444;
+      border-radius: 10px;
+      box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.25);
+      display: none;
+      transition: top 0.15s ease, left 0.15s ease, width 0.15s ease, height 0.15s ease;
+    }
+    .tour-focus-ring.open {
+      display: block;
     }
     .tour-backdrop {
       position: fixed;
@@ -1047,6 +1060,7 @@
   </div>
 
   <div id="tourBackdrop" class="tour-backdrop" onclick="endDashboardTour()"></div>
+  <div id="tourFocusRing" class="tour-focus-ring"></div>
   <div id="tourPopover" class="tour-popover" role="dialog" aria-live="polite">
     <div id="tourStepBadge" class="tour-step-badge"></div>
     <div id="tourTitle" class="tour-title"></div>
@@ -2006,11 +2020,22 @@
         activeTourEl.classList.remove('tour-highlight');
         activeTourEl = null;
       }
+      const ring = document.getElementById('tourFocusRing');
+      if (ring) ring.classList.remove('open');
     }
 
     function positionTourPopover(targetEl) {
       const pop = document.getElementById('tourPopover');
+      const ring = document.getElementById('tourFocusRing');
       const rect = targetEl.getBoundingClientRect();
+      if (ring) {
+        const pad = 5;
+        ring.style.top = `${Math.max(2, rect.top - pad)}px`;
+        ring.style.left = `${Math.max(2, rect.left - pad)}px`;
+        ring.style.width = `${Math.max(0, rect.width + pad * 2)}px`;
+        ring.style.height = `${Math.max(0, rect.height + pad * 2)}px`;
+        ring.classList.add('open');
+      }
       const popW = pop.offsetWidth || Math.min(360, window.innerWidth - 24);
       const popH = pop.offsetHeight || 210;
       let top;
