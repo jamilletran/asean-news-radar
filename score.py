@@ -757,13 +757,27 @@ def build_synthesized_cluster_header(
             scope_target = max(len(countries_list), len(named_across_cluster))
 
             def _headline_rank(item: tuple) -> tuple:
-                s, d_str, _m = item
+                s, d_str, art_m = item
                 sl = s.lower()
                 is_latest = 1 if (latest_date_str and d_str == latest_date_str) else 0
                 is_broad = 1 if (scope_target >= 2 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
                 named = sum(1 for c_word in asean_names_map if c_word in sl)
-                narrow_penalty = -1 if (scope_target >= 2 and 1 <= named < scope_target) else 0
-                return (is_latest, is_broad + narrow_penalty, -abs(len(s) - 68))
+                try:
+                    aff_cnt = len(json.loads(art_m.get("affected_countries") or "[]"))
+                except Exception:
+                    aff_cnt = 1
+                multi_country_sig = is_broad + (1 if named >= 2 else 0) + (1 if aff_cnt >= 2 else 0)
+                narrow_penalty = -1 if (scope_target >= 2 and 1 <= named < scope_target and not is_broad) else 0
+                # Favor feature-like headlines that carry an argument, cause/effect, or comparison
+                has_clause_sep = 1 if any(sep in s for sep in (":", " — ", " – ", ";", ", as ", ", while ")) else 0
+                has_arg_cue = 1 if re.search(
+                    r"\b(?:amid|despite|while|after|over|why|how|prompts?|sparks?|signals?|warns?|raises?|pushes?|weighs?|seeks?|urges?|faces?|could|eyes?|vs\.?|versus)\b",
+                    sl,
+                ) else 0
+                word_cnt = len(s.split())
+                feature_score = has_clause_sep + has_arg_cue + (1 if word_cnt >= 8 else 0)
+                bt_rel = float(art_m.get("bt_relevance_score") or 0.0)
+                return (is_latest, multi_country_sig + narrow_penalty, feature_score, bt_rel)
 
             best_cand = max(dated_candidates, key=_headline_rank)
             base_headline = best_cand[0]
@@ -776,27 +790,9 @@ def build_synthesized_cluster_header(
                 base_headline = f"Q3 GDP & Investment Growth Across {countries_phrase}"
         else:
             base_headline = f"Regional {topic_cat} Update"
-        # Strip trailing UI/scrape artifacts (e.g. "Close", "Read more") before trimming length
+        # Strip trailing UI/scrape artifacts (e.g. "Close", "Read more") without truncating full headlines
         base_headline = re.sub(r"\s+(?:Close|Read\s+More|Full\s+Story)\s*$", "", base_headline, flags=re.I).strip(" ,;:-")
-        if len(base_headline) > 90:
-            cut = base_headline[:90].rsplit(" ", 1)[0].rstrip(" ,;:-")
-            # Prefer breaking at a clean comma clause (", " — never inside numbers like "27,000")
-            if ", " in cut and len(cut.rsplit(", ", 1)[0].strip()) >= 38:
-                cut = cut.rsplit(", ", 1)[0].strip()
-            # Never end a truncated headline on a dangling preposition/conjunction/article
-            while True:
-                nc = re.sub(
-                    r"\s+(?:to|of|in|on|at|for|and|or|the|a|an|with|by|from|as|over|into|amid|after|that|which|who)$",
-                    "",
-                    cut,
-                    flags=re.I,
-                ).strip(" ,;:-")
-                if nc == cut:
-                    break
-                cut = nc
-            topic_name = cut
-        else:
-            topic_name = base_headline.rstrip(" ,;:-")
+        topic_name = base_headline.rstrip(" ,;:-")
         # Build a factual root-news-first fallback summary (strip datelines, outlet suffixes, truncated snippets)
         summary_sents: List[str] = []
         seen_sent_prefixes: set = set()
