@@ -744,7 +744,7 @@ def build_synthesized_cluster_header(
             t_raw = (m.get("title_en") or m.get("title") or "").strip()
             t_clean = re.sub(r"\s+[-|]\s+[^-|]{2,45}$", "", t_raw).strip()
             if len(t_clean) >= 20:
-                dated_candidates.append((t_clean, (m.get("pub_date") or "")[:10]))
+                dated_candidates.append((t_clean, (m.get("pub_date") or "")[:10], m))
         asean_names_map = {
             "singapore": "Singapore", "malaysia": "Malaysia", "thailand": "Thailand",
             "vietnam": "Vietnam", "indonesia": "Indonesia", "philippines": "Philippines",
@@ -752,11 +752,12 @@ def build_synthesized_cluster_header(
         named_across_cluster = sorted({
             label for t in cleaned_titles for key, label in asean_names_map.items() if key in t.lower()
         })
+        chosen_headline_art = member_arts_sorted[0] if member_arts_sorted else None
         if dated_candidates:
             scope_target = max(len(countries_list), len(named_across_cluster))
 
             def _headline_rank(item: tuple) -> tuple:
-                s, d_str = item
+                s, d_str, _m = item
                 sl = s.lower()
                 is_latest = 1 if (latest_date_str and d_str == latest_date_str) else 0
                 is_broad = 1 if (scope_target >= 2 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
@@ -764,7 +765,9 @@ def build_synthesized_cluster_header(
                 narrow_penalty = -1 if (scope_target >= 2 and 1 <= named < scope_target) else 0
                 return (is_latest, is_broad + narrow_penalty, -abs(len(s) - 68))
 
-            base_headline = max(dated_candidates, key=_headline_rank)[0]
+            best_cand = max(dated_candidates, key=_headline_rank)
+            base_headline = best_cand[0]
+            chosen_headline_art = best_cand[2]
             # If the cluster spans 2+ named ASEAN countries (e.g. Malaysia + Thailand GDP) but base_headline only names 1,
             # synthesize an accurate multi-country umbrella title instead of misleadingly naming just one country.
             bh_named = [label for key, label in asean_names_map.items() if key in base_headline.lower()]
@@ -854,7 +857,12 @@ def build_synthesized_cluster_header(
             r"\s*(?:[-|–]\s*)?\b(?:The Edge Malaysia|BusinessWorld Online|kontan\.co\.id|Astro Awani|Bangkok Post|Prachachat Turakij|VnExpress|Dan Tri|Rappler|Philstar|The Business Times)\b",
             re.I,
         )
-        for m in member_arts_sorted[:4]:
+        ordered_for_summary = (
+            [chosen_headline_art] + [m for m in member_arts_sorted if m is not chosen_headline_art]
+            if chosen_headline_art is not None
+            else member_arts_sorted
+        )
+        for m in ordered_for_summary[:4]:
             raw_s = re.sub(r"\s+", " ", (m.get("summary_en") or m.get("summary") or "").strip())
             raw_s = re.sub(
                 r"\s*(?:\.\.\.|…)?\s*(?:Read the original news\s*:|Read original news\s*:|Read more\s*:|Continue reading\b|The post\b.*?\bappeared first on\b).*$",
@@ -964,8 +972,10 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
         "   - Sentences 2-3 MUST synthesize genuinely distinct additional arguments, financial/policy details, country impacts, or discussion points raised across the grouped articles/publications (plain prose, no bullet points, complete sentences only — NEVER end with '...' or mid-clause).\n"
         "   - NO REPETITION RULE: Sentences 2-3 must NEVER restate, paraphrase, or repeat the same event already stated in Sentence 1. If grouped articles only report the same event with no new angle, keep the overview to 1-2 tight sentences without duplicating the core fact.\n"
         "   - CONFLICT / RECENCY RULE: If stories in a cluster have different dates or conflicting directions (e.g., an earlier selloff vs. a newer rally), prioritize the NEWEST stories' `pub_date` and frame `topic_title` + Sentence 1 around the latest verified development and majority trend.\n"
-        "   - STRICT NO-HALLUCINATION RULE: State ONLY facts, numbers, dates, companies, officials, and countries explicitly written in `stories`. NEVER invent figures, percentages, dates, quotes, or policy details from memory. NEVER treat `markets` (publisher countries) as the event/investor country unless stated in `stories`.\n\n"
-        "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\"}]}\n\n"
+        "   - POLICY / REGULATORY CONTRAST RULE: Whenever 2+ countries in the cluster are introducing parallel, competing, or conflicting policies, taxes, tariffs, or regulations in the same sector (e.g., cross-border e-commerce import duties, digital rules, or central bank policy), frame BOTH `topic_title` and `overview` around that cross-country policy comparison and its regional business impact.\n"
+        "   - STRICT NO-HALLUCINATION RULE: State ONLY facts, numbers, dates, companies, officials, and countries explicitly written in `stories`. NEVER invent figures, percentages, dates, quotes, or policy details from memory. NEVER treat `markets` (publisher countries) as the event/investor country unless stated in `stories`.\n"
+        "3. `cluster_bt_score`: Optional float (0.0-10.0) ONLY if the combined cross-border angle (e.g. parallel regional policies/taxes across 2+ ASEAN markets) warrants a higher Business Times relevance score than individual articles alone.\n\n"
+        "Return strict JSON: {\"clusters\": [{\"cluster_id\": \"...\", \"topic_title\": \"...\", \"overview\": \"...\", \"cluster_bt_score\": 8.5}]}\n\n"
     )
 
     def _apply_updates(items_list: List[dict], target_clusters: List[dict]) -> set:
@@ -987,14 +997,25 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                     ov_nums = set(re.findall(r"\d+(?:\.\d+)?", cand_ov))
                     if cand_ov and ov_nums.issubset(source_nums):
                         c["why_cluster_matters"] = cand_ov
+                if upd.get("cluster_bt_score") is not None:
+                    try:
+                        bumped_bt = round(min(9.8, max(float(c.get("avg_bt") or 0.0), float(upd["cluster_bt_score"]))), 2)
+                        if bumped_bt > float(c.get("avg_bt") or 0.0):
+                            c["avg_bt"] = bumped_bt
+                            c["combined_rank"] = round(
+                                float(c.get("avg_cb") or 0.0) * 0.55 + bumped_bt * 0.45 + float(c.get("similarity") or 0.0) * 2.0,
+                                2,
+                            )
+                    except (TypeError, ValueError):
+                        pass
                 applied.add(c["cluster_id"])
         return applied
 
     polished_ids: set = set()
     if groq_key:
         all_items: List[dict] = []
-        for start in range(0, len(clusters), 10):
-            chunk = clusters[start : start + 10]
+        for start in range(0, len(clusters), 8):
+            chunk = clusters[start : start + 8]
             chunk_prompt = base_instructions + json.dumps(_build_chunk_payload(chunk), ensure_ascii=False)
             for use_json_mode in (True, False):
                 req_json = {
@@ -1004,40 +1025,45 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                 }
                 if use_json_mode:
                     req_json["response_format"] = {"type": "json_object"}
-                try:
-                    r_groq = requests.post(
-                        "https://api.groq.com/openai/v1/chat/completions",
-                        headers={
-                            "Content-Type": "application/json",
-                            "Authorization": f"Bearer {groq_key}",
-                            "User-Agent": USER_AGENT,
-                        },
-                        json=req_json,
-                        timeout=25,
-                    )
-                    if r_groq.status_code == 400 and use_json_mode:
-                        continue
-                    if r_groq.status_code == 429:
-                        time.sleep(2.0)
-                        continue
-                    r_groq.raise_for_status()
-                    raw_g = (r_groq.json().get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
-                    m_j = re.search(r"\{.*\}", raw_g, re.S)
-                    parsed_g = json.loads(m_j.group(0) if m_j else raw_g)
-                    all_items.extend(parsed_g.get("clusters", []))
-                    time.sleep(0.5)
-                    break
-                except Exception:
-                    if not use_json_mode:
+                succeeded = False
+                for attempt in range(3):
+                    try:
+                        r_groq = requests.post(
+                            "https://api.groq.com/openai/v1/chat/completions",
+                            headers={
+                                "Content-Type": "application/json",
+                                "Authorization": f"Bearer {groq_key}",
+                                "User-Agent": USER_AGENT,
+                            },
+                            json=req_json,
+                            timeout=45,
+                        )
+                        if r_groq.status_code == 400 and use_json_mode:
+                            break
+                        if r_groq.status_code in (429, 502, 503, 504):
+                            time.sleep(2.0 * (attempt + 1))
+                            continue
+                        r_groq.raise_for_status()
+                        raw_g = (r_groq.json().get("choices", [{}])[0].get("message", {}) or {}).get("content", "{}")
+                        m_j = re.search(r"\{.*\}", raw_g, re.S)
+                        parsed_g = json.loads(m_j.group(0) if m_j else raw_g)
+                        all_items.extend(parsed_g.get("clusters", []))
+                        time.sleep(0.5)
+                        succeeded = True
                         break
+                    except Exception:
+                        if attempt < 2:
+                            time.sleep(2.0 * (attempt + 1))
+                if succeeded:
+                    break
         polished_ids.update(_apply_updates(all_items, clusters))
 
     remaining = [c for c in clusters if c["cluster_id"] not in polished_ids]
     if not remaining or not api_key:
         return
 
-    for start in range(0, len(remaining), 15):
-        chunk = remaining[start : start + 15]
+    for start in range(0, len(remaining), 8):
+        chunk = remaining[start : start + 8]
         chunk_prompt = base_instructions + json.dumps(_build_chunk_payload(chunk), ensure_ascii=False)
         body = {
             "contents": [{"parts": [{"text": chunk_prompt}]}],
@@ -1047,31 +1073,39 @@ def polish_cluster_headers_with_gemini(clusters: List[dict]) -> None:
                 "thinkingConfig": {"thinkingBudget": 0},
             },
         }
-        resp = None
-        try:
-            resp = requests.post(
-                GEMINI_ENDPOINT,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                    "User-Agent": USER_AGENT,
-                },
-                json=body,
-                timeout=25,
-            )
-            resp.raise_for_status()
-            record_gemini_response("cluster_label", resp=resp)
-            raw = (
-                resp.json()
-                .get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "{}")
-            )
-            items = json.loads(raw).get("clusters", [])
-            polished_ids.update(_apply_updates(items, chunk))
-        except Exception as exc:
-            record_gemini_response("cluster_label", resp=resp, error=exc)
+        for attempt in range(3):
+            resp = None
+            try:
+                resp = requests.post(
+                    GEMINI_ENDPOINT,
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": api_key,
+                        "User-Agent": USER_AGENT,
+                    },
+                    json=body,
+                    timeout=45,
+                )
+                if resp.status_code in (429, 502, 503, 504) and attempt < 2:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                resp.raise_for_status()
+                record_gemini_response("cluster_label", resp=resp)
+                raw = (
+                    resp.json()
+                    .get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "{}")
+                )
+                items = json.loads(raw).get("clusters", [])
+                polished_ids.update(_apply_updates(items, chunk))
+                break
+            except Exception as exc:
+                if attempt < 2:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                record_gemini_response("cluster_label", resp=resp, error=exc)
 
 
 def fetch_og_image(article_url: str, timeout: int = 4) -> Optional[str]:
@@ -1177,12 +1211,16 @@ def build_cross_border_clusters(
 
     sim_matrix = np.matmul(emb, emb.T)
 
-    def _within_cluster_time_window(pub_a: Optional[str], pub_b: Optional[str], max_days: float = 3.0) -> bool:
+    def _within_cluster_time_window(pub_a: Optional[str], pub_b: Optional[str], max_days: float = 7.0) -> bool:
         if not pub_a or not pub_b:
             return True
         try:
             dt_a = datetime.fromisoformat(str(pub_a).replace("Z", "+00:00"))
             dt_b = datetime.fromisoformat(str(pub_b).replace("Z", "+00:00"))
+            if dt_a.tzinfo is None:
+                dt_a = dt_a.replace(tzinfo=timezone.utc)
+            if dt_b.tzinfo is None:
+                dt_b = dt_b.replace(tzinfo=timezone.utc)
             return abs((dt_a - dt_b).total_seconds()) <= max_days * 86400.0
         except Exception:
             return True
@@ -1202,7 +1240,7 @@ def build_cross_border_clusters(
             if ca == cb:
                 continue
             pub_b = (articles_by_id.get(id_b) or {}).get("pub_date")
-            if not _within_cluster_time_window(pub_a, pub_b, max_days=3.0):
+            if not _within_cluster_time_window(pub_a, pub_b, max_days=7.0):
                 continue
             sim = float(sim_matrix[i, j])
             if sim < min_pair_similarity:
@@ -1261,7 +1299,7 @@ def build_cross_border_clusters(
             if id_k in assigned_articles or k in (i, j):
                 continue
             pub_k = (articles_by_id.get(id_k) or {}).get("pub_date")
-            if not _within_cluster_time_window(anchor_art.get("pub_date"), pub_k, max_days=3.0):
+            if not _within_cluster_time_window(anchor_art.get("pub_date"), pub_k, max_days=7.0):
                 continue
             tokens_k = subject_tokens_by_id.get(id_k, set())
             matched_tokens = (tokens_k & pair_shared_tokens) if pair_shared_tokens else (tokens_k & anchor_tokens)
@@ -1300,7 +1338,12 @@ def build_cross_border_clusters(
         lead_art = anchor_art
 
         avg_cb = round(float(np.mean([a["cross_border_score"] or 0 for a in member_arts])), 2)
-        avg_bt = round(float(np.mean([a["bt_relevance_score"] or 0 for a in member_arts])), 2)
+        bt_scores = [float(a["bt_relevance_score"] or 0) for a in member_arts]
+        mean_bt = float(np.mean(bt_scores)) if bt_scores else 0.0
+        max_bt = float(np.max(bt_scores)) if bt_scores else 0.0
+        asean_cluster_markets = {a.get("country") for a in member_arts if a.get("country") in ("VN", "MY", "ID", "PH", "TH", "SG")}
+        synergy_boost = 0.7 if len(asean_cluster_markets) >= 3 else (0.4 if len(asean_cluster_markets) >= 2 else 0.0)
+        avg_bt = round(min(9.8, mean_bt * 0.55 + max_bt * 0.45 + synergy_boost), 2)
 
         # Demote clusters whose content is relevant to only ONE country and lacks any
         # regional/international implications, relations, or cross-border business impact
@@ -1422,8 +1465,8 @@ def build_cross_border_clusters(
         img_url = _resolve_cluster_image(c.get("members") or [], conn)
         c["image_url"] = img_url
         conn.execute(
-            "UPDATE story_clusters SET cluster_title = ?, why_cluster_matters = ?, image_url = ? WHERE cluster_id = ?",
-            (c["cluster_title"], c["why_cluster_matters"], img_url, c["cluster_id"]),
+            "UPDATE story_clusters SET cluster_title = ?, why_cluster_matters = ?, avg_bt_relevance_score = ?, combined_rank_score = ?, image_url = ? WHERE cluster_id = ?",
+            (c["cluster_title"], c["why_cluster_matters"], c["avg_bt"], c["combined_rank"], img_url, c["cluster_id"]),
         )
 
     conn.commit()
