@@ -21,7 +21,7 @@ flowchart LR
 
     subgraph ANALYSE["③ Analyse"]
         SCORE["Cross-Border & BT\nRelevance Scoring (0–10)"]
-        CLUSTER["7-Day Multi-Country Clustering\n(8-Cluster AI Polish + Policy Contrast)"]
+        CLUSTER["7-Day Multi-Country Clustering\n(8-Cluster AI Polish + Parallel & Contrast)"]
         BTCHECK["BT Prior Coverage Check\n& Cluster Photo Resolution"]
     end
 
