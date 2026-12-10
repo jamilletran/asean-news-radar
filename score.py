@@ -1167,7 +1167,7 @@ def build_cross_border_clusters(
 
     rows = conn.execute(
         """
-        SELECT id, country, source_name, title, title_en, summary_en, link,
+        SELECT id, country, source_name, title, title_en, summary_en, link, pub_date, image_url,
                cross_border_score, bt_relevance_score, affected_countries,
                ai_topic_category, why_it_matters
         FROM articles
@@ -1295,7 +1295,10 @@ def build_cross_border_clusters(
             if id_k in assigned_articles or k in (i, j):
                 continue
             pub_k = (articles_by_id.get(id_k) or {}).get("pub_date")
-            if not _within_cluster_time_window(anchor_art.get("pub_date"), pub_k, max_days=7.0):
+            if not (
+                _within_cluster_time_window(art_a.get("pub_date"), pub_k, max_days=7.0)
+                and _within_cluster_time_window(art_b.get("pub_date"), pub_k, max_days=7.0)
+            ):
                 continue
             tokens_k = subject_tokens_by_id.get(id_k, set())
             matched_tokens = (tokens_k & pair_shared_tokens) if pair_shared_tokens else (tokens_k & anchor_tokens)
