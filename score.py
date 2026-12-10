@@ -752,6 +752,24 @@ def build_synthesized_cluster_header(
         named_across_cluster = sorted({
             label for t in cleaned_titles for key, label in asean_names_map.items() if key in t.lower()
         })
+        def _is_promotional_headline(headline_text: str, summary_text: str = "") -> bool:
+            blob = f"{headline_text} {summary_text}".lower()
+            # Advertorial / lifestyle-promo phrasing (avoid flagging hard-news words like "deal" or "budget")
+            if re.search(
+                r"\b(?:the secret to|secret to|optimize your|optimizing your|tips for|how to save|"
+                r"all-in-one|seamless experience|elevate your|discover the|special offer|exclusive offer|"
+                r"ticket hunting|smart way to|perfect getaway|must-visit|lifestyle ecosystem)\b",
+                blob,
+            ):
+                return True
+            # Stacked positive marketing adjectives (>= 2 in headline/lead) signal promotional copy
+            promo_adjs = re.findall(
+                r"\b(?:seamless|bustling|proactive|vibrant|unforgettable|effortless|ultimate|"
+                r"ideal|exciting|reasonable|exclusive|smart|convenient|amazing|wonderful|optimized)\b",
+                blob,
+            )
+            return len(set(promo_adjs)) >= 2
+
         chosen_headline_art = member_arts_sorted[0] if member_arts_sorted else None
         if dated_candidates:
             scope_target = max(len(countries_list), len(named_across_cluster))
@@ -759,6 +777,8 @@ def build_synthesized_cluster_header(
             def _headline_rank(item: tuple) -> tuple:
                 s, d_str, art_m = item
                 sl = s.lower()
+                sum_s = (art_m.get("summary_en") or art_m.get("summary") or "")[:300]
+                not_promo = 0 if _is_promotional_headline(s, sum_s) else 1
                 is_latest = 1 if (latest_date_str and d_str == latest_date_str) else 0
                 is_broad = 1 if (scope_target >= 2 and any(w in sl for w in ("asean", "southeast asia", "south-east asia", "regional", "four ", "five "))) else 0
                 named = sum(1 for c_word in asean_names_map if c_word in sl)
@@ -768,16 +788,16 @@ def build_synthesized_cluster_header(
                     aff_cnt = 1
                 multi_country_sig = is_broad + (1 if named >= 2 else 0) + (1 if aff_cnt >= 2 else 0)
                 narrow_penalty = -1 if (scope_target >= 2 and 1 <= named < scope_target and not is_broad) else 0
-                # Favor feature-like headlines that carry an argument, cause/effect, or comparison
-                has_clause_sep = 1 if any(sep in s for sep in (":", " — ", " – ", ";", ", as ", ", while ")) else 0
+                # Prioritize feature-like headlines that carry arguments, policy debate, cause/effect, or comparison
+                has_clause_sep = 1 if any(sep in s for sep in ("?", ":", " — ", " – ", ";", ", as ", ", while ")) else 0
                 has_arg_cue = 1 if re.search(
-                    r"\b(?:amid|despite|while|after|over|why|how|prompts?|sparks?|signals?|warns?|raises?|pushes?|weighs?|seeks?|urges?|faces?|could|eyes?|vs\.?|versus)\b",
+                    r"\b(?:amid|despite|while|after|over|why|how|prompts?|sparks?|signals?|warns?|raises?|pushes?|weighs?|seeks?|urges?|faces?|could|eyes?|vs\.?|versus|unfolding|structure|ceiling|control|skyrocketed)\b",
                     sl,
                 ) else 0
                 word_cnt = len(s.split())
                 feature_score = has_clause_sep + has_arg_cue + (1 if word_cnt >= 8 else 0)
                 bt_rel = float(art_m.get("bt_relevance_score") or 0.0)
-                return (is_latest, multi_country_sig + narrow_penalty, feature_score, bt_rel)
+                return (not_promo, feature_score, multi_country_sig + narrow_penalty, is_latest, bt_rel)
 
             best_cand = max(dated_candidates, key=_headline_rank)
             base_headline = best_cand[0]
@@ -853,10 +873,19 @@ def build_synthesized_cluster_header(
             r"\s*(?:[-|–]\s*)?\b(?:The Edge Malaysia|BusinessWorld Online|kontan\.co\.id|Astro Awani|Bangkok Post|Prachachat Turakij|VnExpress|Dan Tri|Rappler|Philstar|The Business Times)\b",
             re.I,
         )
+        non_promo_others = [
+            m for m in member_arts_sorted
+            if m is not chosen_headline_art
+            and not _is_promotional_headline(m.get("title_en") or m.get("title") or "", (m.get("summary_en") or m.get("summary") or "")[:300])
+        ]
+        promo_others = [
+            m for m in member_arts_sorted
+            if m is not chosen_headline_art and m not in non_promo_others
+        ]
         ordered_for_summary = (
-            [chosen_headline_art] + [m for m in member_arts_sorted if m is not chosen_headline_art]
-            if chosen_headline_art is not None
-            else member_arts_sorted
+            ([chosen_headline_art] if chosen_headline_art is not None else [])
+            + non_promo_others
+            + (promo_others if not non_promo_others and chosen_headline_art is None else [])
         )
         for m in ordered_for_summary[:4]:
             raw_s = re.sub(r"\s+", " ", (m.get("summary_en") or m.get("summary") or "").strip())
