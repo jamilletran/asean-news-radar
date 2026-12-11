@@ -1756,25 +1756,56 @@
       btn.disabled = true;
       btn.textContent = '⏳ Fetching Latest Feeds...';
       try {
-        const resp = await fetch('/api/refresh', { method: 'POST' });
-        const result = await resp.json();
+        const batchSize = 5;
+        let offset = 0;
+        let totalFeeds = 32;
+        let totalAdded = 0;
+        let batchesOk = 0;
+
+        while (offset < totalFeeds) {
+          const doneLabel = Math.min(offset + batchSize, totalFeeds);
+          btn.textContent = `⏳ Checking Feeds (${doneLabel}/${totalFeeds})...`;
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 14000);
+            const resp = await fetch(`/api/refresh?offset=${offset}&limit=${batchSize}`, {
+              method: 'POST',
+              signal: ctrl.signal,
+            });
+            clearTimeout(timer);
+            const result = await resp.json();
+            if (resp.ok && result.ok) {
+              batchesOk += 1;
+              const s = result.summary || {};
+              if (typeof s.total_feeds === 'number' && s.total_feeds > 0) {
+                totalFeeds = s.total_feeds;
+              }
+              if (typeof s.new_articles === 'number') {
+                totalAdded += s.new_articles;
+              } else if (s.collect && typeof s.collect.new_articles_saved === 'number') {
+                totalAdded += s.collect.new_articles_saved;
+              }
+            }
+          } catch (batchErr) {
+            // Continue remaining feed batches even if one batch times out
+          }
+          offset += batchSize;
+        }
+
+        if (batchesOk === 0) {
+          throw new Error('All refresh batches timed out');
+        }
         await loadRadar();
         loadUsageAlerts();
-        const s = result.summary || {};
-        const added = (typeof s.new_articles === 'number')
-          ? s.new_articles
-          : (s.collect && typeof s.collect.new_articles_saved === 'number' ? s.collect.new_articles_saved : null);
-        if (added !== null && added > 0) {
-          btn.textContent = `✓ +${added} New Stories Added!`;
-        } else if (added === 0) {
-          btn.textContent = '✓ Up to Date (No New Stories)';
+        if (totalAdded > 0) {
+          btn.textContent = `✓ +${totalAdded} New Stories Added!`;
         } else {
-          btn.textContent = '✓ Stories Updated!';
+          btn.textContent = '✓ Up to Date (No New Stories)';
         }
         setTimeout(() => { btn.textContent = '🔄 Check for Latest Stories'; btn.disabled = false; }, 3000);
       } catch (e) {
-        btn.textContent = '🔄 Check for Latest Stories';
-        btn.disabled = false;
+        btn.textContent = '⚠️ Refresh Timed Out — Try Again';
+        setTimeout(() => { btn.textContent = '🔄 Check for Latest Stories'; btn.disabled = false; }, 3500);
       }
     }
 

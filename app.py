@@ -193,22 +193,56 @@ def track_bandwidth_and_invocations(response):
     return response
 
 
+_BASE_SNAPSHOT_CACHE: Dict[str, Any] = {"mtime": None, "data": None}
+LIVE_TMP_DELTA = Path("/tmp/asean_radar_live_delta.json")
+
+
+def _load_base_snapshot() -> Optional[dict]:
+    if not SNAPSHOT_FILE.exists():
+        return None
+    try:
+        mtime = SNAPSHOT_FILE.stat().st_mtime
+        if _BASE_SNAPSHOT_CACHE["data"] is not None and _BASE_SNAPSHOT_CACHE["mtime"] == mtime:
+            return _BASE_SNAPSHOT_CACHE["data"]
+        with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        _BASE_SNAPSHOT_CACHE["mtime"] = mtime
+        _BASE_SNAPSHOT_CACHE["data"] = data
+        return data
+    except Exception:
+        return None
+
+
 def get_active_snapshot() -> Optional[dict]:
     """
-    Return the newest snapshot dict between the repo's `dashboard_snapshot.json`
-    and any in-session live-fetched `/tmp/asean_radar_live_snapshot.json`.
+    Return the base `dashboard_snapshot.json` merged with any newer
+    in-session live-fetched `/tmp/asean_radar_live_delta.json`.
     """
-    base_snap = None
-    if SNAPSHOT_FILE.exists():
-        with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
-            base_snap = json.load(f)
+    base_snap = _load_base_snapshot()
 
-    if LIVE_TMP_SNAPSHOT.exists():
+    if LIVE_TMP_DELTA.exists():
         try:
-            with open(LIVE_TMP_SNAPSHOT, "r", encoding="utf-8") as f:
-                tmp_snap = json.load(f)
-            if not base_snap or (tmp_snap.get("generated_at", "") >= base_snap.get("generated_at", "")):
-                return tmp_snap
+            with open(LIVE_TMP_DELTA, "r", encoding="utf-8") as f:
+                delta = json.load(f)
+            base_ts = (base_snap or {}).get("generated_at", "")
+            if delta.get("generated_at", "") >= base_ts:
+                merged = dict(base_snap or {"stats": {}, "clusters": [], "articles": [], "bt_articles": [], "feeds": load_feeds()})
+                d_arts = delta.get("articles") or []
+                d_bt = delta.get("bt_articles") or []
+                merged["articles"] = d_arts + (merged.get("articles") or [])
+                merged["bt_articles"] = d_bt + (merged.get("bt_articles") or [])
+                merged["generated_at"] = delta.get("generated_at", base_ts)
+                stats = dict(merged.get("stats") or {})
+                stats["total_articles"] = int(stats.get("total_articles") or 0) + len(d_arts) + len(d_bt)
+                for a in d_arts:
+                    c_key = f"{(a.get('country') or '').lower()}_count"
+                    if c_key != "_count":
+                        stats[c_key] = int(stats.get(c_key) or 0) + 1
+                    if (a.get("cross_border_score") or 0) >= 6.5:
+                        stats["high_priority_count"] = int(stats.get("high_priority_count") or 0) + 1
+                stats["sg_count"] = int(stats.get("sg_count") or 0) + len(d_bt)
+                merged["stats"] = stats
+                return merged
         except Exception:
             pass
 
@@ -1116,32 +1150,34 @@ def score_article_lightweight(art: dict) -> dict:
     return art
 
 
-def fast_serverless_refresh() -> dict:
+def fast_serverless_refresh(offset: int = 0, limit: int = 8) -> dict:
     """
-    4-second parallel live-fetch for Vercel:
-      1. Fetches all enabled RSS feeds concurrently (3.5s per-feed timeout, 5s total budget).
-      2. Deduplicates against the active snapshot.
-      3. Translates & scores brand-new articles and saves updated snapshot to `/tmp`.
+    Fast parallel live-fetch for Vercel (batched so each call stays well under 10s):
+      1. Fetches `feeds[offset : offset + limit]` concurrently (2.5s per-feed timeout, 5.5s pool budget).
+      2. Deduplicates against the active snapshot + `/tmp` delta.
+      3. Translates & scores brand-new articles and saves updated delta to `/tmp`.
     """
     t_start = time.time()
     snap = get_active_snapshot() or {"stats": {}, "clusters": [], "articles": [], "bt_articles": [], "feeds": load_feeds()}
     existing_ids = {a["id"] for a in snap.get("articles", [])} | {b["id"] for b in snap.get("bt_articles", [])}
     existing_links = {a["link"] for a in snap.get("articles", [])} | {b["link"] for b in snap.get("bt_articles", [])}
 
-    feeds = load_feeds()
+    all_feeds = load_feeds()
+    total_feeds = len(all_feeds)
+    feeds = all_feeds[offset : offset + limit] if limit > 0 else all_feeds
     now_iso = datetime.now(timezone.utc).isoformat()
     new_asean_raw: List[dict] = []
     new_bt_raw: List[dict] = []
     feeds_ok = 0
 
     def _fetch_one(fcfg: dict):
-        return fcfg, fetch_single_feed(fcfg, timeout=3.0, allow_mirror=False)
+        return fcfg, fetch_single_feed(fcfg, timeout=2.5, allow_mirror=False)
 
-    pool = ThreadPoolExecutor(max_workers=12)
+    pool = ThreadPoolExecutor(max_workers=min(8, max(1, len(feeds))))
     futures = [pool.submit(_fetch_one, f) for f in feeds]
     try:
         for fut in as_completed(futures, timeout=6.8):
-            if time.time() - t_start > 7.0:
+            if time.time() - t_start > 7.2:
                 break
             try:
                 fcfg, (parsed, status, err) = fut.result()
@@ -1192,26 +1228,42 @@ def fast_serverless_refresh() -> dict:
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
 
-    # Translate any newly discovered non-English articles (cap at 15 to stay well within 10s Vercel limit)
-    non_en = [a for a in new_asean_raw if a["language"] != "en"][:15]
+    # Translate newly discovered non-English articles (cap at 8 to stay well within Vercel's 10s limit)
+    non_en = [a for a in new_asean_raw if a["language"] != "en"][:8]
     if non_en:
         api_key = get_gemini_api_key()
         translated_map = {}
-        if api_key and (time.time() - t_start) < 6.5:
+        if api_key and (time.time() - t_start) < 5.5:
             try:
                 translated_map = translate_batch_gemini(non_en, api_key)
             except Exception:
                 translated_map = {}
+        missing_tr = [a for a in non_en if not (translated_map.get(a["id"]) or {}).get("title_en")]
         for a in non_en:
             tr = translated_map.get(a["id"])
             if tr and tr.get("title_en"):
                 a["title_en"] = tr["title_en"]
                 a["summary_en"] = tr.get("summary_en", "")
-            else:
+        if missing_tr and (time.time() - t_start) < 7.5:
+            def _tr_one(art: dict):
                 try:
-                    a["title_en"] = translate_single_fallback(a["title"], a["language"])
+                    return art["id"], translate_single_fallback(art["title"], art["language"])
                 except Exception:
-                    a["title_en"] = a["title"]
+                    return art["id"], art["title"]
+            tr_pool = ThreadPoolExecutor(max_workers=8)
+            try:
+                for fut in as_completed([tr_pool.submit(_tr_one, a) for a in missing_tr], timeout=2.5):
+                    try:
+                        aid_t, title_t = fut.result()
+                        for a in missing_tr:
+                            if a["id"] == aid_t:
+                                a["title_en"] = title_t
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            finally:
+                tr_pool.shutdown(wait=False, cancel_futures=True)
 
     # Score newly discovered articles
     scored_new = []
@@ -1220,29 +1272,35 @@ def fast_serverless_refresh() -> dict:
             a["title_en"] = a["title"]
         scored_new.append(score_article_lightweight(a))
 
-    # Merge into snapshot & update stats
-    snap["articles"] = scored_new + snap.get("articles", [])
-    snap["bt_articles"] = new_bt_raw + snap.get("bt_articles", [])
-    snap["generated_at"] = now_iso
+    # Persist lightweight delta (~KB instead of rewriting 24MB snapshot) to /tmp
+    existing_delta_arts = []
+    existing_delta_bt = []
+    if LIVE_TMP_DELTA.exists():
+        try:
+            with open(LIVE_TMP_DELTA, "r", encoding="utf-8") as f:
+                prev_d = json.load(f)
+            base_ts = (_load_base_snapshot() or {}).get("generated_at", "")
+            if prev_d.get("generated_at", "") >= base_ts:
+                existing_delta_arts = prev_d.get("articles") or []
+                existing_delta_bt = prev_d.get("bt_articles") or []
+        except Exception:
+            pass
 
-    stats = snap.get("stats", {})
-    stats["total_articles"] = int(stats.get("total_articles") or 0) + len(scored_new) + len(new_bt_raw)
-    for a in scored_new:
-        c_key = f"{a['country'].lower()}_count"
-        stats[c_key] = int(stats.get(c_key) or 0) + 1
-        if (a.get("cross_border_score") or 0) >= 6.5:
-            stats["high_priority_count"] = int(stats.get("high_priority_count") or 0) + 1
-    stats["sg_count"] = int(stats.get("sg_count") or 0) + len(new_bt_raw)
-    snap["stats"] = stats
-
+    delta_payload = {
+        "generated_at": now_iso,
+        "articles": scored_new + existing_delta_arts,
+        "bt_articles": new_bt_raw + existing_delta_bt,
+    }
     try:
-        with open(LIVE_TMP_SNAPSHOT, "w", encoding="utf-8") as f:
-            json.dump(snap, f, ensure_ascii=False)
+        with open(LIVE_TMP_DELTA, "w", encoding="utf-8") as f:
+            json.dump(delta_payload, f, ensure_ascii=False)
     except Exception:
         pass
 
     return {
         "feeds_checked": feeds_ok,
+        "batch_size": len(feeds),
+        "total_feeds": total_feeds,
         "new_articles": len(scored_new) + len(new_bt_raw),
         "elapsed_seconds": round(time.time() - t_start, 2),
         "generated_at": now_iso,
@@ -1251,10 +1309,12 @@ def fast_serverless_refresh() -> dict:
 
 @app.route("/api/refresh", methods=["POST"])
 def api_refresh():
-    """Run incremental RSS collection (full pipeline locally, 4-second parallel live-fetch on Vercel)."""
+    """Run incremental RSS collection (batched live-fetch on Vercel; optional full pipeline locally)."""
     try:
-        if not DB_PATH.exists():
-            summary = fast_serverless_refresh()
+        if not DB_PATH.exists() or request.args.get("offset") is not None:
+            offset = max(0, int(request.args.get("offset", 0) or 0))
+            limit = max(1, min(32, int(request.args.get("limit", 8) or 8)))
+            summary = fast_serverless_refresh(offset=offset, limit=limit)
             return jsonify({"ok": True, "summary": summary})
         from pipeline import run_full_pipeline
 
