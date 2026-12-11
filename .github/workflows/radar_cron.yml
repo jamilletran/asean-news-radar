@@ -1,7 +1,10 @@
-name: ASEAN News Radar Scheduled Update
+name: ASEAN News Radar Scheduled Update (Every 2 Hours)
 
 on:
-  workflow_dispatch: # Triggered by Google Apps Script at 04:43 SGT or manual 1-click refresh
+  schedule:
+    # Refresh dashboard snapshot every 2 hours
+    - cron: "17 */2 * * *"
+  workflow_dispatch: # Manual 1-click refresh
 
 permissions:
   contents: write

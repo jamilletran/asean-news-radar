@@ -150,10 +150,10 @@ def seed_db_from_snapshot(db_path: Path = DB_PATH, snapshot_file: Path = SNAPSHO
             INSERT OR IGNORE INTO articles (
                 id, feed_id, source_name, country, language,
                 title, summary, title_en, summary_en, full_text, full_text_en,
-                link, pub_date, collected_at, keyword_topics,
+                link, pub_date, collected_at, keyword_topics, image_url,
                 cross_border_score, bt_relevance_score,
                 affected_countries, ai_topic_category, why_it_matters, cluster_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 a.get("id"),
@@ -171,6 +171,7 @@ def seed_db_from_snapshot(db_path: Path = DB_PATH, snapshot_file: Path = SNAPSHO
                 a.get("pub_date") or "",
                 a.get("collected_at") or datetime.now(timezone.utc).isoformat(),
                 a.get("keyword_topics") or "[]",
+                a.get("image_url"),
                 a.get("cross_border_score"),
                 a.get("bt_relevance_score"),
                 a.get("affected_countries"),
@@ -213,7 +214,7 @@ def run_full_pipeline(limit_per_feed: int = 20) -> dict:
     collect_stats = collect_all_feeds(limit_per_feed=limit_per_feed)
     translated = translate_untranslated_articles(limit=300)
     embedded = embed_translated_articles()
-    scored = score_articles(limit=700)
+    scored = score_articles(limit=250)
     clusters = build_cross_border_clusters()
     run_diagnostics()
     export_reproducible_sample(sample_size=50)

@@ -1162,20 +1162,27 @@ def fetch_og_image(article_url: str, timeout: int = 4) -> Optional[str]:
     return None
 
 
-def _resolve_cluster_image(member_arts: List[dict], conn: sqlite3.Connection) -> Optional[str]:
-    """Pick the best image from RSS metadata or fall back to og:image across all member articles."""
+def _resolve_cluster_image(
+    member_arts: List[dict],
+    conn: Optional[sqlite3.Connection] = None,
+    allow_network: bool = True,
+) -> Optional[str]:
+    """Pick the best image from RSS/cached metadata or fall back to og:image across member articles."""
     ordered = sorted(member_arts, key=lambda m: (m.get("pub_date") or ""), reverse=True)
     for m in ordered:
         if m.get("image_url"):
             return m["image_url"]
+    if not allow_network:
+        return None
     for m in ordered:
-        img = fetch_og_image(m.get("link") or "")
+        img = fetch_og_image(m.get("link") or "", timeout=3)
         if img:
             m["image_url"] = img
-            try:
-                conn.execute("UPDATE articles SET image_url = ? WHERE id = ?", (img, m["id"]))
-            except Exception:
-                pass
+            if conn is not None:
+                try:
+                    conn.execute("UPDATE articles SET image_url = ? WHERE id = ?", (img, m["id"]))
+                except Exception:
+                    pass
             return img
     return None
 
@@ -1489,12 +1496,38 @@ def build_cross_border_clusters(
 
     clusters.sort(key=lambda c: c["combined_rank"], reverse=True)
     polish_cluster_headers_with_gemini(clusters)
+
+    # First resolve any cached/RSS images instantaneously; then fetch og:image in parallel for up to 80 newest missing clusters
+    need_og: List[dict] = []
     for c in clusters:
-        img_url = _resolve_cluster_image(c.get("members") or [], conn)
-        c["image_url"] = img_url
+        cached_img = _resolve_cluster_image(c.get("members") or [], conn=None, allow_network=False)
+        c["image_url"] = cached_img
+        if not cached_img:
+            need_og.append(c)
+
+    if need_og:
+        from concurrent.futures import ThreadPoolExecutor
+
+        need_og_sorted = sorted(
+            need_og,
+            key=lambda c: max(((m.get("pub_date") or "") for m in (c.get("members") or [])), default=""),
+            reverse=True,
+        )[:80]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            fetched_imgs = list(
+                pool.map(lambda c: _resolve_cluster_image(c.get("members") or [], conn=None, allow_network=True), need_og_sorted)
+            )
+        for c_item, img_url in zip(need_og_sorted, fetched_imgs):
+            if img_url:
+                c_item["image_url"] = img_url
+                for m in (c_item.get("members") or []):
+                    if m.get("image_url"):
+                        conn.execute("UPDATE articles SET image_url = ? WHERE id = ?", (m["image_url"], m["id"]))
+
+    for c in clusters:
         conn.execute(
             "UPDATE story_clusters SET cluster_title = ?, why_cluster_matters = ?, avg_bt_relevance_score = ?, combined_rank_score = ?, image_url = ? WHERE cluster_id = ?",
-            (c["cluster_title"], c["why_cluster_matters"], c["avg_bt"], c["combined_rank"], img_url, c["cluster_id"]),
+            (c["cluster_title"], c["why_cluster_matters"], c["avg_bt"], c["combined_rank"], c.get("image_url"), c["cluster_id"]),
         )
 
     conn.commit()
