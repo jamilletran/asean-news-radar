@@ -16,3 +16,7 @@ data/chroma/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Keep architecture/plan docs local only
+PLAN.md
+README.md
