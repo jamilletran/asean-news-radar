@@ -560,7 +560,10 @@ GENERIC_CLUSTER_STOPWORDS = {
     "company", "companies", "enterprise", "enterprises", "contract", "billion", "million",
     "percent", "invest", "investing", "investment", "connect", "connecting", "partner",
     "announced", "announce", "report", "reports", "agenda", "visit", "extraordinary",
-    "ahead", "premier", "ties", "trade", "policy", "state", "world", "official", "officials",
+    "ahead", "premier", "ties", "trade", "import", "imports", "export", "exports",
+    "supply", "demand", "plan", "plans", "deal", "deals", "use", "common", "base",
+    "additional", "joining", "force", "forces", "solve", "create", "creates",
+    "policy", "state", "world", "official", "officials",
     "leader", "leaders", "year", "years", "month", "months", "today", "latest",
 }
 
