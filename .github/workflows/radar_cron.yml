@@ -2,8 +2,9 @@ name: ASEAN News Radar Scheduled Update (Every 2 Hours)
 
 on:
   schedule:
-    # Refresh dashboard snapshot every 2 hours
-    - cron: "17 */2 * * *"
+    # Refresh every 2 hours during 7am–7:30pm Vietnam time (00:00–13:00 UTC); quiet 8pm–7am VN time
+    # 07:17, 09:17, 11:17, 13:17, 15:17, 17:17, 19:17 ICT (UTC+7)
+    - cron: "17 0,2,4,6,8,10,12 * * *"
   workflow_dispatch: # Manual 1-click refresh
 
 permissions:
