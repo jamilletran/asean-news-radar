@@ -1,9 +1,6 @@
 name: ASEAN News Radar Morning Brief (8am SGT Daily)
 
 on:
-  schedule:
-    # 00:00 UTC = 08:00 AM SGT (runs once daily in the morning)
-    - cron: "0 0 * * *"
   workflow_dispatch:
     inputs:
       slot:
