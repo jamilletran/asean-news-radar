@@ -339,10 +339,10 @@ def score_single_hybrid(item: dict) -> dict:
     }
 
 
-def compute_semantic_context_from_chroma() -> Dict[str, dict]:
+def compute_semantic_context_from_chroma(target_ids: Optional[set] = None) -> Dict[str, dict]:
     """
-    Precompute for every embedded ASEAN article:
-      - Top 2 semantically similar articles from OTHER ASEAN markets (VN, MY, ID)
+    Vectorized context lookup for target ASEAN articles:
+      - Top 2 semantically similar articles from OTHER ASEAN markets (VN, MY, ID, PH, TH, SG)
       - Closest Business Times (SG) article and similarity score
     """
     collection = get_chroma_collection()
@@ -365,43 +365,67 @@ def compute_semantic_context_from_chroma() -> Dict[str, dict]:
         for i, m in enumerate(metas)
         if m.get("source_name") == "The Business Times (Prior Coverage Check)"
     ]
+    if not asean_indices:
+        return {}
 
-    sim_matrix = np.matmul(emb, emb.T)
+    asean_arr = np.array(asean_indices, dtype=np.int32)
+    asean_emb = emb[asean_arr]
+    asean_countries = np.array([metas[idx].get("country") or "" for idx in asean_indices])
+    sg_arr = np.array(sg_indices, dtype=np.int32) if sg_indices else None
+    sg_emb = emb[sg_arr] if sg_arr is not None else None
+
+    target_positions = [
+        pos for pos, idx in enumerate(asean_indices)
+        if target_ids is None or ids[idx] in target_ids
+    ]
+    if not target_positions:
+        return {}
+
+    t_idx_arr = np.array([asean_indices[p] for p in target_positions], dtype=np.int32)
+    t_emb = emb[t_idx_arr]
+    sims_to_asean = np.matmul(t_emb, asean_emb.T)
+    sims_to_sg = np.matmul(t_emb, sg_emb.T) if sg_emb is not None else None
+
     context_map: Dict[str, dict] = {}
-
-    for i in asean_indices:
+    for row_k, pos in enumerate(target_positions):
+        i = asean_indices[pos]
         art_id = ids[i]
-        my_country = metas[i].get("country")
+        my_country = metas[i].get("country") or ""
 
-        # Find best matches in OTHER ASEAN countries
-        other_candidates = []
-        for j in asean_indices:
-            if i == j or metas[j].get("country") == my_country:
+        row_sims = sims_to_asean[row_k].copy()
+        row_sims[asean_countries == my_country] = -2.0
+        top_k = min(2, len(asean_indices))
+        top_pos = np.argpartition(-row_sims, top_k - 1)[:top_k] if len(asean_indices) > top_k else np.arange(len(asean_indices))
+        top_pos = top_pos[np.argsort(-row_sims[top_pos])]
+
+        top_neighbors = []
+        for p2 in top_pos:
+            if float(row_sims[p2]) <= -1.5:
                 continue
-            other_candidates.append(
+            j = asean_indices[int(p2)]
+            top_neighbors.append(
                 {
                     "id": ids[j],
                     "country": metas[j].get("country"),
                     "source_name": metas[j].get("source_name"),
                     "title_en": metas[j].get("title_en", ""),
                     "link": metas[j].get("link", ""),
-                    "similarity": round(float(sim_matrix[i, j]), 3),
+                    "similarity": round(float(row_sims[p2]), 3),
                 }
             )
-        other_candidates.sort(key=lambda x: x["similarity"], reverse=True)
 
-        # Find closest Business Times (SG) article
         bt_sim = 0.0
         bt_title = ""
         bt_link = ""
-        if sg_indices:
-            best_sg = max(sg_indices, key=lambda idx: float(sim_matrix[i, idx]))
-            bt_sim = round(float(sim_matrix[i, best_sg]), 3)
+        if sims_to_sg is not None and len(sg_indices) > 0:
+            best_sg_pos = int(np.argmax(sims_to_sg[row_k]))
+            best_sg = sg_indices[best_sg_pos]
+            bt_sim = round(float(sims_to_sg[row_k, best_sg_pos]), 3)
             bt_title = metas[best_sg].get("title_en", "")
             bt_link = metas[best_sg].get("link", "")
 
         context_map[art_id] = {
-            "cross_border_neighbors": other_candidates[:2],
+            "cross_border_neighbors": top_neighbors,
             "bt_similarity": bt_sim,
             "bt_closest_title": bt_title,
             "bt_closest_link": bt_link,
@@ -422,7 +446,6 @@ def score_articles(
     """
     # Ensure all translated articles have embeddings in ChromaDB first
     embed_translated_articles(db_path=db_path)
-    semantic_ctx = compute_semantic_context_from_chroma()
 
     conn = init_db(db_path)
     init_cluster_table(conn)
@@ -448,6 +471,8 @@ def score_articles(
         print(f"[*] Selected reproducible sample of {len(df)} articles (random_state={random_state})")
     else:
         df = df.head(limit)
+
+    semantic_ctx = compute_semantic_context_from_chroma(target_ids=set(df["id"].tolist()))
 
     api_key = get_gemini_api_key()
     mode_label = (

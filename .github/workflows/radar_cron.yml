@@ -28,6 +28,14 @@ jobs:
           path: ~/.cache/huggingface
           key: ${{ runner.os }}-hf-minilm-v1
 
+      - name: Cache ChromaDB embeddings
+        uses: actions/cache@v4
+        with:
+          path: data/chroma
+          key: ${{ runner.os }}-chroma-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-chroma-
+
       - name: Install dependencies
         run: pip install -r requirements-pipeline.txt
 
