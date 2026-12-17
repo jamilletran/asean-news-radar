@@ -144,16 +144,20 @@ def make_track_click_url(
 
 def select_digest_topics(limit: int = 7, max_age_hours: int = 24, slot_label: str = "08:00 SGT") -> List[dict]:
     """
-    - For `08:00 SGT`: return top `limit` (7) highest-scoring cross-border clusters from the past 24h (`BT >= 6.0`).
-    - For `11:00 SGT`, `14:00 SGT`, `17:00 SGT`: return `limit` (7) latest intraday clusters with `BT > 8.0` (`>= 8.0`), newest first.
+    - For `08:00 SGT`: return top `limit` (7) highest-scoring cross-border clusters from the past 24h (`BT >= 6.0`),
+      backfilling from up to 72h if fewer than `limit` clusters fall inside the 24h window.
+    - For `11:00 SGT`, `14:00 SGT`, `17:00 SGT`: return `limit` (7) latest intraday clusters with `BT >= 8.0`, newest first.
     """
     data = load_radar_data(country_filter="ALL", category_filter="ALL", min_score=0.0, search_query="")
     all_clusters = data.get("clusters") or []
-    cutoff_utc = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
+    now_utc = datetime.now(timezone.utc)
+    cutoff_utc = now_utc - timedelta(hours=max_age_hours)
+    fallback_cutoff_utc = now_utc - timedelta(hours=max(max_age_hours, 72))
     is_morning = slot_label == "08:00 SGT"
     min_bt = 6.0 if is_morning else 8.0
 
     filtered: List[dict] = []
+    backfill: List[dict] = []
     for c in all_clusters:
         if float(c.get("avg_bt_relevance_score") or 0.0) < min_bt:
             continue
@@ -168,17 +172,25 @@ def select_digest_topics(limit: int = 7, max_age_hours: int = 24, slot_label: st
             continue
         if pub_dt >= cutoff_utc:
             filtered.append(c)
+        elif pub_dt >= fallback_cutoff_utc:
+            backfill.append(c)
 
     if is_morning:
-        # 8am SGT: highest scoring in the past 24h
-        filtered.sort(
-            key=lambda c: (
-                float(c.get("combined_rank_score") or 0.0),
-                float(c.get("avg_bt_relevance_score") or 0.0),
-                c.get("latest_pub_date") or "",
-            ),
-            reverse=True,
+        sort_key = lambda c: (
+            float(c.get("combined_rank_score") or 0.0),
+            float(c.get("avg_bt_relevance_score") or 0.0),
+            c.get("latest_pub_date") or "",
         )
+        filtered.sort(key=sort_key, reverse=True)
+        if len(filtered) < limit and backfill:
+            backfill.sort(key=sort_key, reverse=True)
+            seen = {c.get("cluster_id") for c in filtered}
+            for c in backfill:
+                if c.get("cluster_id") not in seen:
+                    filtered.append(c)
+                    seen.add(c.get("cluster_id"))
+                if len(filtered) >= limit:
+                    break
     else:
         # 11am / 2pm / 5pm SGT: latest breaking developments (BT >= 8.0), newest first
         filtered.sort(
