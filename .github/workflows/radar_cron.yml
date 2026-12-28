@@ -1,10 +1,11 @@
-name: ASEAN News Radar Scheduled Update (Every 2 Hours)
+name: ASEAN News Radar Scheduled Update (Morning & 2pm)
 
 on:
   schedule:
-    # Refresh every 2 hours during 7am–7:30pm Vietnam time (00:00–13:00 UTC); quiet 8pm–7am VN time
-    # 07:17, 09:17, 11:17, 13:17, 15:17, 17:17, 19:17 ICT (UTC+7)
-    - cron: "17 0,2,4,6,8,10,12 * * *"
+    # Twice daily:
+    # - 22:30 UTC (05:30 AM VN / 06:30 AM SGT) -> finishes ~06:45 VN / 07:45 SGT (<2h old by 8am)
+    # - 05:30 UTC (12:30 PM VN / 13:30 SGT) -> finishes ~13:45 VN / 14:45 SGT (around 2pm)
+    - cron: "30 22,5 * * *"
   workflow_dispatch: # Manual 1-click refresh
 
 permissions:
